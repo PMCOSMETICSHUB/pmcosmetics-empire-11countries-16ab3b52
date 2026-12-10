@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://pmcosmetics.hub/schemas/catalog.schema.json",
-  "title": "PM Cosmetics Hub - Product Catalog Item",
+  "title": "PM COSMETICS HUB — Product Catalog Item",
   "type": "object",
   "required": [
     "sku",
@@ -15,8 +15,13 @@
   "properties": {
     "sku": {
       "type": "string",
-      "pattern": "^[A-Z0-9][A-Z0-9_-]{2,49}$",
-      "description": "Unique source-provided product identifier, normalized by trimming whitespace and converting to uppercase; accepts numeric, brand-prefixed, and PM-prefixed source SKUs. Must be non-empty and unique; never synthesize an identifier."
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{2,31}$",
+      "description": "Canonical or source SKU used by PM Cosmetics Hub. Supports PM-, supplier/brand-prefixed, and numeric source SKUs.",
+      "examples": [
+        "PM-ABC12345",
+        "DERMAELLE007",
+        "86067"
+      ]
     },
     "name": {
       "type": "string",
@@ -47,7 +52,7 @@
         "Tools",
         "Bundles"
       ],
-      "description": "Product category"
+      "description": "Cosmetics-only product category. Non-cosmetic supplements and medicines are out of scope."
     },
     "subcategory": {
       "type": "string",

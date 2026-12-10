@@ -1,0 +1,182 @@
+{
+  "schemaVersion": 1,
+  "generatedBy": "ops/check_public_links.py",
+  "purpose": "Every outbound link a customer can click on a public page, with the HTTP status it actually returned. A link that does not answer 2xx may not be rendered as a link.",
+  "verifiedAt": "2026-11-23",
+  "verifiedBy": "ops/check_public_links.py",
+  "method": "HEAD request from outside the network; redirects followed",
+  "maxAgeDays": 30,
+  "links": [
+    {
+      "url": "https://business.facebook.com/",
+      "status": 200,
+      "verdict": "reachable",
+      "note": "Meta Business Suite entry point."
+    },
+    {
+      "url": "https://business.facebook.com/commerce/",
+      "status": 200,
+      "verdict": "reachable",
+      "note": "Redirects to the Meta business login page."
+    },
+    {
+      "url": "https://eg.partner.talabat.com/ar?language=ar",
+      "status": 200,
+      "verdict": "reachable",
+      "note": "Talabat Egypt partner portal."
+    },
+    {
+      "url": "https://github.com/PMCOSMETICSHUB/pmcosmetics-empire-11countries-16ab3b52",
+      "status": 200,
+      "verdict": "reachable",
+      "note": "Canonical repository; public."
+    },
+    {
+      "url": "https://onboard.windsor.ai/connect?connector=amazon_sp&next=/amazon_sp/authorize",
+      "status": 200,
+      "verdict": "reachable",
+      "note": "Windsor.ai connector onboarding link; 200 means the connector page opens, not that the OAuth grant is complete. Credentials remain a separate open item."
+    },
+    {
+      "url": "https://onboard.windsor.ai/connect?connector=facebook&next=/facebook/authorize",
+      "status": 200,
+      "verdict": "reachable",
+      "note": "Windsor.ai connector onboarding link; 200 means the connector page opens, not that the OAuth grant is complete. Credentials remain a separate open item."
+    },
+    {
+      "url": "https://onboard.windsor.ai/connect?connector=google_merchant&next=/google_merchant/authorize",
+      "status": 200,
+      "verdict": "reachable",
+      "note": "Windsor.ai connector onboarding link; 200 means the connector page opens, not that the OAuth grant is complete. Credentials remain a separate open item."
+    },
+    {
+      "url": "https://onboard.windsor.ai/connect?connector=instagram&next=/instagram/authorize",
+      "status": 200,
+      "verdict": "reachable",
+      "note": "Windsor.ai connector onboarding link; 200 means the connector page opens, not that the OAuth grant is complete. Credentials remain a separate open item."
+    },
+    {
+      "url": "https://onboard.windsor.ai/connect?connector=shopify&next=/shopify/authorize",
+      "status": 200,
+      "verdict": "reachable",
+      "note": "Windsor.ai connector onboarding link; 200 means the connector page opens, not that the OAuth grant is complete. Credentials remain a separate open item."
+    },
+    {
+      "url": "https://onboard.windsor.ai/connect?connector=snapchat&next=/snapchat/authorize",
+      "status": 200,
+      "verdict": "reachable",
+      "note": "Windsor.ai connector onboarding link; 200 means the connector page opens, not that the OAuth grant is complete. Credentials remain a separate open item."
+    },
+    {
+      "url": "https://onboard.windsor.ai/connect?connector=tiktok_shop&next=/tiktok_shop/authorize",
+      "status": 200,
+      "verdict": "reachable",
+      "note": "Windsor.ai connector onboarding link; 200 means the connector page opens, not that the OAuth grant is complete. Credentials remain a separate open item."
+    },
+    {
+      "url": "https://onboard.windsor.ai/connect?connector=woocommerce&next=/app/woocommerce",
+      "status": 200,
+      "verdict": "reachable",
+      "note": "Windsor.ai connector onboarding link; 200 means the connector page opens, not that the OAuth grant is complete. Credentials remain a separate open item."
+    },
+    {
+      "url": "https://onboard.windsor.ai/connect?connector=wordpress&next=/app/wordpress",
+      "status": 200,
+      "verdict": "reachable",
+      "note": "Windsor.ai connector onboarding link; 200 means the connector page opens, not that the OAuth grant is complete. Credentials remain a separate open item."
+    },
+    {
+      "url": "https://pmcosmetics-empire-11countries-production.up.railway.app/",
+      "status": 404,
+      "verdict": "dead",
+      "note": "Railway edge 404 'Application not found' on / and /api/health, verified 2026-11-19 and again 2026-11-23. Must not be rendered as a working link until the service serves the app.",
+      "fixedBy": "Redeploy the Railway service, then re-probe and move this entry back to reachable."
+    },
+    {
+      "url": "https://pmcosmetics-lgdc2mrf.myshopify.com",
+      "status": 200,
+      "verdict": "reachable",
+      "note": "Resolves to /password: store exists and is password-locked. Reachability is not publishing; the commercial gate stays CLOSED."
+    },
+    {
+      "url": "https://pmcosmetics.github.io/pmcosmetics-empire-11countries/",
+      "status": 404,
+      "verdict": "dead",
+      "note": "GitHub Pages returns 404 (no page published for this repository), verified 2026-11-23.",
+      "fixedBy": "Publish Pages from the repository, then re-probe and move this entry back to reachable."
+    },
+    {
+      "url": "https://salla.sa/",
+      "status": 200,
+      "verdict": "reachable",
+      "note": "Redirects to salla.com; platform entry point only, not a PM store."
+    },
+    {
+      "url": "https://sell.amazon.eg/ar/sell",
+      "status": 200,
+      "verdict": "reachable",
+      "note": "Amazon Egypt seller registration."
+    },
+    {
+      "url": "https://sell.noon.com/egypt-ar",
+      "status": 200,
+      "verdict": "reachable",
+      "note": "Noon Egypt seller page. Replaced /egypt-ar/getting-started, which returned 404 on 2026-11-23."
+    },
+    {
+      "url": "https://sell.noon.com/egypt-ar/getting-started",
+      "status": 404,
+      "verdict": "dead",
+      "note": "Noon removed this path; sell.noon.com redirects to /uae-en and /egypt-ar works. Replaced on both public pages.",
+      "fixedBy": "Replaced with https://sell.noon.com/egypt-ar"
+    },
+    {
+      "url": "https://seller.temu.com/seller/login",
+      "status": 200,
+      "verdict": "reachable",
+      "note": "Temu seller login."
+    },
+    {
+      "url": "https://vendorhub.jumia.com.eg/",
+      "status": 200,
+      "verdict": "reachable",
+      "note": "Jumia Egypt vendor hub."
+    },
+    {
+      "url": "https://wa.me/201203151461",
+      "status": 200,
+      "verdict": "reachable",
+      "note": "Redirects to api.whatsapp.com/send/?phone=201203151461 — the single approved number."
+    },
+    {
+      "url": "https://woocommerce.com/",
+      "status": 200,
+      "verdict": "reachable",
+      "note": "WooCommerce official site."
+    },
+    {
+      "url": "https://www.etsy.com/developers/",
+      "status": 200,
+      "verdict": "reachable",
+      "note": "Etsy developer applications page."
+    },
+    {
+      "url": "https://www.etsy.com/sell",
+      "status": 200,
+      "verdict": "reachable",
+      "note": "Etsy seller entry point."
+    },
+    {
+      "url": "https://www.instagram.com/pm_cosmetics1/",
+      "status": 200,
+      "verdict": "reachable",
+      "note": "Profile page answers; whether the account is fully configured is a separate platform task."
+    },
+    {
+      "url": "https://www.shopify.com/eg/start",
+      "status": 200,
+      "verdict": "reachable",
+      "note": "Shopify signup. Retained as a platform portal, not a PM store."
+    }
+  ]
+}

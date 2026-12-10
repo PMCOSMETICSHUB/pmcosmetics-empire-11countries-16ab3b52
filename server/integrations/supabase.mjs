@@ -1,3 +1,5 @@
+import { normalizeSku, skuStorageKey } from "../lib/sku.mjs";
+
 const SUPABASE_URL = (process.env.SUPABASE_URL || "").replace(/\/+$/, "");
 const SUPABASE_PUBLISHABLE_KEY = process.env.SUPABASE_PUBLISHABLE_KEY || "";
 
@@ -53,14 +55,17 @@ export async function listActiveProducts() {
 export async function getActiveProductsBySkus(skus) {
   assertConfigured();
   const values = [...new Set((Array.isArray(skus) ? skus : [])
-    .map((sku) => String(sku || "").trim())
+    .map((sku) => normalizeSku(sku))
     .filter(Boolean))];
   if (values.length === 0) return [];
+  // Rows are stored lower-cased, but legacy rows may keep the original casing
+  // or a trailing space, so query every form the shared rule folds together.
+  const candidates = [...new Set(values.flatMap((sku) => [sku, skuStorageKey(sku), `${skuStorageKey(sku)} `]))];
 
   const url = new URL(`${SUPABASE_URL}/rest/v1/products`);
   url.searchParams.set("select", "sku,name,base_price,currency,is_active,image_url");
   url.searchParams.set("is_active", "eq.true");
-  url.searchParams.set("sku", `in.(${values.map((sku) => `"${sku.replace(/"/g, '""')}"`).join(",")})`);
+  url.searchParams.set("sku", `in.(${candidates.map((sku) => `"${sku.replace(/"/g, '""')}"`).join(",")})`);
 
   const response = await fetch(url, {
     method: "GET",
@@ -79,11 +84,15 @@ export async function getActiveProductsBySkus(skus) {
     throw error;
   }
 
+  let rows;
   try {
-    return JSON.parse(body);
+    rows = JSON.parse(body);
   } catch {
     const error = new Error("SUPABASE_INVALID_JSON");
     error.code = "SUPABASE_INVALID_JSON";
     throw error;
   }
+  // PostgREST `in` entries are LIKE patterns, so filter to exact normalized SKUs.
+  const wanted = new Set(values);
+  return (Array.isArray(rows) ? rows : []).filter((row) => wanted.has(normalizeSku(row?.sku)));
 }

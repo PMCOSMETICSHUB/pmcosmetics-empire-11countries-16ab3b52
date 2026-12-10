@@ -1,0 +1,50 @@
+{
+  "note": "Prices the owner has decided. NOT a price the tools may invent: sale_kit reads this file and copies the decision into the listing with its date and reason. A decided price does not unblock publication — it answers only 'what do we ask', never 'is the cost real' or 'may we use the image'.",
+  "owner": "PM Cosmetics Hub",
+  "decidedAt": "2026-12-07",
+  "decisions": [
+    {
+      "sku": "DERMAELLE007",
+      "gtin": "6223007905060",
+      "product": "Dermaelle Hyalubalance Sebum Control Cleansing Gel 200ml",
+      "status": "DECIDED",
+      "decidedOn": "2026-12-07",
+      "price_egp": 239,
+      "channel": "take.app",
+      "currency": "EGP",
+      "quantity_offerable": 48,
+      "reason": "Sold at the brand's own published retail, which is also the highest observed market price and therefore the maximum a buyer has any reason to pay a reseller. Chosen because it recovers 11,472 of the 12,480 EGP already spent, versus 0 if the stock is held. It is not a margin decision: at the recorded cost of 260 it still loses 1,008 EGP.",
+      "evidence": {
+        "brandOfficialRetail": 239,
+        "recoveryAtThisPrice": 11472,
+        "capitalAlreadySpent": 12480,
+        "netAtThisPrice": -1008,
+        "recoveredPct": 91.9,
+        "holdingInsteadLoses": 12480
+      },
+      "liveListing": {
+        "state": "LIVE_AND_PUBLIC",
+        "measuredOn": "2026-12-08",
+        "storeAdminUrl": "https://take.app/ar/admin/stores/cmsqgadw200110aja3nu612ee/products/cmurgajp8000206lelenjxnzp",
+        "storefrontUrl": "https://take.app/pmcosmetics",
+        "productUrl": "https://take.app/pmcosmetics/p/cmurgajp8000206lelenjxnzp",
+        "urlCorrection": "Until 2026-12-08 these two carried the /ar/ prefix. Take App's own robots.txt serves 'Disallow: /ar/', so the address the owner published and shared was under a crawler block. The un-prefixed path serves the same Arabic store (the page returns lang=ar, dir=rtl) and is allowed by 'Allow: /'. Measured by ops/check_storefront_robots.py, which had no equivalent before: no guard in this repository had ever read robots.txt.",
+        "publishedId": "cmurgajp8000206lelenjxnzp",
+        "category": "العناية بالبشرة",
+        "categoryId": "cmxdt9mrr000008latv41pxqx",
+        "priceShownToBuyer": 239,
+        "skuShownToBuyer": "DERMAELLE007",
+        "addToCartPresent": true,
+        "howMeasured": "Storefront and product pages read as an anonymous visitor: the product renders in the العناية بالبشرة category at E£239.00 with an إضافة E£239.00 button. Not inferred from the admin form.",
+        "whatItDoesNotProve": "A live listing is not a sale. Orders on the store still read 0 / 50. No stock quantity is tracked, no image is attached, and the two blockers below are untouched.",
+        "earlierClaimRetracted": "Reports up to this date described take.app/pmcosmetics as an empty shelf. That was measured on the signed-out landing screen, which shows only the ابدأ button until it is opened. Second correction, also measured as an anonymous visitor: the admin lists 50+ products, but the public shelf shows exactly ONE — ours — because every other product has no category, and Take App refuses to save or show one ('يجب أن يكون المنتج في تصنيف واحد على الأقل'). So the old report was wrong about the cause and, by luck, roughly right about what a buyer saw."
+      },
+      "stillBlockedBy": [
+        "IMPLAUSIBLE_COST: recorded 260 per unit exceeds the brand's own retail 239",
+        "IMAGE_RIGHTS_PENDING_AUTHORIZATION_DOCUMENT",
+        "NO_STOCK_QUANTITY_TRACKED: the listing does not state 48 available"
+      ],
+      "doesNotPublish": "Writing a price is not publishing a listing — but this listing is now measured live, so that sentence no longer applies here. What remains unproven is different: no sale, no tracked quantity, no image, and the cost is still implausible."
+    }
+  ]
+}

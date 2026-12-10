@@ -1,0 +1,653 @@
+{
+  "version": 2,
+  "canonicalName": "PM COSMETICS HUB",
+  "empire": {
+    "repository": "PMCOSMETICSHUB/pmcosmetics-empire-11countries-16ab3b52",
+    "railwayUrl": "https://pmcosmetics-empire-11countries-production.up.railway.app",
+    "supabaseProjectRef": "rhozehqlpnmzmknlpmvf",
+    "identityPortal": "/auth"
+  },
+  "brand": {
+    "name": "PM COSMETICS HUB",
+    "logo": "/pmcosmetics-logo.svg",
+    "phones": {
+      "primary": {
+        "local": "01203151461",
+        "international": "201203151461",
+        "role": "owner-confirmed primary WhatsApp contact",
+        "whatsapp": "https://wa.me/201203151461"
+      },
+      "secondary": {
+        "local": "01203151461",
+        "international": "201203151461",
+        "aliasOf": "primary",
+        "role": "alias only — no separate number; every public CTA routes to primary 01203151461",
+        "whatsapp": "https://wa.me/201203151461"
+      },
+      "tertiary": {
+        "local": "01203151461",
+        "international": "201203151461",
+        "aliasOf": "primary",
+        "role": "alias only — no separate number; calls, WhatsApp, orders and enquiries route to primary 01203151461",
+        "whatsapp": "https://wa.me/201203151461"
+      }
+    },
+    "whatsappCatalog": "https://wa.me/201055655649",
+    "phoneRoles": [
+      {
+        "local": "01203151461",
+        "international": "201203151461",
+        "channels": ["calls", "whatsapp"],
+        "role": "master controller"
+      },
+      {
+        "local": "01055655649",
+        "international": "201055655649",
+        "channels": ["whatsapp"],
+        "role": "catalog WhatsApp line — WhatsApp only, never voice calls"
+      },
+      {
+        "local": "01277981581",
+        "international": "201277981581",
+        "channels": ["calls", "whatsapp"],
+        "role": "additional contact — calls and WhatsApp enquiries; never the master, never an order route"
+      }
+    ],
+    "additionalContacts": [
+      {
+        "local": "01277981581",
+        "international": "201277981581",
+        "whatsapp": "https://wa.me/201277981581",
+        "roles": ["calls", "whatsapp"],
+        "role": "additional phone contact — calls and WhatsApp enquiries",
+        "notWhatsApp": false,
+        "addedAt": "2026-12-07",
+        "changedAt": "2026-12-10",
+        "note": "Owner decision 2026-12-10: now a contact for calls AND WhatsApp. Still not the master controller: every order, invoice, packaging and public storefront route stays on 01203151461."
+      }
+    ],
+    "canonicalLogo": "/pmcosmetics-logo.svg",
+    "contactEmails": {
+      "primary": "shukrypeter79@gmail.com",
+      "secondary": "shukrypeter102@gmail.com"
+    }
+  },
+  "identities": {
+    "canonicalProvider": "Google/Gmail",
+    "allowedEmails": [
+      "shukrypeter79@gmail.com",
+      "shukrypeter102@gmail.com"
+    ],
+    "primaryEmail": "shukrypeter79@gmail.com",
+    "policy": "Exact email allowlist; external platforms still require provider-specific OAuth/credentials"
+  },
+  "catalog": {
+    "commercial": {
+      "sourceOfTruth": "Empire Product Master / Evidence Gate",
+      "publishRule": "Publish-Ready + evidenceVerified only",
+      "commercialGate": "CLOSED",
+      "currentPublishReadyProducts": 0,
+      "publishReadySkus": [],
+      "evidenceGateStatus": "OPEN_FOR_PRODUCT_LEVEL_QA",
+      "globalCommercialPublishGate": "CLOSED"
+    },
+    "reference": {
+      "source": "AlFouad Pharmacies",
+      "sourceBranch": "ref/alfouad-cosmetics-catalog-2026-10-02",
+      "uniqueProducts": 3218,
+      "categoryRows": 3479,
+      "referenceOnly": true,
+      "autoPublish": false,
+      "url": "/reference-catalog"
+    },
+    "taxonomy": "cosmetics-only",
+    "categories": [
+      "skin-care",
+      "hair-care",
+      "body-care",
+      "perfumes",
+      "kids-care",
+      "korean"
+    ]
+  },
+  "channels": [
+    {
+      "id": "facebook",
+      "kind": "social",
+      "integration": "windsor.ai",
+      "status": "connected_verified",
+      "verifiedBy": "ops/check_live_routing_flags.py",
+      "verifiedAt": "2026-12-06",
+      "verificationLimit": "the flag is checked against the platform payload; connection of the Facebook and Instagram accounts themselves is a Windsor-side state no guard here can read"
+    },
+    {
+      "id": "shopify",
+      "kind": "commerce",
+      "integration": "shopify_native",
+      "status": "connected_verified",
+      "verifiedBy": "ops/check_live_surfaces_provable.py",
+      "verifiedAt": "2026-12-06",
+      "verificationLimit": "the Shopify host answers HTTP 200 at /password; that it is the intended store and not a look-alike is taken from the password wall and the recorded store handle, not from an admin login"
+    },
+    {
+      "id": "instagram",
+      "kind": "social",
+      "integration": "windsor.ai",
+      "status": "oauth_pending"
+    },
+    {
+      "id": "tiktok",
+      "kind": "social",
+      "integration": "windsor.ai",
+      "status": "oauth_pending"
+    },
+    {
+      "id": "tiktok_shop",
+      "kind": "commerce",
+      "integration": "windsor.ai",
+      "status": "oauth_pending"
+    },
+    {
+      "id": "amazon_sp",
+      "kind": "marketplace",
+      "integration": "windsor.ai",
+      "status": "reference_staged_3218_oauth_pending"
+    },
+    {
+      "id": "google_merchant",
+      "kind": "commerce",
+      "integration": "windsor.ai",
+      "status": "oauth_pending"
+    },
+    {
+      "id": "woocommerce",
+      "kind": "commerce",
+      "integration": "windsor.ai",
+      "status": "manual_credentials_pending"
+    },
+    {
+      "id": "salla",
+      "kind": "commerce",
+      "integration": "direct_api",
+      "status": "reference_staged_3218_api_token_pending"
+    },
+    {
+      "id": "instashop",
+      "kind": "marketplace",
+      "integration": "direct_api",
+      "status": "direct_integration_pending"
+    },
+    {
+      "id": "etsy",
+      "kind": "marketplace",
+      "integration": "direct_api",
+      "status": "reference_staged_3218_oauth_pending"
+    },
+    {
+      "id": "temu",
+      "kind": "marketplace",
+      "integration": "direct_api",
+      "status": "reference_staged_3218_authorization_pending"
+    },
+    {
+      "id": "jumia",
+      "kind": "marketplace",
+      "integration": "direct_api",
+      "status": "reference_staged_3218_seller_api_pending"
+    },
+    {
+      "id": "talabat",
+      "kind": "marketplace",
+      "integration": "direct_api",
+      "status": "reference_staged_3218_partner_api_pending"
+    },
+    {
+      "id": "whatsapp_primary",
+      "kind": "messaging",
+      "integration": "meta_waba",
+      "status": "public_identity_ready_credentials_pending",
+      "phone": "01203151461",
+      "international": "201203151461",
+      "whatsapp": "https://wa.me/201203151461",
+      "catalog": "https://wa.me/201203151461"
+    },
+    {
+      "id": "whatsapp_secondary",
+      "kind": "messaging",
+      "integration": "meta_waba",
+      "status": "public_identity_ready_credentials_pending",
+      "phone": "01203151461",
+      "international": "201203151461",
+      "whatsapp": "https://wa.me/201203151461"
+    },
+    {
+      "id": "take_app",
+      "kind": "commerce",
+      "integration": "public_store_link",
+      "status": "reference_staged_3218_api_pending",
+      "url": "https://take.app/pmcosmetics",
+      "role": "WhatsApp storefront / order intake"
+    },
+    {
+      "id": "olx_dubizzle_egypt",
+      "kind": "marketplace",
+      "integration": "public_classifieds",
+      "status": "reference_staged_3218_seller_connection_pending",
+      "url": "https://www.dubizzle.com.eg/",
+      "legacyName": "OLX Egypt",
+      "category": "Fashion & Beauty"
+    },
+    {
+      "id": "snapchat",
+      "kind": "social",
+      "integration": "windsor.ai",
+      "status": "oauth_pending",
+      "authUrl": "https://onboard.windsor.ai/connect?connector=snapchat&next=/snapchat/authorize"
+    },
+    {
+      "id": "telegram",
+      "kind": "messaging",
+      "integration": "direct_bot_api",
+      "status": "bot_credentials_pending",
+      "note": "No Telegram connector exposed in current ChatGPT/Windsor integrations; Bot API credentials and channel/bot identifier are required"
+    },
+    {
+      "id": "noon",
+      "kind": "marketplace",
+      "integration": "direct_api",
+      "status": "reference_staged_3218_credentials_pending"
+    },
+    {
+      "id": "kenz",
+      "kind": "marketplace",
+      "integration": "unverified_target",
+      "status": "reference_staged_3218_unverified_marketplace",
+      "note": "Verified as a brand/product presence on Jumia, not as a standalone marketplace account"
+    },
+    {
+      "id": "knooz",
+      "kind": "marketplace",
+      "integration": "unverified_target",
+      "status": "reference_staged_3218_unverified_marketplace",
+      "note": "Public identity is ambiguous; no verified seller integration surface found"
+    }
+  ],
+  "synchronization": {
+    "scopeNote": "These flags describe the repository and its config files only. They do not assert that a deployed platform agrees. liveSurfaceConformance below is the verified external state, and it is not green.",
+    "liveSurfaceConformance": {
+      "verifiedAt": "2026-11-20T03:23:33Z",
+      "verifiedBy": "ops/check_live_surfaces_provable.py",
+      "conformantSurfaces": 0,
+      "nonConformantSurfaces": 2,
+      "note": "manus_storefront and take_app_store both serve non-master numbers. Repository-side checks pass; platform-side identity does not."
+    },
+    "takeAppRoutingEvidence": {
+      "checkedBy": "ops/check_live_routing_flags.py",
+      "observedAt": "2026-12-06",
+      "verdict": "NON_CONFORMANT",
+      "payloadShape": "telephone=<retired catalog alias>, rollingPhones=[<master controller>]",
+      "note": "The Take App store's own configured contact number is the catalog WhatsApp alias recorded in config/brand-identity.json. The master controller appears only as a rollingPhones fallback, i.e. a number the platform may rotate to, not the store's contact. A customer tapping start on the storefront therefore reaches the catalog line, which the owner has declared accepts WhatsApp but not voice calls. This flag was asserted true until 2026-12-06 and contradicted the nonConformantSurfaces count above it. Numbers are written here as roles on purpose: this file is scanned by ops/check_master_controller.py and ops/check_config_consistency.py, which reject any non-master digit string, and the first draft of this note failed both. The storefront address is written un-prefixed because take.app/robots.txt serves 'Disallow: /ar/', so the locale-prefixed path this note used to quote was under a crawler block. Measured by ops/check_storefront_robots.py."
+    },
+    "brandIdentity": true,
+    "phoneIdentity": true,
+    "emailIdentity": true,
+    "catalogRouting": true,
+    "referenceCatalogIsolation": true,
+    "commercialPublishGate": true,
+    "takeAppRouting": false,    "olxMarketplaceRegistry": true,
+    "whatsappPrimaryRouting": true,
+    "whatsappSecondaryRouting": true,
+    "snapchatRouting": true,
+    "telegramRouting": true,
+    "currentAssessment": {
+      "githubMainHead": "630278da896da29b644de30b0f279ac40d443881",
+      "railwayRuntimeCommit": null,
+      "railwayRuntimeVerification": "NOT_REACHABLE_APPLICATION_NOT_FOUND",
+      "reason": "Re-checked 2026-11-19 from outside the network: GET https://pmcosmetics-empire-11countries-production.up.railway.app/ and /api/health both return Railway edge HTTP 404 {\"status\":\"error\",\"code\":404,\"message\":\"Application not found\"} with distinct request_ids. This is not a stale runtime and not an application-level 404 — Railway's edge has no such application, so the service is deleted, renamed or detached from that domain. The Empire has NO reachable production runtime as of 2026-11-19. This supersedes every earlier 'stale runtime' note: those assumed the host answered at all.",
+      "globalCommercialPublishGate": "POLICY_CLOSED"
+    }
+  },
+  "lastLiveSync": {
+    "verifiedAt": "2026-10-04T12:29:00+03:00",
+    "verifiedBy": "ops/check_live_surface_registry.py",
+    "source": "GitHub + Railway + Supabase + Airtable + Windsor.ai + Shopify + Product Evidence Gate",
+    "snapshot": "config/live-sync-snapshot.json"
+  },
+  "supportingIntegrations": [
+    {
+      "id": "github",
+      "status": "active_verified",
+      "verifiedBy": "ops/check_network_paths.py",
+      "detail": "canonical repo/main writable"
+    },
+    {
+      "id": "railway",
+      "status": "down_application_not_found",
+      "detail": "Verified 2026-11-19: the production host pmcosmetics-empire-11countries-production.up.railway.app returns Railway edge 404 'Application not found' on / and /api/health. No live Empire runtime. Redeploy or reattach the custom domain before claiming any live service."
+    },
+    {
+      "id": "supabase",
+      "status": "active_verified_with_warning",
+      "verifiedBy": "ops/check_supabase_rls.py",
+      "detail": "SQL accessible; 1 security warning (leaked-password protection disabled) and 17 performance INFO unused-index notices remain. CORRECTION 2026-12-06: an earlier revision said 'RLS verified'. That was wrong: replaying archive/legacy-Pm/supabase/migrations shows 7 tables still carry a `using (true)` / `with check (true)` policy for `authenticated` — products, skus, media, inventory, pricing_rules, channel_mappings, audit_log. With anonymous sign-ins enabled, that is a public write. See ops/check_supabase_rls.py."
+    },
+    {
+      "id": "airtable",
+      "status": "connected",
+      "detail": "canonical registry/evidence base available"
+    },
+    {
+      "id": "notion",
+      "status": "connected",
+      "detail": "command center readable; new blocks limited by plan entitlement"
+    },
+    {
+      "id": "shopify",
+      "status": "connected_verified",
+      "verifiedAt": "2026-10-09",
+      "verifiedBy": "ops/check_live_surfaces_provable.py",
+      "detail": "Pmcosmetics store accessible; latest Admin API count 2026-10-09: 1,877 products, 1,847 DRAFT, 30 ARCHIVED, 0 ACTIVE. DERMAELLE007 is the controlled-pilot SKU at 239 EGP with 48 units and stays DRAFT while the gate is CLOSED. An earlier 2026-10-04 read observed 215 products with 1 ACTIVE; it is superseded and must not be quoted as current.",
+      "catalogQuality": {
+        "zeroPriceVariants": 195,
+        "missingSkuProducts": 189,
+        "missingFeaturedImageProducts": 140,
+        "evidencePendingTagProducts": 105
+      }
+    },
+    {
+      "id": "windsor_facebook",
+      "status": "connected_verified",
+      "verifiedAt": "2026-10-03",
+      "verifiedBy": "ops/check_live_routing_flags.py",
+      "accountCount": 3
+    },
+    {
+      "id": "windsor_google_ads",
+      "status": "connected_verified",
+      "verifiedAt": "2026-10-03",
+      "verifiedBy": "ops/check_live_routing_flags.py",
+      "accountCount": 1
+    },
+    {
+      "id": "windsor_google_business_profile",
+      "status": "connected_verified",
+      "verifiedAt": "2026-10-03",
+      "verifiedBy": "ops/check_live_routing_flags.py",
+      "accountCount": 1
+    },
+    {
+      "id": "figma",
+      "status": "unverified_no_public_surface"
+    },
+    {
+      "id": "canva",
+      "status": "unverified_no_public_surface"
+    },
+    {
+      "id": "monday",
+      "status": "unverified_no_public_surface"
+    },
+    {
+      "id": "linear",
+      "status": "unverified_no_public_surface"
+    }
+  ],
+  "identityIntegrationMatrix": {
+    "path": "config/account-integration-matrix.json",
+    "status": "verified_and_versioned",
+    "verifiedBy": "ops/check_config_consistency.py",
+    "primaryCommerceDesign": "shukrypeter79@gmail.com",
+    "engineeringIntegration": "shukrypeter102@gmail.com",
+    "backupIdentities": [
+      "shukrypeter72@gmail.com",
+      "petershukry67@gmail.com"
+    ],
+    "apple": "not_verified_as_direct_Empire_connector",
+    "authAllowlistUnchanged": true,
+    "canonicalBrand": "PM COSMETICS HUB"
+  },
+  "canva": {
+    "status": "unverified_no_public_surface",
+    "empireFolderId": "FAHW7imEhgU",
+    "empireFolderUrl": "https://www.canva.com/folder/FAHW7imEhgU",
+    "officialLogoAssetId": "MAHW7s3NYE4",
+    "officialLogoName": "PM COSMETICS HUB — Official Logo",
+    "logoSource": "public/pmcosmetics-logo.svg"
+  },
+  "currencyPolicy": {
+    "canonicalEgyptRetailCurrency": "EGP",
+    "publicRetailPriceSource": "AlFouad Pharmacies reference catalog",
+    "shopifyBaseCurrencyObserved": "EGP",
+    "shopifyEgyptMarketAttempt": "live_egp_catalog_currency_verified",
+    "rule": "Keep Egyptian retail prices in EGP for the connected Egypt shop. Never auto-convert EGP values into USD. Any non-EGP channel requires an explicit target currency and verified conversion policy before numeric publication."
+  },
+  "marketplaceReferenceStaging": {
+    "uniqueProducts": 3218,
+    "categoryRows": 3479,
+    "source": "AlFouad Pharmacies",
+    "referenceOnly": true,
+    "commercialPublishGate": "CLOSED",
+    "manifest": "config/marketplace-insertion-2026-10-03.json"
+  },
+  "windsorHub": {
+    "provider": "Windsor.ai",
+    "workspaceEmail": "shukrypeter79@gmail.com",
+    "plan": "Trial",
+    "dashboard": "https://onboard.windsor.ai/app",
+    "role": "Central integration hub for connected marketing/commerce connectors",
+    "connectedNow": {
+      "facebook": [
+        {
+          "id": "758458256557661",
+          "name": "Peter Shukry"
+        },
+        {
+          "id": "689846283340520",
+          "name": "Peter Shukry"
+        },
+        {
+          "id": "1308509513682283",
+          "name": "WhatsApp Ad Account"
+        }
+      ],
+      "google_ads": [
+        {
+          "id": "663-195-7015"
+        }
+      ],
+      "google_business_profile": [
+        {
+          "id": "locations/8169383730265167314",
+          "name": "P.M Cosmetics"
+        }
+      ]
+    },
+    "destinations": {
+      "supabase": {
+        "credentialId": "oauth:2481",
+        "label": "Pmcosmetics-empire-11countries",
+        "setupUrl": "https://onboard.windsor.ai/app/destinations/overview#supabase"
+      }
+    },
+    "pendingAuthorization": {
+      "shopify": "https://onboard.windsor.ai/connect?connector=shopify&next=/shopify/authorize",
+      "instagram": "https://onboard.windsor.ai/connect?connector=instagram&next=/instagram/authorize",
+      "tiktok": "https://onboard.windsor.ai/connect?connector=tiktok&next=/tiktok/authorize",
+      "tiktok_shop": "https://onboard.windsor.ai/connect?connector=tiktok_shop&next=/tiktok_shop/authorize",
+      "amazon_sp": "https://onboard.windsor.ai/connect?connector=amazon_sp&next=/amazon_sp/authorize",
+      "google_merchant": "https://onboard.windsor.ai/connect?connector=google_merchant&next=/google_merchant/authorize",
+      "woocommerce": "https://onboard.windsor.ai/connect?connector=woocommerce&next=/app/woocommerce",
+      "snapchat": "https://onboard.windsor.ai/connect?connector=snapchat&next=/snapchat/authorize"
+    },
+    "unsupportedOrNoConnector": {
+      "salla": "No Windsor connector exposed",
+      "etsy": "No Windsor connector exposed",
+      "temu": "No Windsor connector exposed",
+      "jumia": "No Windsor connector exposed",
+      "talabat": "No Windsor connector exposed",
+      "instashop": "No Windsor connector exposed"
+    },
+    "liveVerifiedAt": "2026-10-03",
+    "liveVerifiedBy": "ops/check_live_routing_flags.py",
+    "liveVerifiedStatus": "UNVERIFIED — only takeAppRouting is measured against a platform; catalogRouting, olxMarketplaceRegistry, snapchatRouting, telegramRouting, whatsappPrimaryRouting and whatsappSecondaryRouting need a login and are recorded unverified, not verified",
+    "noWindsorConnector": [
+      "salla",
+      "etsy",
+      "temu",
+      "jumia",
+      "talabat",
+      "instashop"
+    ],
+    "statusRule": "Only accounts returned by Windsor get_connectors are marked connected_verified."
+  },
+  "liveSurfaces": {
+    "auditEvidence": "evidence/live-surface-audit-2026-11-20.json",
+    "verifiedAt": "2026-11-20T03:23:33Z",
+    "verifiedBy": "ops/check_live_surfaces_provable.py",
+    "method": "External HTTP GET of each public surface; no platform was written to",
+    "rule": "A surface is listed as live only if an external GET returned 200 and rendered content. Owner reports are recorded separately and never promoted to verified.",
+    "surfaces": [
+      {
+        "id": "manus_storefront",
+        "url": "https://pmcosmetics-jn8vylmg.manus.space/",
+        "httpStatus": 200,
+        "status": "live",
+        "customerReachable": true,
+        "productsVisible": 282,
+        "identityCompliant": false,
+        "blockingDefects": [
+          "routes orders to the number recorded as RETIRED in config/brand-identity.json -> policy.retiredNumbers",
+          "all 282 product images unbound",
+          "links to a GitHub Pages reference that returns 404"
+        ]
+      },
+      {
+        "id": "take_app_store",
+        "url": "https://take.app/pmcosmetics",
+        "httpStatus": 200,
+        "status": "live",
+        "customerReachable": true,
+        "productsVisible": 0,
+        "identityCompliant": false,
+        "blockingDefects": [
+          "public contact phone is a retired number (config/brand-identity.json -> policy.retiredNumbers), not the master 201203151461",
+          "no logo avatar",
+          "organisation timezone is Europe/Moscow, not Africa/Cairo",
+          "no tracking pixel installed"
+        ]
+      },
+      {
+        "id": "shopify_store",
+        "url": "https://pmcosmetics-lgdc2mrf.myshopify.com",
+        "httpStatus": 200,
+        "finalPath": "/password",
+        "status": "locked_by_password",
+        "customerReachable": false,
+        "identityCompliant": true,
+        "note": "Correct while the commercial gate is CLOSED. The password wall is a second lock on top of the gate and must be removed only after the gate opens."
+      },
+      {
+        "id": "railway_runtime",
+        "url": "https://pmcosmetics-empire-11countries-production.up.railway.app",
+        "httpStatus": 404,
+        "status": "not_live",
+        "customerReachable": false,
+        "identityCompliant": null,
+        "note": "Railway edge returns 'Application not found'. This confirms synchronization.currentAssessment.railwayRuntimeVerification independently."
+      },
+      {
+        "id": "vercel_gate",
+        "url": "https://pmcosmetics-empire-11countries.vercel.app",
+        "httpStatus": 200,
+        "status": "live",
+        "customerReachable": true,
+        "productsVisible": 0,
+        "identityCompliant": true,
+        "observedAt": "2026-12-07",
+        "note": "MISSING FROM THIS REGISTRY UNTIL 2026-12-07. It is the only live Empire surface that has NOT been counted, and it is the one behaving correctly: it renders the commercial gate closed and serves no catalog, SKU, price or inventory data. Found from the homepage field of github.com/shukrypeter102-arch/pmcosmetics-empire-11countries (a full-size mirror of the canonical repo, 3,098 KB against the organisation's 1,310 KB), which is why an estate that only watched the organisation never saw it. Flagged identityCompliant because it publishes no contact number at all, so it cannot route a customer to a retired one — not because its copy was reviewed."
+      }
+    ],
+    "totals": {
+      "audited": 5,
+      "liveAndReachable": 3,
+      "liveAndCompliant": 1,
+      "locked": 1,
+      "notLive": 1,
+      "totalsNote": "Recomputed 2026-12-07 when vercel_gate was added: audited 4 -> 5, liveAndReachable 2 -> 3, liveAndCompliant 0 -> 1. The previous zeros are the reason nobody noticed a deployment that was already enforcing the gate correctly."
+    }
+  },
+  "openBlockers": [
+    {
+      "id": "manus-retired-number",
+      "status": "CRITICAL_LIVE_IDENTITY_VIOLATION",
+      "detail": "The live Manus storefront routes the order desk to a number that config/brand-identity.json records as RETIRED (see policy.retiredNumbers). A customer following the primary call to action reaches a number the brand has withdrawn. Fix on the Manus deployment, not in this repository: remove the order-desk number and point both assistants at https://wa.me/201203151461."
+    },
+    {
+      "id": "live-surface-identity-drift",
+      "status": "OPEN",
+      "detail": "The repository is clean — ops/scan_stray_numbers.py passes over 235 files — yet two live storefronts carry non-master numbers. Config hygiene alone does not fix a deployed surface; each platform needs its own settings change. This is the gap between 'the repo is correct' and 'the business is correct'."
+    },
+    {
+      "id": "manus-images-unbound",
+      "status": "OPEN",
+      "detail": "Every one of the 282 visible Manus products renders a 'image not bound to this SKU' placeholder. The page correctly refuses to show unverified images; the product master is what has not caught up."
+    },
+    {
+      "id": "supabase-auth-leaked-passwords",
+      "status": "EXTERNAL_SETTING_REQUIRED",
+      "detail": "Enable leaked-password protection in Supabase Auth settings; connector has no project-auth setting write surface"
+    },
+    {
+      "id": "take-app-identity",
+      "status": "LIVE_IDENTITY_VIOLATION",
+      "detail": "The live Take App store shows the catalog WhatsApp line as its contact phone instead of the master 201203151461, has no logo avatar, and runs on the Europe/Moscow timezone rather than Africa/Cairo. The master number is present only as a rollingPhone fallback, which is not what a customer sees. All 16 product pages also carry meta robots=noindex, and the storefront's locale-prefixed path is disallowed in take.app/robots.txt — both measured, both fixed in the store settings, not in code. Fix in the Take App store settings."
+    },
+    {
+      "id": "shopify-egp-pricing",
+      "status": "OBSERVED_EGP__NO_USD_AUTOCONVERSION",
+      "detail": "Recorded 2026-10-05 Shopify Egypt reconciliation reports EGP. Keep EGP values in EGP; any non-EGP channel requires an explicit target currency."
+    },
+    {
+      "id": "shopify-evidence",
+      "status": "EVIDENCE_GATE_CLOSED",
+      "detail": "Product Master has 0 Publish-Ready SKUs. DERMAELLE007 — the only candidate — is held as BLOCKED_COST: its recorded 260 EGP cost exceeds the manufacturer's own 239 EGP retail price, and its supplier invoice, dated stock report and image-usage authorization are all absent. 73 products remain blocked/held. Global Commercial Publish Gate remains CLOSED."
+    },
+    {
+      "id": "windsor-oauth",
+      "status": "USER_AUTHORIZATION_REQUIRED",
+      "detail": "Instagram, TikTok, TikTok Shop, Amazon SP, Google Merchant, WooCommerce and Snapchat require provider OAuth/credentials"
+    },
+    {
+      "id": "notion-block-limit",
+      "status": "WORKSPACE_ENTITLEMENT_REQUIRED",
+      "detail": "New Notion page creation is blocked by workspace free-block limit"
+    }
+  ],
+  "lastEvidenceGateCheck": {
+    "verifiedAt": "2026-10-07",
+    "verifiedBy": "ops/check_cost_below_market.py",
+    "source": "Supabase live",
+    "productsTotal": 2,
+    "activeProducts": 1,
+    "publishReadyProducts": 0,
+    "blockedProducts": 73,
+    "identityBlocked": 59,
+    "imageStockBlocked": 13,
+    "costBlocked": 1,
+    "primaryPublishReadySku": null,
+    "globalCommercialGate": "CLOSED",
+    "splitStatus": "UNRESOLVED — this 2026-10-07 read observed 59 identity / 13 image-stock; docs/LIVE-SYNC-STATUS-2026-10-05.md declares 52 identity / 20 image-stock the current execution source. Both split readings sum to 72 because they were taken while DERMAELLE007 was still presumed publish-ready; DERMAELLE007 is now BLOCKED_COST, which is the 73rd blocked record. The split must be reconciled against Supabase before any batch upload.",
+    "splitCandidates": [
+      {
+        "identityBlocked": 52,
+        "imageStockBlocked": 20,
+        "source": "docs/LIVE-SYNC-STATUS-2026-10-05.md, docs/EMPIRE-MASTER-PLAN-2026-10-07.md, docs/INTEGRATIONS.md"
+      },
+      {
+        "identityBlocked": 59,
+        "imageStockBlocked": 13,
+        "source": "config/operational-run-status-2026-10-03.json, this 2026-10-07 Supabase read"
+      }
+    ]
+  }
+}

@@ -1,0 +1,39 @@
+name: PM AI Beauty Assistant — native Foundation Models package
+
+on:
+  push:
+    branches:
+      - "hackathon/**"
+    paths:
+      - "ios/PMBeautyAssistantFoundationModels/**"
+      - ".github/workflows/pm-ai-beauty-assistant-swift.yml"
+  pull_request:
+    branches:
+      - main
+      - "hackathon/**"
+    paths:
+      - "ios/PMBeautyAssistantFoundationModels/**"
+      - ".github/workflows/pm-ai-beauty-assistant-swift.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  swift-package-tests:
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Show Apple toolchain
+        run: |
+          xcodebuild -version
+          swift --version
+      - name: Run isolated package tests
+        working-directory: ios/PMBeautyAssistantFoundationModels
+        run: |
+          swift build
+          swift test

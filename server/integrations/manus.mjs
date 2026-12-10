@@ -1,3 +1,5 @@
+import { normalizeSku } from "../lib/sku.mjs";
+
 const DEFAULT_MAX_PRODUCTS = 10000;
 
 function manusConfig() {
@@ -95,7 +97,7 @@ export function validateManusProducts(products) {
 
   for (const raw of products) {
     const item = raw && typeof raw === "object" ? raw : {};
-    const sku = String(item.sku ?? item.SKU ?? "").trim();
+    const sku = normalizeSku(item.sku ?? item.SKU);
     const name = String(item.name ?? item.product ?? item.title ?? "").trim();
 
     if (!sku || !name) {

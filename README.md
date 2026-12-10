@@ -1,4 +1,4 @@
-PM Cosmetics Hub - Empire 11 Countries 👑
+# PM COSMETICS HUB - Empire 11 Countries 👑
 
 **The Complete E-Commerce Empire for Beauty Products Across 11 Markets**
 
@@ -14,7 +14,7 @@ PM Cosmetics Hub - Empire 11 Countries 👑
 6. 🇧🇭 Bahrain - BHD
 7. 🇴🇲 Oman - OMR
 8. 🇯🇴 Jordan - JOD
-9. 🇵🇸 Palestine - ILS/JOD
+9. 🇵🇸 Palestine - ILS
 10. 🇱🇧 Lebanon - LBP
 11. 🇮🇷 Iran - IRR
 
@@ -29,7 +29,7 @@ The repository remains **closed for unverified product intake and publication** 
 - Products API remains locked while source intake is unverified.
 - No guessed or placeholder product data should be added to production.
 - GitHub Actions CI uses Node.js 20 as the current known-good project runtime.
-- GitHub Pages and Supabase are tracked as separate infrastructure blockers; neither is treated as a verified production storefront/database until independently confirmed.
+- GitHub Pages and Supabase remain separately tracked infrastructure surfaces; Supabase production connectivity and RLS are independently verified, while GitHub Pages still requires separate deployment verification.
 
 **Current verification policy:** a green GitHub workflow requires an actual Job and successful Build + Validate steps; a workflow existing without a Job is not treated as successful.
 
@@ -37,7 +37,7 @@ The repository remains **closed for unverified product intake and publication** 
 
 ## 📊 Platform Architecture
 
-PM Cosmetics Hub - Central Platform
+PM COSMETICS HUB - Central Platform
 - Admin Dashboard & Management
 - Core Database & API Layer
 - Multi-Channel Sales: Shopify, Instagram, Etsy, Jumia, Amazon, TikTok, WhatsApp, Facebook, Local
@@ -89,15 +89,16 @@ npm run validate
 - [x] Documentation
 - [x] Validation scripts
 - [x] Build script
-- [ ] Database Schema Implementation
+- [x] Database Schema Implementation (Supabase schema verified)
 - [x] API Framework Setup (health endpoint + locked product routes)
-- [ ] Authentication System
+- [x] Authentication System foundation (Supabase Auth + server-side exact-email allowlist + Google/Magic Link UI) — Google Provider client credentials remain external setup
 
 ---
 
 ## 🏪 Phase 2: Platform Integration
 
-- [ ] Shopify Integration
+- [x] WooCommerce Central Backbone (evidence-gated connector)
+- [x] Shopify Integration (connected; commercial publication remains evidence-gated)
 - [ ] Instagram Shop Setup
 - [ ] Etsy Listing Integration
 - [ ] WhatsApp Business API
@@ -108,12 +109,12 @@ npm run validate
 
 ## 📦 Phase 3: Features
 
-- [ ] Product Catalog Management
-- [ ] Inventory Management
-- [ ] Multi-Currency Pricing
-- [ ] Order Management
-- [ ] Customer Analytics
-- [ ] Reporting Dashboard
+- [x] Product Catalog Management (Supabase-backed Operations Dashboard)
+- [x] Inventory Management (Supabase-backed Operations Dashboard)
+- [x] Multi-Currency Pricing foundation (7 active currencies; target currency required for non-EGP channels)
+- [x] Order Management foundation (orders schema + Operations Dashboard; external ingestion remains channel-gated)
+- [x] Customer Analytics foundation (analytics view + Operations Dashboard)
+- [x] Reporting Dashboard (Supabase reporting snapshot + authenticated Operations Dashboard)
 
 ---
 
@@ -127,10 +128,26 @@ npm run validate
 
 See docs/SECURITY.md for project guidance.
 
-
 ## ⚙️ Execution Control
 
 Canonical runtime checks are enforced by `.github/workflows/ci.yml`. Unrelated template workflows are manual-only; product publication remains evidence-gated.
+
+**AlFouad reference:** `data/references/alfouad-store-reference.json` — taxonomy/UX reference only; PM evidence gate remains authoritative.
+
+**2026-10-01 operations sync:** CI gate validation fix merged to `main`; Railway production remains evidence-gated with commercial writes locked until verified product evidence is complete.
+
+**2026-10-01 telemetry sync:** Amplitude server telemetry is env-gated and remains disabled until `AMPLITUDE_API_KEY` is configured in the deployment environment. Commercial publication remains CLOSED.
+
+**2026-10-04 currency safety sync:** Live Shopify Admin metadata reports the connected shop currency as **EGP** in Egypt. The Empire therefore keeps the primary catalog currency as EGP and must not auto-convert Egyptian retail prices into USD. The sync engine continues to block zero/placeholder prices and requires an explicit target currency for any non-EGP channel.
+
+**2026-10-09 live reconciliation sync (latest direct Shopify Admin check):** Shopify reports **2,612** total product records: **2,582 DRAFT**, **30 ARCHIVED**, and **0 ACTIVE**. `DERMAELLE007` remains **DRAFT** (not live for public sale), priced at **239 EGP**, with **48** units, a SKU, and a Shopify CDN image. The current count matches the sum of the status counts; a complete paginated SKU-level comparison is still pending. The reference catalog contains **3,218 unique products / 3,479 category rows** and is not equivalent to verified Shopify stock. The Commercial Publish Gate remains **CLOSED**; do not bulk-publish or infer product readiness from reference data.
+
+**2026-10-05 authentication sync:** The Empire now performs server-side Supabase Auth token verification through `/auth/v1/user` and enforces the exact allowlist `shukrypeter79@gmail.com` / `shukrypeter102@gmail.com`. The public auth page still supports Google OAuth and passwordless email links. Google Provider client credentials remain the only external Auth setup dependency.
+
+**2026-10-05 security sync:** Production security review is recorded in `docs/SECURITY.md`. Git secrets review passed with no live credential pattern found; production credentials remain environment/secret-store based. HTTPS is enforced at the deployment edge and in application configuration, auth endpoints are rate-limited, core commerce RLS is verified, and GDPR/PCI/Egypt/Saudi/UAE compliance remains explicitly **not signed off** pending legal/contractual/data-flow evidence.
+
+**2026-10-09 product reconciliation:** The recorded Product Master evidence snapshot contains **73** records: **1 Publish-Ready**, **52 Blocked — Identity**, and **20 Blocked — Image/Stock**. The latest direct Shopify query reports **2,612** records (**2,582 Draft, 30 Archived, 0 Active**). `DERMAELLE007` remains Draft in Shopify despite its Product Master evidence status. Current quality checks flag **2,489 zero-inventory records**, **32 zero-price records**, and **726 records whose vendor field is `AlFouad Pharmacies`**; these are reconciliation blockers, not proof of publish readiness. Observed catalog issues also include missing SKUs, exact/near-duplicate titles, and non-cosmetics items. Preserve audit history; archive only verified duplicate/non-cosmetics records after record-level comparison, and do not bulk activate while the gate is closed.
+
 ---
 
 ## 📚 Documentation
@@ -145,7 +162,7 @@ Canonical runtime checks are enforced by `.github/workflows/ci.yml`. Unrelated t
 
 ## 🎨 Branding
 
-**Logo:** PM Cosmetics Hub (Golden PM + Circle)  
+**Logo:** PM COSMETICS HUB (Golden PM + Circle)  
 **Colors:** Gold (#D4AF37) + Black (#0A0A0A)  
 **Font:** Modern, Premium  
 **Tagline:** "Empowering Beauty Across 11 Countries"
@@ -154,7 +171,7 @@ Canonical runtime checks are enforced by `.github/workflows/ci.yml`. Unrelated t
 
 ## 📞 Support & Contact
 
-- Email: tech@pmcosmetics.hub
+- Email: shukrypeter79@gmail.com
 - WhatsApp: Business Channel
 - Instagram: @pm_cosmetics1
 - Website: https://pmcosmetics.github.io/pmcosmetics-empire-11countries
@@ -163,8 +180,29 @@ Canonical runtime checks are enforced by `.github/workflows/ci.yml`. Unrelated t
 
 ## 📄 License
 
-Private - PM Cosmetics Hub™
+Private - PM COSMETICS HUB™
 
 ---
 
-**PM Cosmetics Hub — evidence first, validation before publication.**
+**PM COSMETICS HUB — evidence first, validation before publication.**
+
+
+## 🔗 Connection Center
+
+Central live connection page for Windsor.ai and external seller authorization:
+
+- Connection Center: /ops/connections.html
+- Windsor only reports an account as connected after the provider account appears in the live connector list.
+- Etsy Seller and WhatsApp Cloud API are not exposed as Windsor connectors and require their provider-native authorization paths.
+- Commercial Publish Gate remains CLOSED during authorization and reconciliation.
+
+
+## 🧩 Empire Template System
+
+The reusable Template System standardizes Product Evidence → Product Master → Market → Channel Listing → Evidence Review → Publish → Verify → Operations Audit. It accelerates execution without bypassing the Evidence Gate, price/currency safety rules, or publication controls.
+
+- Specification: `docs/TEMPLATE-SYSTEM.md`
+- Registry: `config/template-system.json`
+- Field contracts: `config/template-fields.json`
+
+**Templates accelerate execution; evidence controls publication.**

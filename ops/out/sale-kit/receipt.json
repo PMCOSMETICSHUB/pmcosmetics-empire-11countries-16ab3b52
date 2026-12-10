@@ -1,0 +1,26 @@
+{
+  "sku": "DERMAELLE007",
+  "channel": "take.app",
+  "market": "EG",
+  "published_id": "cmurgajp8000206lelenjxnzp",
+  "published_at": "2026-12-08",
+  "price": 239.0,
+  "currency": "EGP",
+  "verification_status": "VERIFIED",
+  "source_commit": null,
+  "evidence_reference": "evidence/DERMAELLE007/evidence-record.yaml",
+  "request_id": null,
+  "product_url": "https://take.app/pmcosmetics/p/cmurgajp8000206lelenjxnzp",
+  "storefront_url": "https://take.app/pmcosmetics",
+  "category": "العناية بالبشرة",
+  "category_id": "cmxdt9mrr000008latv41pxqx",
+  "how_verified": "Read as an anonymous visitor, not from the admin form: the storefront lists the product under العناية بالبشرة at E£239.00, and the product page shows 'SKU: DERMAELLE007' with an 'إضافة E£239.00' button. --verify re-fetches that URL and refuses to print PROVEN unless both the price and the SKU are in the returned page.",
+  "what_this_does_not_prove": [
+    "a sale: orders on the store still read 0 / 50",
+    "stock: the listing tracks no quantity, so the 48 units are not stated to a buyer",
+    "image: no product image is attached",
+    "cost: the recorded 260 per unit is still above the brand's own retail 239 (IMPLAUSIBLE_COST)",
+    "image rights: still PENDING_AUTHORIZATION_DOCUMENT"
+  ],
+  "_instructions": "This is the definition of done. Fill channel, published_id, published_at, price and product_url, set verification_status to VERIFIED, then run: python ops/sale_kit.py --verify. It will not accept a claim with an empty receipt, and it will not accept a filled receipt whose live page disagrees."
+}

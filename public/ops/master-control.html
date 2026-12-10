@@ -1,0 +1,617 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="theme-color" content="#0A0A0A"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/pm-icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="/pm-icon-180.png">
+<link rel="manifest" href="/site.webmanifest">
+<title>PM COSMETICS HUB — لوحة التحكّم</title>
+<style>
+:root{--bg:#08080a;--panel:#111114;--line:#26262c;--gold:#d4af37;--text:#f2f2f4;--muted:#9b9ba4;
+--ok:#3ecf8e;--warn:#f0ad4e;--bad:#ff6b6b;--info:#6aa9ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);
+font-family:-apple-system,system-ui,"Segoe UI",Arial,sans-serif;line-height:1.6}
+a{color:var(--gold)}.wrap{max-width:1100px;margin:auto;padding:18px}
+header{display:flex;gap:14px;align-items:center;border-bottom:1px solid var(--line);
+padding-bottom:16px;margin-bottom:18px;flex-wrap:wrap}
+header img{width:48px;height:48px}
+h1{font-size:19px;margin:0}h2{font-size:16px;margin:0 0 12px;color:var(--gold)}
+.sub{color:var(--muted);font-size:12px}
+.gate{display:inline-flex;gap:7px;align-items:center;border:1px solid #5b4a1e;
+background:#171307;color:var(--gold);padding:7px 12px;border-radius:999px;font-size:12px;font-weight:700}
+.gate.open{border-color:#1f5c3c;background:#0c1a13;color:var(--ok)}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+.label{color:var(--muted);font-size:11px}.value{font-size:26px;font-weight:800;margin-top:4px}
+.section{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+.row{border-top:1px solid var(--line);padding:12px 0}.row:first-of-type{border-top:0}
+.rowhead{display:flex;gap:9px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.name{font-weight:700;font-size:14px;word-break:break-all}
+.badge{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11px;
+border:1px solid var(--line);white-space:nowrap}
+.badge.ok{color:var(--ok);border-color:#1f5c3c;background:#0b1712}
+.badge.warn{color:var(--warn);border-color:#5b4a1e;background:#171307}
+.badge.bad{color:var(--bad);border-color:#5c2020;background:#170b0b}
+.badge.info{color:var(--info);border-color:#1e3a5b;background:#0b1217}
+ul{margin:8px 0 0;padding-inline-start:20px;font-size:13px;color:#d6d6dc}
+li{margin:4px 0}.mono{font-family:ui-monospace,Menlo,monospace;font-size:12px;color:var(--gold);word-break:break-all}
+.note{font-size:12px;color:var(--muted);margin-top:6px}
+.btn{display:inline-block;background:#1a1a20;border:1px solid var(--line);color:var(--text);
+border-radius:999px;padding:8px 14px;font-size:12px;text-decoration:none;margin-top:8px}
+.btn.gold{background:var(--gold);color:#08080a;border-color:var(--gold);font-weight:700}
+.identity{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.idcard{background:#0d0d10;border:1px solid var(--line);border-radius:12px;padding:12px}
+table{width:100%;border-collapse:collapse;font-size:12px}th,td{border-bottom:1px solid var(--line);
+padding:8px;text-align:right}th{color:var(--gold)}
+@media(max-width:820px){.grid{grid-template-columns:repeat(2,1fr)}.identity{grid-template-columns:1fr}}
+@media(max-width:460px){.grid{grid-template-columns:1fr}.wrap{padding:12px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <img src="/pmcosmetics-logo.svg" alt="">
+  <div style="flex:1;min-width:180px">
+    <h1>PM COSMETICS HUB</h1>
+    <div class="sub">لوحة التحكّم الموحّدة — كل ما تملكه في شاشة واحدة</div>
+  </div>
+  <span class="gate" id="gate"></span>
+</header>
+
+<div class="grid" id="kpis"></div>
+
+<section class="section">
+  <h2>الهوية — لا تُخالف</h2>
+  <div class="identity" id="identity"></div>
+</section>
+
+<section class="section">
+  <h2>الأسطح الحيّة — ما يراه العميل الآن</h2>
+  <div class="note" id="surfaceNote"></div>
+  <div id="surfaces"></div>
+</section>
+
+<section class="section">
+  <h2>قنوات البيع والتسويق</h2>
+  <div class="note" id="channelNote"></div>
+  <div id="channels"></div>
+</section>
+
+<section class="section">
+  <h2>العوائق — بالترتيب</h2>
+  <div id="blockers"></div>
+</section>
+
+<footer class="sub" style="padding:14px 0;border-top:1px solid var(--line)">
+  مولّدة آليًا من <span class="mono">config/empire-unified-registry.json</span> —
+  لا تُحرّر يدويًا. أعد التوليد بالأمر <span class="mono">python3 ops/build_control_panel.py</span>.
+  آخر تحقّق حيّ: <span id="stamp"></span>
+</footer>
+</div>
+
+<script>
+const DATA = {
+ "generatedAt": "2026-11-20T03:23:33Z",
+ "brand": {
+  "name": "PM COSMETICS HUB",
+  "phone": "01203151461",
+  "international": "201203151461",
+  "whatsapp": "https://wa.me/201203151461",
+  "email": "shukrypeter79@gmail.com",
+  "logo": "/pmcosmetics-logo.svg"
+ },
+ "gate": "CLOSED",
+ "catalog": {
+  "gate": "CLOSED",
+  "ready": 0,
+  "readySkus": []
+ },
+ "surfaces": [
+  {
+   "id": "manus_storefront",
+   "url": "https://pmcosmetics-jn8vylmg.manus.space/",
+   "httpStatus": 200,
+   "status": "live",
+   "customerReachable": true,
+   "productsVisible": 282,
+   "identityCompliant": false,
+   "blockingDefects": [
+    "routes orders to the number recorded as RETIRED in config/brand-identity.json -> policy.retiredNumbers",
+    "all 282 product images unbound",
+    "links to a GitHub Pages reference that returns 404"
+   ],
+   "control": {
+    "login": "https://manus.im",
+    "steps": [
+     "افتح مشروع الموقع في Manus",
+     "ابحث عن رقم لوحة الطلبات واحذفه",
+     "وجّه المساعدَين إلى wa.me/201203151461",
+     "أعد النشر"
+    ]
+   }
+  },
+  {
+   "id": "take_app_store",
+   "url": "https://take.app/pmcosmetics",
+   "httpStatus": 200,
+   "status": "live",
+   "customerReachable": true,
+   "productsVisible": 0,
+   "identityCompliant": false,
+   "blockingDefects": [
+    "public contact phone is a retired number (config/brand-identity.json -> policy.retiredNumbers), not the master 201203151461",
+    "no logo avatar",
+    "organisation timezone is Europe/Moscow, not Africa/Cairo",
+    "no tracking pixel installed"
+   ],
+   "control": {
+    "login": "https://take.app/admin",
+    "steps": [
+     "الإعدادات ← الهاتف: 201203151461",
+     "الإعدادات ← الشعار: ارفع public/pmcosmetics-logo.svg",
+     "الإعدادات ← المنطقة الزمنية: Africa/Cairo",
+     "الإعدادات ← البكسل: أضف Facebook Pixel"
+    ]
+   }
+  },
+  {
+   "id": "shopify_store",
+   "url": "https://pmcosmetics-lgdc2mrf.myshopify.com",
+   "httpStatus": 200,
+   "finalPath": "/password",
+   "status": "locked_by_password",
+   "customerReachable": false,
+   "identityCompliant": true,
+   "note": "Correct while the commercial gate is CLOSED. The password wall is a second lock on top of the gate and must be removed only after the gate opens.",
+   "control": {
+    "login": "https://admin.shopify.com/store/pmcosmetics-lgdc2mrf",
+    "steps": [
+     "لا تفعل شيئًا الآن — البوابة مغلقة",
+     "بعد فتح البوابة فقط: Preferences ← أزل كلمة سر المتجر"
+    ]
+   }
+  },
+  {
+   "id": "railway_runtime",
+   "url": "https://pmcosmetics-empire-11countries-production.up.railway.app",
+   "httpStatus": 404,
+   "status": "not_live",
+   "customerReachable": false,
+   "identityCompliant": null,
+   "note": "Railway edge returns 'Application not found'. This confirms synchronization.currentAssessment.railwayRuntimeVerification independently.",
+   "control": {
+    "login": "https://railway.app/dashboard",
+    "steps": [
+     "افتح خدمة pmcosmetics-empire-11countries",
+     "تحقّق من النطاق العام أو أعد نشره",
+     "اختبر /api/health"
+    ]
+   }
+  },
+  {
+   "id": "vercel_gate",
+   "url": "https://pmcosmetics-empire-11countries.vercel.app",
+   "httpStatus": 200,
+   "status": "live",
+   "customerReachable": true,
+   "productsVisible": 0,
+   "identityCompliant": true,
+   "observedAt": "2026-12-07",
+   "note": "MISSING FROM THIS REGISTRY UNTIL 2026-12-07. It is the only live Empire surface that has NOT been counted, and it is the one behaving correctly: it renders the commercial gate closed and serves no catalog, SKU, price or inventory data. Found from the homepage field of github.com/shukrypeter102-arch/pmcosmetics-empire-11countries (a full-size mirror of the canonical repo, 3,098 KB against the organisation's 1,310 KB), which is why an estate that only watched the organisation never saw it. Flagged identityCompliant because it publishes no contact number at all, so it cannot route a customer to a retired one — not because its copy was reviewed.",
+   "control": {}
+  }
+ ],
+ "surfaceTotals": {
+  "audited": 5,
+  "liveAndReachable": 3,
+  "liveAndCompliant": 1,
+  "locked": 1,
+  "notLive": 1,
+  "totalsNote": "Recomputed 2026-12-07 when vercel_gate was added: audited 4 -> 5, liveAndReachable 2 -> 3, liveAndCompliant 0 -> 1. The previous zeros are the reason nobody noticed a deployment that was already enforcing the gate correctly."
+ },
+ "channels": [
+  {
+   "id": "facebook",
+   "kind": "social",
+   "integration": "windsor.ai",
+   "status": "connected_verified",
+   "group": "connected",
+   "groupLabel": "متصل ومتحقّق",
+   "note": "",
+   "url": ""
+  },
+  {
+   "id": "shopify",
+   "kind": "commerce",
+   "integration": "shopify_native",
+   "status": "connected_verified",
+   "group": "connected",
+   "groupLabel": "متصل ومتحقّق",
+   "note": "",
+   "url": ""
+  },
+  {
+   "id": "whatsapp_primary",
+   "kind": "messaging",
+   "integration": "meta_waba",
+   "status": "public_identity_ready_credentials_pending",
+   "group": "ready",
+   "groupLabel": "الهوية جاهزة — بانتظار بيانات دخول",
+   "note": "",
+   "url": ""
+  },
+  {
+   "id": "whatsapp_secondary",
+   "kind": "messaging",
+   "integration": "meta_waba",
+   "status": "public_identity_ready_credentials_pending",
+   "group": "ready",
+   "groupLabel": "الهوية جاهزة — بانتظار بيانات دخول",
+   "note": "",
+   "url": ""
+  },
+  {
+   "id": "instagram",
+   "kind": "social",
+   "integration": "windsor.ai",
+   "status": "oauth_pending",
+   "group": "pending",
+   "groupLabel": "بانتظار OAuth أو بيانات",
+   "note": "",
+   "url": ""
+  },
+  {
+   "id": "tiktok",
+   "kind": "social",
+   "integration": "windsor.ai",
+   "status": "oauth_pending",
+   "group": "pending",
+   "groupLabel": "بانتظار OAuth أو بيانات",
+   "note": "",
+   "url": ""
+  },
+  {
+   "id": "tiktok_shop",
+   "kind": "commerce",
+   "integration": "windsor.ai",
+   "status": "oauth_pending",
+   "group": "pending",
+   "groupLabel": "بانتظار OAuth أو بيانات",
+   "note": "",
+   "url": ""
+  },
+  {
+   "id": "amazon_sp",
+   "kind": "marketplace",
+   "integration": "windsor.ai",
+   "status": "reference_staged_3218_oauth_pending",
+   "group": "pending",
+   "groupLabel": "بانتظار OAuth أو بيانات",
+   "note": "",
+   "url": ""
+  },
+  {
+   "id": "google_merchant",
+   "kind": "commerce",
+   "integration": "windsor.ai",
+   "status": "oauth_pending",
+   "group": "pending",
+   "groupLabel": "بانتظار OAuth أو بيانات",
+   "note": "",
+   "url": ""
+  },
+  {
+   "id": "woocommerce",
+   "kind": "commerce",
+   "integration": "windsor.ai",
+   "status": "manual_credentials_pending",
+   "group": "pending",
+   "groupLabel": "بانتظار OAuth أو بيانات",
+   "note": "",
+   "url": ""
+  },
+  {
+   "id": "salla",
+   "kind": "commerce",
+   "integration": "direct_api",
+   "status": "reference_staged_3218_api_token_pending",
+   "group": "pending",
+   "groupLabel": "بانتظار OAuth أو بيانات",
+   "note": "",
+   "url": ""
+  },
+  {
+   "id": "instashop",
+   "kind": "marketplace",
+   "integration": "direct_api",
+   "status": "direct_integration_pending",
+   "group": "pending",
+   "groupLabel": "بانتظار OAuth أو بيانات",
+   "note": "",
+   "url": ""
+  },
+  {
+   "id": "etsy",
+   "kind": "marketplace",
+   "integration": "direct_api",
+   "status": "reference_staged_3218_oauth_pending",
+   "group": "pending",
+   "groupLabel": "بانتظار OAuth أو بيانات",
+   "note": "",
+   "url": ""
+  },
+  {
+   "id": "temu",
+   "kind": "marketplace",
+   "integration": "direct_api",
+   "status": "reference_staged_3218_authorization_pending",
+   "group": "pending",
+   "groupLabel": "بانتظار OAuth أو بيانات",
+   "note": "",
+   "url": ""
+  },
+  {
+   "id": "jumia",
+   "kind": "marketplace",
+   "integration": "direct_api",
+   "status": "reference_staged_3218_seller_api_pending",
+   "group": "pending",
+   "groupLabel": "بانتظار OAuth أو بيانات",
+   "note": "",
+   "url": ""
+  },
+  {
+   "id": "talabat",
+   "kind": "marketplace",
+   "integration": "direct_api",
+   "status": "reference_staged_3218_partner_api_pending",
+   "group": "pending",
+   "groupLabel": "بانتظار OAuth أو بيانات",
+   "note": "",
+   "url": ""
+  },
+  {
+   "id": "take_app",
+   "kind": "commerce",
+   "integration": "public_store_link",
+   "status": "reference_staged_3218_api_pending",
+   "group": "pending",
+   "groupLabel": "بانتظار OAuth أو بيانات",
+   "note": "WhatsApp storefront / order intake",
+   "url": "https://take.app/pmcosmetics"
+  },
+  {
+   "id": "olx_dubizzle_egypt",
+   "kind": "marketplace",
+   "integration": "public_classifieds",
+   "status": "reference_staged_3218_seller_connection_pending",
+   "group": "pending",
+   "groupLabel": "بانتظار OAuth أو بيانات",
+   "note": "",
+   "url": "https://www.dubizzle.com.eg/"
+  },
+  {
+   "id": "snapchat",
+   "kind": "social",
+   "integration": "windsor.ai",
+   "status": "oauth_pending",
+   "group": "pending",
+   "groupLabel": "بانتظار OAuth أو بيانات",
+   "note": "",
+   "url": ""
+  },
+  {
+   "id": "telegram",
+   "kind": "messaging",
+   "integration": "direct_bot_api",
+   "status": "bot_credentials_pending",
+   "group": "pending",
+   "groupLabel": "بانتظار OAuth أو بيانات",
+   "note": "No Telegram connector exposed in current ChatGPT/Windsor integrations; Bot API credentials and channel/bot identifier are required",
+   "url": ""
+  },
+  {
+   "id": "noon",
+   "kind": "marketplace",
+   "integration": "direct_api",
+   "status": "reference_staged_3218_credentials_pending",
+   "group": "pending",
+   "groupLabel": "بانتظار OAuth أو بيانات",
+   "note": "",
+   "url": ""
+  },
+  {
+   "id": "kenz",
+   "kind": "marketplace",
+   "integration": "unverified_target",
+   "status": "reference_staged_3218_unverified_marketplace",
+   "group": "staged",
+   "groupLabel": "مرجع فقط — غير مربوط",
+   "note": "Verified as a brand/product presence on Jumia, not as a standalone marketplace account",
+   "url": ""
+  },
+  {
+   "id": "knooz",
+   "kind": "marketplace",
+   "integration": "unverified_target",
+   "status": "reference_staged_3218_unverified_marketplace",
+   "group": "staged",
+   "groupLabel": "مرجع فقط — غير مربوط",
+   "note": "Public identity is ambiguous; no verified seller integration surface found",
+   "url": ""
+  }
+ ],
+ "channelTotals": {
+  "total": 23,
+  "connected": 2,
+  "pending": 19,
+  "staged": 2
+ },
+ "blockers": [
+  {
+   "id": "manus-retired-number",
+   "status": "CRITICAL_LIVE_IDENTITY_VIOLATION",
+   "detail": "The live Manus storefront routes the order desk to a number that config/brand-identity.json records as RETIRED (see policy.retiredNumbers). A customer following the primary call to action reaches a number the brand has withdrawn. Fix on the Manus deployment, not in this repository: remove the order-desk number and point both assistants at https://wa.me/201203151461."
+  },
+  {
+   "id": "live-surface-identity-drift",
+   "status": "OPEN",
+   "detail": "The repository is clean — ops/scan_stray_numbers.py passes over 235 files — yet two live storefronts carry non-master numbers. Config hygiene alone does not fix a deployed surface; each platform needs its own settings change. This is the gap between 'the repo is correct' and 'the business is correct'."
+  },
+  {
+   "id": "manus-images-unbound",
+   "status": "OPEN",
+   "detail": "Every one of the 282 visible Manus products renders a 'image not bound to this SKU' placeholder. The page correctly refuses to show unverified images; the product master is what has not caught up."
+  },
+  {
+   "id": "supabase-auth-leaked-passwords",
+   "status": "EXTERNAL_SETTING_REQUIRED",
+   "detail": "Enable leaked-password protection in Supabase Auth settings; connector has no project-auth setting write surface"
+  },
+  {
+   "id": "take-app-identity",
+   "status": "LIVE_IDENTITY_VIOLATION",
+   "detail": "The live Take App store shows the catalog WhatsApp line as its contact phone instead of the master 201203151461, has no logo avatar, and runs on the Europe/Moscow timezone rather than Africa/Cairo. The master number is present only as a rollingPhone fallback, which is not what a customer sees. All 16 product pages also carry meta robots=noindex, and the storefront's locale-prefixed path is disallowed in take.app/robots.txt — both measured, both fixed in the store settings, not in code. Fix in the Take App store settings."
+  },
+  {
+   "id": "shopify-egp-pricing",
+   "status": "OBSERVED_EGP__NO_USD_AUTOCONVERSION",
+   "detail": "Recorded 2026-10-05 Shopify Egypt reconciliation reports EGP. Keep EGP values in EGP; any non-EGP channel requires an explicit target currency."
+  },
+  {
+   "id": "shopify-evidence",
+   "status": "EVIDENCE_GATE_CLOSED",
+   "detail": "Product Master has 0 Publish-Ready SKUs. DERMAELLE007 — the only candidate — is held as BLOCKED_COST: its recorded 260 EGP cost exceeds the manufacturer's own 239 EGP retail price, and its supplier invoice, dated stock report and image-usage authorization are all absent. 73 products remain blocked/held. Global Commercial Publish Gate remains CLOSED."
+  },
+  {
+   "id": "windsor-oauth",
+   "status": "USER_AUTHORIZATION_REQUIRED",
+   "detail": "Instagram, TikTok, TikTok Shop, Amazon SP, Google Merchant, WooCommerce and Snapchat require provider OAuth/credentials"
+  },
+  {
+   "id": "notion-block-limit",
+   "status": "WORKSPACE_ENTITLEMENT_REQUIRED",
+   "detail": "New Notion page creation is blocked by workspace free-block limit"
+  }
+ ],
+ "evidence": {
+  "auditPath": "evidence/live-surface-audit-2026-11-20.json",
+  "auditedAt": "2026-11-20T03:23:33Z",
+  "headline": "The source code is clean. Every identity defect lives on a live platform, and the worst one sends Manus buyers to a retired number."
+ },
+ "productMaster": {
+  "verifiedAt": "2026-10-07",
+  "source": "Supabase live",
+  "productsTotal": 2,
+  "activeProducts": 1,
+  "publishReadyProducts": 0,
+  "blockedProducts": 73,
+  "identityBlocked": 59,
+  "imageStockBlocked": 13,
+  "costBlocked": 1,
+  "primaryPublishReadySku": null,
+  "globalCommercialGate": "CLOSED",
+  "splitStatus": "UNRESOLVED — this 2026-10-07 read observed 59 identity / 13 image-stock; docs/LIVE-SYNC-STATUS-2026-10-05.md declares 52 identity / 20 image-stock the current execution source. Both split readings sum to 72 because they were taken while DERMAELLE007 was still presumed publish-ready; DERMAELLE007 is now BLOCKED_COST, which is the 73rd blocked record. The split must be reconciled against Supabase before any batch upload.",
+  "splitCandidates": [
+   {
+    "identityBlocked": 52,
+    "imageStockBlocked": 20,
+    "source": "docs/LIVE-SYNC-STATUS-2026-10-05.md, docs/EMPIRE-MASTER-PLAN-2026-10-07.md, docs/INTEGRATIONS.md"
+   },
+   {
+    "identityBlocked": 59,
+    "imageStockBlocked": 13,
+    "source": "config/operational-run-status-2026-10-03.json, this 2026-10-07 Supabase read"
+   }
+  ]
+ }
+};
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function badge(text, tone) {
+  return `<span class="badge ${tone}">${esc(text)}</span>`;
+}
+
+// ---- gate ---------------------------------------------------------------
+const gateOpen = DATA.gate === "OPEN";
+$("gate").className = "gate" + (gateOpen ? " open" : "");
+$("gate").textContent = "بوابة النشر: " + (DATA.gate || "?");
+
+// ---- KPIs ---------------------------------------------------------------
+const compliant = DATA.surfaces.filter(s => s.status === "live" && s.identityCompliant === true).length;
+const liveCount = DATA.surfaces.filter(s => s.status === "live").length;
+const kpis = [
+  ["أسطح حيّة", liveCount + " / " + DATA.surfaces.length, "قابلة لوصول العميل"],
+  ["مطابقة للهوية", compliant + " / " + liveCount, "من الأسطح الحيّة فقط"],
+  ["منتجات جاهزة للنشر", String(DATA.catalog.ready ?? "?"), "من أصل 73 سجلًا"],
+  ["قنوات متصلة", DATA.channelTotals.connected + " / " + DATA.channelTotals.total, "متبقٍ " + DATA.channelTotals.pending],
+];
+$("kpis").innerHTML = kpis.map(([label, value, sub]) =>
+  `<div class="card"><div class="label">${esc(label)}</div>
+   <div class="value">${esc(value)}</div><div class="sub">${esc(sub)}</div></div>`).join("");
+
+// ---- identity -----------------------------------------------------------
+const id = DATA.brand;
+$("identity").innerHTML = [
+  ["رقم واتساب الوحيد", id.phone],
+  ["دولي", id.international],
+  ["البريد الأساسي", id.email],
+  ["رابط واتساب", id.whatsapp],
+].map(([k, v]) => `<div class="idcard"><div class="label">${esc(k)}</div>
+   <div class="mono">${esc(v)}</div></div>`).join("");
+
+// ---- surfaces -----------------------------------------------------------
+$("surfaceNote").textContent =
+  "التحقّق بقراءة HTTP مباشرة. السطح يُعدّ حيًّا فقط إذا أعاد 200 ومحتوى معروضًا.";
+
+$("surfaces").innerHTML = DATA.surfaces.map(s => {
+  const tone = s.identityCompliant === true ? "ok" : (s.status === "live" ? "bad" : "warn");
+  const stateText = s.status === "live" ? "حيّ"
+    : s.status === "locked_by_password" ? "محمي بكلمة سر" : "غير حيّ";
+  const defects = (s.blockingDefects || []).map(d => `<li>${esc(d)}</li>`).join("");
+  const c = s.control || {};
+  const steps = (c.steps || []).map(x => `<li>${esc(x)}</li>`).join("");
+  return `<div class="row">
+    <div class="rowhead">
+      <span class="name">${esc(s.id)}</span>
+      <span>${badge(stateText, s.status === "live" ? "info" : "warn")}
+      ${badge(s.identityCompliant === true ? "مطابق للهوية" : "غير مطابق", tone)}</span>
+    </div>
+    <div class="mono">${esc(s.url)}</div>
+    ${defects ? `<ul>${defects}</ul>` : ""}
+    ${steps ? `<div class="note">كيف تتحكّم: <a href="${esc(c.login)}" target="_blank" rel="noopener">${esc(c.login)}</a></div><ul>${steps}</ul>` : ""}
+  </div>`;
+}).join("");
+
+// ---- channels -----------------------------------------------------------
+$("channelNote").textContent =
+  `الإجمالي ${DATA.channelTotals.total} قناة — متصل ${DATA.channelTotals.connected}، بانتظار بيانات ${DATA.channelTotals.pending}، مرجعي ${DATA.channelTotals.staged}.`;
+
+const groups = {};
+DATA.channels.forEach(c => { (groups[c.groupLabel] = groups[c.groupLabel] || []).push(c); });
+$("channels").innerHTML = Object.entries(groups).map(([label, items]) => {
+  const tone = label.includes("متصل") ? "ok" : label.includes("جاهزة") ? "info"
+    : label.includes("بانتظار") ? "warn" : "bad";
+  return `<div class="row"><div class="rowhead">
+    <span class="name">${esc(label)}</span>${badge(items.length, tone)}</div>
+    <div class="note" style="margin-top:8px">
+    ${items.map(c => `<span class="badge" style="margin:3px 3px 0 0">${esc(c.id)}</span>`).join("")}
+    </div></div>`;
+}).join("");
+
+// ---- blockers -----------------------------------------------------------
+$("blockers").innerHTML = DATA.blockers.map((b, i) => {
+  const bad = /CRITICAL|VIOLATION|REQUIRED|CLOSED/.test(b.status || "");
+  return `<div class="row"><div class="rowhead">
+    <span class="name">${i + 1}. ${esc(b.id)}</span>
+    ${badge(b.status, bad ? "bad" : "warn")}</div>
+    <div class="note">${esc(b.detail)}</div></div>`;
+}).join("");
+
+$("stamp").textContent = DATA.generatedAt || DATA.evidence.auditedAt || "";
+</script>
+</body>
+</html>

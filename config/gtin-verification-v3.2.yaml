@@ -1,0 +1,117 @@
+# PM COSMETICS HUB — GTIN Verification Policy
+schema_version: "3.2"
+package_type: "PMCOSMETICS_GTIN_VERIFICATION"
+execution_mode: "READ_ONLY"
+fail_closed: true
+
+gtin_policy:
+  mandatory_by_default: false
+  required_by_platform: {}
+  accepted_lengths: [8, 12, 13, 14]
+  numeric_only: true
+  checksum_algorithm: "GS1_MOD10"
+  catalog_uniqueness: true
+  barcode_scan_required: true
+  source_verification_required: true
+  manufacturer_match_required: true
+  full_verification_requires_complete_catalog_snapshot: true
+
+gtin_verification:
+  gtin_value: ""
+  format:
+    detected_length: 0
+    expected_lengths: [8, 12, 13, 14]
+    length_valid: false
+    numeric_only: false
+  checksum:
+    algorithm: "GS1_MOD10"
+    calculated_check_digit: null
+    actual_check_digit: null
+    checksum_valid: false
+  barcode:
+    barcode_type: ""
+    barcode_image_file: ""
+    barcode_scan_result: ""
+    barcode_scan_verified: false
+    scanner_tool: ""
+    scan_timestamp: ""
+  evidence:
+    source_type: ""
+    allowed_source_types: [manufacturer, supplier, packaging, gs1]
+    source_document: ""
+    source_url: ""
+    package_photo: ""
+    label_photo: ""
+    invoice_reference: ""
+    evidence_sha256: ""
+    sha256_verified: false
+    source_verified: false
+    verified_by: ""
+    verified_at: ""
+  catalog_checks:
+    unique_across_catalog: false
+    catalog_snapshot_id: ""
+    catalog_complete: false
+    duplicate_products_found: []
+    duplicate_gtin_found: false
+  manufacturer_validation:
+    manufacturer_name: ""
+    brand_match: false
+    product_match: false
+    package_size_match: false
+  workflow_validation:
+    validation_run_id: ""
+    validation_date: ""
+    validated_by: ""
+    validation_status: "NOT_RUN"
+  final_verification:
+    verified: false
+    verification_level: "UNVERIFIED"
+    blocking_reasons: []
+
+validation_rules:
+  gtin:
+    required:
+      enabled: true
+      resolve_from: "gtin_policy.required_by_platform"
+      fallback: "gtin_policy.mandatory_by_default"
+    numeric_only: { enabled: true, severity: critical }
+    valid_length: { enabled: true, allowed: [8, 12, 13, 14], severity: critical }
+    checksum_validation: { enabled: true, algorithm: "GS1_MOD10", severity: critical }
+    barcode_scan_required: { enabled: true, exact_value_match: true, severity: high }
+    catalog_uniqueness: { enabled: true, require_complete_snapshot: true, scope: universal_listing_register, severity: critical }
+    source_verification: { enabled: true, require_document_or_url: true, require_sha256: true, require_sha256_verified: true, severity: high }
+    manufacturer_match: { enabled: true, checks: [brand_match, product_match, package_size_match], severity: high }
+
+verification:
+  checks:
+    gtin_present: false
+    gtin_length_valid: false
+    gtin_numeric_only: false
+    gtin_checksum_passed: false
+    gtin_barcode_scanned: false
+    gtin_unique_across_catalog: false
+    gtin_source_verified: false
+    gtin_manufacturer_match: false
+    gtin_fully_verified: false
+
+blocking_rules:
+  - { code: MISSING_GTIN, severity: critical }
+  - { code: INVALID_GTIN_LENGTH, severity: critical }
+  - { code: INVALID_GTIN_CHECKSUM, severity: critical }
+  - { code: NON_NUMERIC_GTIN, severity: critical }
+  - { code: DUPLICATE_GTIN, severity: critical }
+  - { code: CATALOG_UNIQUENESS_NOT_VERIFIED, severity: critical }
+  - { code: UNVERIFIED_GTIN_SOURCE, severity: high }
+  - { code: BARCODE_SCAN_FAILED, severity: high }
+  - { code: PRODUCT_MISMATCH, severity: high }
+  - { code: PACKAGE_SIZE_MISMATCH, severity: high }
+  - { code: BRAND_MISMATCH, severity: high }
+
+publish_requirements:
+  gtin:
+    mandatory_when_policy_requires: true
+    required_checks: [gtin_present, gtin_length_valid, gtin_numeric_only, gtin_checksum_passed, gtin_barcode_scanned, gtin_unique_across_catalog, gtin_source_verified, gtin_manufacturer_match]
+    full_verification_level: "FULLY_VERIFIED"
+    cannot_override_other_product_blockers: true
+    cannot_open_global_commercial_gate: true

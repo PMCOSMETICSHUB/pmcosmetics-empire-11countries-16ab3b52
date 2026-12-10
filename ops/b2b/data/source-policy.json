@@ -1,0 +1,26 @@
+{
+  "approved_source": "odoo_or_shopify_export",
+  "fallback_source": "airtable_readonly_matching_only",
+  "airtable": {
+    "base": "PM Cosmetics Hub",
+    "tables": {
+      "Product Master": 73,
+      "Product Intake 4300 Staging Clean": 1267,
+      "blocked_identity": 1260,
+      "blocked_stock_cost": 6,
+      "blocked_image_mismatch": 1
+    },
+    "role": "matching_and_verification_only",
+    "may_promote_blocked_products": false
+  },
+  "required_columns": [
+    "sku", "name", "category", "gtin", "pm_stock", "pm_cost_egp",
+    "image_evidence_url", "source_type", "authorization_status", "status", "publish_gate"
+  ],
+  "gates": {
+    "COMMERCIAL_PUBLISH_GATE": "CLOSED",
+    "PRODUCT_EVIDENCE_GATE": "CLOSED",
+    "BATCH_COMMERCIAL_PUBLISH_GATE": "CLOSED",
+    "COMMERCIAL_CATALOG_LIVE": "false"
+  }
+}

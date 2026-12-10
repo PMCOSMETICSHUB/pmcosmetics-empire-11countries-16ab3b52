@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10100f">
+<title>PM AI Beauty Assistant — Hackathon Prototype</title>
+<style>
+:root{color-scheme:dark;--bg:#10100f;--panel:#191916;--line:#39372e;--gold:#d6b45a;--cream:#f7f0df;--muted:#b8b09f}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 85% 0%,#51421b55,transparent 38%),var(--bg);color:var(--cream);font:16px/1.65 Arial,"Segoe UI",sans-serif;min-height:100vh}
+.wrap{width:min(900px,calc(100% - 32px));margin:auto;padding:28px 0 60px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding-bottom:18px}
+.brand{font:700 17px Georgia,serif;letter-spacing:1px;color:var(--gold)}.tag{font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:5px 10px}
+.hero{padding:48px 0 28px}.eyebrow{color:var(--gold);font-size:12px;letter-spacing:1.4px;text-transform:uppercase}
+h1{font:500 clamp(34px,6vw,54px)/1.15 Georgia,serif;margin:12px 0}.lead{max-width:650px;color:#d0c8b7;margin:0}
+.panel{background:#191916eF;border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:0 24px 80px #0005}
+.toprow{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+button,textarea{font:inherit}button{cursor:pointer;border:1px solid var(--line);border-radius:999px;padding:9px 14px;background:#24231e;color:var(--cream)}
+button.primary{background:var(--gold);border-color:var(--gold);color:#17150f;font-weight:700}
+textarea{width:100%;min-height:118px;resize:vertical;border:1px solid var(--line);border-radius:15px;background:#11110f;color:var(--cream);padding:15px;outline:none}
+textarea:focus{border-color:var(--gold)}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.reply{margin-top:18px;border:1px solid #66552a;border-radius:15px;padding:16px;background:#211d12;display:none}
+.reply strong{color:var(--gold)}.notice{font-size:12px;color:var(--muted);margin-top:20px}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}.pill{font-size:12px;color:#e5d8b6;border:1px solid var(--line);padding:7px 11px;border-radius:999px}
+footer{margin-top:28px;padding-top:18px;border-top:1px solid var(--line);font-size:11px;color:var(--muted)}
+[dir=ltr] .brand{text-align:left}
+@media(max-width:600px){.hero{padding-top:34px}.panel{padding:16px}header{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header><div class="brand">PM COSMETICS HUB</div><div class="tag" id="mode">HACKATHON · UI PROTOTYPE ONLY</div></header>
+<section class="hero">
+<div class="eyebrow" id="eyebrow">YOUR BEAUTY, BETTER GUIDED</div>
+<h1 id="heading">مساعدك الذكي لاختيار<br>روتين العناية</h1>
+<p class="lead" id="lead">اكتب ما تبحث عنه، وساعدنا على فهم احتياجك. في هذه النسخة التجريبية، نعرض تجربة الاستخدام فقط دون اختلاق منتجات أو أسعار أو مخزون.</p>
+</section>
+<section class="panel" aria-labelledby="heading">
+<div class="toprow"><strong id="promptTitle">ما الذي تريد المساعدة فيه؟</strong><button type="button" id="lang">English</button></div>
+<textarea id="message" maxlength="1200" placeholder="مثال: أريد فهم روتين بسيط للعناية بالبشرة..."></textarea>
+<div class="actions"><button class="primary" id="send" type="button">إرسال الاستفسار</button><button id="clear" type="button">مسح</button></div>
+<div class="reply" id="reply" role="status" aria-live="polite"></div>
+<div class="pills"><span class="pill" id="p1">العناية بالبشرة</span><span class="pill" id="p2">العناية بالشعر</span><span class="pill" id="p3">مقارنة المنتجات</span><span class="pill" id="p4">مكونات المنتج</span></div>
+<p class="notice" id="notice">تنبيه: لا يوجد اتصال فعلي بنموذج ذكاء اصطناعي أو كتالوج أو حساب عميل في هذا النموذج. لا تدخل بيانات شخصية أو معلومات صحية حساسة.</p>
+</section>
+<footer id="footer">PM AI Beauty Assistant · Indie Hackathon Track · No production connection · No checkout · No product publication</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let locale="ar";
+const copy={
+ ar:{dir:"rtl",eyebrow:"YOUR BEAUTY, BETTER GUIDED",heading:"مساعدك الذكي لاختيار<br>روتين العناية",lead:"اكتب ما تبحث عنه، وساعدنا على فهم احتياجك. في هذه النسخة التجريبية، نعرض تجربة الاستخدام فقط دون اختلاق منتجات أو أسعار أو مخزون.",prompt:"ما الذي تريد المساعدة فيه؟",placeholder:"مثال: أريد فهم روتين بسيط للعناية بالبشرة...",send:"إرسال الاستفسار",clear:"مسح",notice:"تنبيه: لا يوجد اتصال فعلي بنموذج ذكاء اصطناعي أو كتالوج أو حساب عميل في هذا النموذج. لا تدخل بيانات شخصية أو معلومات صحية حساسة.",pills:["العناية بالبشرة","العناية بالشعر","مقارنة المنتجات","مكونات المنتج"],answer:"وصل استفسارك إلى واجهة النموذج التجريبي. لم يتم إرسال الرسالة إلى نموذج ذكاء اصطناعي، ولم يتم البحث في كتالوج المنتجات. في النسخة المتصلة، يجب أن تظهر توصيات فقط عند وجود منتجات موثقة ومطابقة للأدلة. لا توجد منتجات أو أسعار أو كميات مخزون معروضة في هذا النموذج.",empty:"اكتب استفسارك أولاً.",footer:"PM AI Beauty Assistant · مسار المطور المستقل · غير متصل بالإنتاج · لا يوجد شراء أو نشر منتجات"},
+ en:{dir:"ltr",eyebrow:"YOUR BEAUTY, BETTER GUIDED",heading:"A clearer path to<br>your care routine",lead:"Describe what you are looking for. This prototype demonstrates the interaction only; it does not invent products, prices, or stock.",prompt:"What would you like help with?",placeholder:"Example: Help me understand a simple skincare routine...",send:"Send request",clear:"Clear",notice:"Notice: this prototype is not connected to an AI model, product catalog, or customer account. Do not enter personal data or sensitive health information.",pills:["Skincare","Haircare","Product comparison","Ingredients"],answer:"Your request reached the prototype interface. It was not sent to an AI model and no product catalog was searched. In a connected version, recommendations must appear only when verified products match the evidence requirements. This prototype displays no products, prices, or inventory quantities.",empty:"Please enter a question first.",footer:"PM AI Beauty Assistant · Indie Developer Track · Not connected to production · No checkout or product publishing"}
+};
+function render(){const c=copy[locale];document.documentElement.lang=locale;document.documentElement.dir=c.dir;$("eyebrow").textContent=c.eyebrow;$("heading").innerHTML=c.heading;$("lead").textContent=c.lead;$("promptTitle").textContent=c.prompt;$("message").placeholder=c.placeholder;$("send").textContent=c.send;$("clear").textContent=c.clear;$("notice").textContent=c.notice;$("lang").textContent=locale==="ar"?"English":"العربية";["p1","p2","p3","p4"].forEach((id,i)=>$(id).textContent=c.pills[i]);$("footer").textContent=c.footer;$("reply").style.display="none"}
+$("lang").addEventListener("click",()=>{locale=locale==="ar"?"en":"ar";render()});
+$("send").addEventListener("click",()=>{const c=copy[locale];const text=$("message").value.trim();$("reply").style.display="block";$("reply").innerHTML=text?"<strong>"+(locale==="ar"?"حالة النموذج:":"Prototype status:")+"</strong> "+c.answer:"<strong>"+c.empty+"</strong>"});
+$("clear").addEventListener("click",()=>{$("message").value="";$("reply").style.display="none";$("message").focus()});
+render();
+</script>
+</body>
+</html>

@@ -30,7 +30,7 @@
 | الحكم | الدليل المطلوب |
 |---|---|
 | `national_id` | 14 رقمًا غير ملتصقة بحرف أو `_` (فاسم هجرة مثل `20260905023800_epic07b` طابع زمني) |
-| `instapay_handle` | معرّف فعلي: `name@` أو `InstaPay: value` |
+| `instapay_handle` | معرّف فعلي: `name@` أو كلمة InstaPay متبوعة بمعرّف |
 | `wallet_cash` | اسم المحفظة **و** رقم أو معرّف بجواره |
 | `street_address` | اسم الشارع أو الحي |
 | `eg_mobile` | 11 رقمًا مصرية، مع استثناء أرقام السجل |
@@ -76,7 +76,11 @@
 الالتزام الأول شغّل البوابة على 9cf60cf وفشل عند «Verify single-number and SKU
 identity contracts»:
 
-    - config/pii-declared-third-party.json: number 201040355516 is not an approved number
+    config/pii-declared-third-party.json: number … is not an approved number
+
+(الأرقام نفسها لا تُطبع في هذا الملف: `ops/scan_stray_numbers.py` يقرأ `docs/`،
+وأول نسخة من هذا الشرح سقطت في الفحص نفسه بستة أرقام — رقم المورد مرتين ورقم
+الشاهد أربع مرات. الحارس كان على حق.)
 
 هذا ليس عيبًا في الحارس الجديد: **ثلاثة** حراس في المستودع يقرأون `config/`
 ويسألون «هل هذا رقم مسموح؟»، ولم يكن أي منهم يعرف الملف الجديد. واحد منهم
@@ -95,14 +99,14 @@ identity contracts»:
 ### والاستثناءات لا تُعمي
 
 زُرع رقم غير مسموح فعلًا في `config/zz_routes.json` وفي `public/zz_page.html`،
-وسقطت الحراس الأربعة جميعًا:
+وسقطت الحراس الأربعة جميعًا. الرقم لا يُطبع هنا:
 
-    scan_stray_numbers        exit=1  config/zz_routes.json:1 -> 01550105523
-    audit_config_numbers      exit=1  zz_routes.json.catalogPhone -> 01550105523
-    check_master_controller   exit=1  config/zz_routes.json: number 01550105523
+    scan_stray_numbers        exit=1  config/zz_routes.json:1 -> رقم واحد غير مسموح
+    audit_config_numbers      exit=1  zz_routes.json.catalogPhone -> نفس الرقم
+    check_master_controller   exit=1  config/zz_routes.json: نفس الرقم
     check_merchant_pii        exit=1  VIOLATION public/zz_page.html:1 eg_mobile
 
 وإعلان بلا `basis` لا يُعفى: يُرفض ويُطبع، ثم يظهر الرقم مخالفةً:
 
-    NOTE entry 201040355516 in config/pii-declared-third-party.json refused: it carries no basis
-    VIOLATION docs/SUPPLIER-LETTER-AR.md:32 eg_mobile +201040355516
+    NOTE <رقم> in config/pii-declared-third-party.json refused: it carries no basis
+    VIOLATION docs/SUPPLIER-LETTER-AR.md:32 eg_mobile <رقم المورد>

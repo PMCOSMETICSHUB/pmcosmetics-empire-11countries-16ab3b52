@@ -88,6 +88,7 @@ NON_WALKERS = {
     "check_public_links.py",
     "check_network_paths.py",
     "check_verified_claims.py",
+    "check_mirror_parity.py",
 }
 
 # Loading the shared walk, not merely naming it. The first version of `classify`

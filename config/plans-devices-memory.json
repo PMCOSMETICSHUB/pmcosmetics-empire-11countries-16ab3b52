@@ -181,7 +181,12 @@
       "quotaTotal": null,
       "quotaUsed": null,
       "evidence": "api.github.com reports size 1310 (KB) on 2026-11-29 — this is the only storage figure in the whole estate that was actually measured.",
-      "observed": {"repositorySizeKb": 1310, "unit": "KB", "source": "https://api.github.com/repos/PMCOSMETICSHUB/pmcosmetics-empire-11countries-16ab3b52", "readAt": "2026-11-29"}
+      "observed": {
+        "repositorySizeKb": 1310,
+        "unit": "KB",
+        "source": "https://api.github.com/repos/PMCOSMETICSHUB/pmcosmetics-empire-11countries-16ab3b52",
+        "readAt": "2026-11-29"
+      }
     },
     {
       "id": "supabase-storage",
@@ -192,6 +197,6 @@
       "nextAction": "Owner reads the usage figure from the Supabase dashboard."
     }
   ],
-  "blockedObservation": "{unreadable} imported folders could not be opened at all (permission denied on the bookmark). Whatever plans, device records or storage exports live in them are unknown, not absent.",
-  "blockedObservationRule": "{unreadable} is not typed here. ops/check_plans_devices.py fills it from config/estate-observation-2026-12-08.json, because this line said 12 for a day after the real count became 26 — a prose number beside a live measurement is the exact drift the census exists to stop."
+  "blockedObservation": "26 imported folders could not be opened at all (permission denied on the bookmark). Whatever plans, device records or storage exports live in them are unknown, not absent. Measured 2026-12-08 by listing all 46 estate entries by id in config/estate-observation-2026-12-08.json.",
+  "blockedObservationRule": "The count in blockedObservation is not typed by hand: ops/check_plans_devices.py recounts it from config/estate-observation-2026-12-08.json on every CI run and fails if the sentence disagrees with the measurement. This line said 12 for a day after the real count became 26 — a prose number beside a live measurement is the exact drift the census exists to stop, so the number now has a checker instead of a memory."
 }

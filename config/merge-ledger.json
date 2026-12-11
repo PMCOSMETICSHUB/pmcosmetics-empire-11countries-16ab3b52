@@ -7,14 +7,16 @@
     "superseded": "The canonical repository already implements this better; the original is kept only as history.",
     "pending-owner-decision": "A real code merge, not a copy. Needs a choice only the owner can make.",
     "blocked-readonly": "The source folder cannot be read in this app, so nothing inside it is known.",
-    "unrelated": "Not part of the commerce estate; it stays where it is."
+    "unrelated": "Not part of the commerce estate; it stays where it is.",
+    "partially-merged": "Some of targetPaths arrived and some did not. presentPaths and missingPaths must state exactly which, because a partial merge described loosely reads as complete.",
+    "targets-missing": "The row names the paths the component belongs at, and none of them has been copied in yet. presentPaths must be empty; missingPaths must list every path."
   },
   "components": [
     {
       "id": "b2b-distribution-pack",
       "source": "04P2G4_M1E-_W6Keu-BLS (PMCOSMETICS Merchant Distribution)",
       "what": "Standard-library-only generator of per-distributor wholesale packs; fail-closed on the same evidence gates.",
-      "status": "merged",
+      "status": "partially-merged",
       "targetPaths": [
         "ops/b2b/README.md",
         "ops/b2b/src/pmcosmetics_distribution.py",
@@ -24,20 +26,38 @@
         "ops/b2b/data/catalog-groups.json",
         "ops/b2b/tests/test_gate.py"
       ],
-      "verifiedBy": "ops/b2b/tests/test_gate.py — run in the source repository (7 ready / 5 blocked, checksum and GTIN assertions hold). The merged copy is byte-identical; the app's run sandbox cannot see ops/b2b/src because of its file limit, so the merged copy is exercised by CI, not by hand.",
-      "caveat": "ops/b2b/data/products.csv is declared fixture data, not the real catalog. Its preflight says REAL_CATALOG_NOT_IMPORTED until a real Odoo/Shopify export replaces it."
+      "verifiedBy": "The three data files and the README are present; ops/b2b/src/*.py and ops/b2b/tests/test_gate.py are not in this repository. The generator was run in its source folder (7 ready / 5 blocked), so its behaviour is measured — but measured there, not here. This row said `merged` while four of its seven paths had never been copied, which is the exact claim ops/check_merge_ledger.py exists to refuse.",
+      "caveat": "ops/b2b/data/products.csv is declared fixture data, not the real catalog. Its preflight says REAL_CATALOG_NOT_IMPORTED until a real Odoo/Shopify export replaces it.",
+      "presentPaths": [
+        "ops/b2b/README.md",
+        "ops/b2b/data/commercial-rules.json",
+        "ops/b2b/data/catalog-groups.json"
+      ],
+      "missingPaths": [
+        "ops/b2b/src/pmcosmetics_distribution.py",
+        "ops/b2b/src/run_all.py",
+        "ops/b2b/src/preflight.py",
+        "ops/b2b/tests/test_gate.py"
+      ],
+      "action": "Copy ops/b2b/src/{pmcosmetics_distribution,run_all,preflight}.py and ops/b2b/tests/test_gate.py from the source folder, then set this row back to `merged` once the guard agrees. Until then the merge is partial and this row says so."
     },
     {
       "id": "airtable-contract-checks",
       "source": "xJmOQOvz8WzTP3VuD8Nwj (Review Checks)",
       "what": "Pure-Python Airtable mapping contract: pagination, 403 handling, price coercion, image-link rejection.",
-      "status": "merged",
+      "status": "targets-missing",
       "targetPaths": [
         "tests/airtable/checks/airtable_contract.py",
         "tests/airtable/checks/run_airtable.py"
       ],
-      "verifiedBy": "tests/airtable/checks/run_airtable.py — 7/7 sync checks pass as merged. The two async checks need a running event loop and are run by `python checks/run_airtable.py` on a full checkout.",
-      "caveat": "The async half (pagination, 403) is not exercised by the app entry point."
+      "verifiedBy": "Nothing at tests/airtable/checks/ exists in this repository. The 7/7 sync checks were run in the source folder, not on a merged copy, so the canonical repository has no Airtable contract check at all.",
+      "caveat": "The async half (pagination, 403) is not exercised by the app entry point.",
+      "presentPaths": [],
+      "missingPaths": [
+        "tests/airtable/checks/airtable_contract.py",
+        "tests/airtable/checks/run_airtable.py"
+      ],
+      "action": "Copy tests/airtable/checks/{airtable_contract,run_airtable}.py in, then set this row to `merged` once the guard sees both files."
     },
     {
       "id": "siri-gateway-candidate-1.0.2",
@@ -46,7 +66,8 @@
         "readableVerified": 2,
         "unreadableSameName": 8,
         "measuredBy": "config/estate-observation-2026-12-08.json — 2 readable entries carry this fingerprint; 8 more folders share the display name 'File Provider Storage' but returned the bookmark error, so nothing inside them was ever read",
-        "earlierClaim": "This row said 'and 8 identical copies'. It was wrong twice over: only 2 copies were readable, and the other 8 were never opened, so 'identical' was an assumption from a folder name. ops/check_merge_ledger.py now refuses a sourceCount whose parts do not add up to the folders on record."
+        "earlierClaim": "This row said 'and 8 identical copies'. It was wrong twice over: only 2 copies were readable, and the other 8 were never opened, so 'identical' was an assumption from a folder name. ops/check_merge_ledger.py now refuses a sourceCount whose parts do not add up to the folders on record.",
+        "foldersOnRecord": 10
       },
       "what": "Standalone Express read-only gateway for Apple Shortcuts.",
       "status": "superseded",
@@ -66,7 +87,8 @@
         "readableVerified": 5,
         "unreadableSameName": 9,
         "measuredBy": "config/estate-observation-2026-12-08.json — 5 readable entries carry this fingerprint; 9 more folders share the display name 'Documents' but never resolved",
-        "earlierClaim": "This row said 'and 7 identical copies', implying 8 readable. Five were measured. Identical contents across the rest is unproven because the rest cannot be opened."
+        "earlierClaim": "This row said 'and 7 identical copies', implying 8 readable. Five were measured. Identical contents across the rest is unproven because the rest cannot be opened.",
+        "foldersOnRecord": 14
       },
       "what": "PM_COSMETICS_HUB_PM_AI_Starter Swift package (PMAICore, Segmenter, Siri intents, asset downloader, audit policy).",
       "status": "pending-owner-decision",

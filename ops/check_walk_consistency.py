@@ -128,6 +128,9 @@ NON_WALKERS = {
     # Loads preflight by path and calls it. Its stages are the declared gate plus
     # a literal ADVISORY list; neither is a walk.
     "unified_run.py",
+    # Reads config/failure-roots.json and config/preflight-last-run.json by name.
+    # It groups a measurement it was given; it never looks for one.
+    "failure_ledger.py",
 }
 
 # Loading the shared walk, not merely naming it. The first version of `classify`

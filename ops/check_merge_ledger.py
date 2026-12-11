@@ -211,12 +211,41 @@ def summarise(ledger: dict, files: set[str]) -> str:
     return ", ".join(parts)
 
 
+def promotable_row(ledger: dict, status: str) -> dict:
+    """A row to dress up as `status` for the test.
+
+    The self-test used to do `next(e for e in l["components"] if e["status"] ==
+    "merged")`, which raised StopIteration the moment the real ledger stopped holding
+    a merged row — and it stopped holding one because this guard found both of them
+    overclaiming. The guard's own test died of the guard's own success, and nobody
+    noticed because `check:merge` never ran `--self-test`.
+
+    So the test promotes a row that names target paths, exactly as
+    `ops/test_merge_ledger.py` has always done. A test that skipped itself because the
+    defect was fixed would stop testing the rule that found it.
+    """
+    for entry in ledger.get("components") or []:
+        if entry.get("status") == status:
+            return entry
+    for entry in ledger.get("components") or []:
+        if entry.get("targetPaths"):
+            entry["status"] = status
+            entry.pop("presentPaths", None)
+            entry.pop("missingPaths", None)
+            return entry
+    raise SystemExit("FAIL: no ledger row names a target path to test against")
+
+
 def self_test() -> int:
     ledger = load(LEDGER)
     if ledger is None:
         print("FAIL: config/merge-ledger.json is missing")
         return 1
     files = tree_files()
+    if not any((e.get("targetPaths") or []) for e in ledger.get("components") or []):
+        print("FAIL: no ledger row names a target path — there is nothing to test the "
+              "merge rule against, and a self-test that runs nothing has verified nothing")
+        return 1
     if check(ledger, files, full_tree=True):
         print("FAIL: the real ledger already fails its own guard — fix the tree before "
               "testing the guard")
@@ -225,26 +254,44 @@ def self_test() -> int:
         return 1
 
     def case_merged_missing(l):
-        row = next(e for e in l["components"] if e["status"] == "merged")
-        row["targetPaths"] = row["targetPaths"] + ["ops/definitely-not-here.py"]
+        row = promotable_row(l, "merged")
+        row["targetPaths"] = list(row.get("targetPaths") or []) + [
+            "ops/definitely-not-here.py"]
 
     def case_unknown_status(l):
         l["components"][0]["status"] = "kind-of-merged"
 
     def case_partial_loose(l):
-        row = next(e for e in l["components"] if e["status"] == "partially-merged")
+        row = promotable_row(l, "partially-merged")
+        row["targetPaths"] = list(row.get("targetPaths") or ["ops/never-here.py"])
+        row["presentPaths"] = [p for p in row["targetPaths"] if p]
         row["missingPaths"] = []
 
     def case_duplicate_count(l):
-        row = next(e for e in l["components"] if e.get("duplicatesMeasured"))
+        row = next((e for e in l["components"] if e.get("duplicatesMeasured")), None)
+        if row is None:
+            row = promotable_row(l, "merged")
+            row["duplicatesMeasured"] = {"count": 0, "measuredBy": "self-test fixture"}
         row["duplicatesMeasured"]["count"] = 19
 
     def case_source_split(l):
-        row = next(e for e in l["components"] if e.get("sourceCount"))
+        row = next((e for e in l["components"] if e.get("sourceCount")), None)
+        if row is None:
+            row = promotable_row(l, "merged")
+            row["sourceCount"] = {"readableVerified": 1, "unreadableSameName": 1,
+                                  "foldersOnRecord": 2, "measuredBy": "self-test fixture"}
         row["sourceCount"]["readableVerified"] = (
             row["sourceCount"].get("readableVerified", 0) + 3)
 
+    def case_promoted_row_really_changes(l):
+        # Two lesson this session keeps teaching: a mutation that does not change what
+        # the check reads is not a test. Promoting a row must actually change its
+        # status, or every case below passes for the wrong reason.
+        row = promotable_row(l, "merged")
+        assert row["status"] == "merged", "promotion did not take"
+
     cases = [
+        ("a promoted row is really promoted", case_promoted_row_really_changes),
         ("a merged row with a missing file is refused", case_merged_missing),
         ("an undefined status is refused", case_unknown_status),
         ("a partial merge described loosely is refused", case_partial_loose),

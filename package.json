@@ -50,7 +50,7 @@
     "inventory": "python3 ops/build_inventory_ar.py",
     "check:inventory": "python3 ops/build_inventory_ar.py --self-test && python3 ops/build_inventory_ar.py && python3 ops/check_live_identity_honesty.py",
     "check:estate": "python3 ops/check_estate_inventory.py && python3 ops/test_estate_inventory.py",
-    "check:merge": "python3 ops/check_merge_ledger.py --full-tree && python3 ops/test_merge_ledger.py",
+    "check:merge": "python3 ops/check_merge_ledger.py --self-test && python3 ops/check_merge_ledger.py --full-tree && python3 ops/test_merge_ledger.py",
     "check:plans": "python3 ops/check_plans_devices.py && python3 ops/test_plans_devices.py",
     "check:scan": "python3 ops/repo_scan.py && python3 ops/test_repo_scan.py && python3 ops/check_walk_consistency.py --self-test && python3 ops/check_walk_consistency.py",
     "check:price": "python3 ops/check_price_above_cost.py && python3 ops/check_cost_below_market.py && python3 ops/test_price_guard.py && python3 ops/test_cost_guard.py && python3 ops/test_evidence_record.py && python3 ops/test_evidence_negative.py && python3 ops/test_wiring.py",

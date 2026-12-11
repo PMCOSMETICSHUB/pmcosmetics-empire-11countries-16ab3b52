@@ -1,0 +1,47 @@
+{
+  "currency": "EGP",
+  "validity_days": 14,
+  "default_tiers": [
+    { "id": "QTY144", "min_qty": 144, "price_of_retail": 2.0, "b2b_factor": 1.30 },
+    { "id": "QTY288", "min_qty": 288, "price_of_retail": 2.0, "b2b_factor": 1.24 },
+    { "id": "QTY576", "min_qty": 576, "price_of_retail": 2.0, "b2b_factor": 1.18 }
+  ],
+  "strict_channels": ["shopify", "woocommerce", "salla.hidden_draft"],
+  "gates": {
+    "COMMERCIAL_PUBLISH_GATE": "CLOSED",
+    "PRODUCT_EVIDENCE_GATE": "CLOSED",
+    "BATCH_COMMERCIAL_PUBLISH_GATE": "CLOSED",
+    "COMMERCIAL_CATALOG_LIVE": "false"
+  },
+  "airtable_reference": {
+    "base": "PM Cosmetics Hub",
+    "product_master": 73,
+    "staging_clean": 1267,
+    "blocked_identity": 1260,
+    "blocked_stock_cost": 6,
+    "blocked_image_mismatch": 1,
+    "can_promote_blocked": false
+  },
+  "distributors": [
+    {
+      "name": "PM Cosmetics Distributor Egypt",
+      "slug": "egypt",
+      "region": "EG",
+      "phone": "201203151461",
+      "catalog_url": "https://wa.me/201203151461",
+      "payment_terms": "دفع عند الاستلام / تحويل بنكي ب 50% مقدم",
+      "delivery_days": 5,
+      "min_order": 288
+    },
+    {
+      "name": "PM Cosmetics Distributor MENA",
+      "slug": "mena",
+      "region": "AE",
+      "phone": "201203151461",
+      "catalog_url": "https://wa.me/201203151461",
+      "payment_terms": "تحويل بنكي 100% قبل الشحن",
+      "delivery_days": 12,
+      "min_order": 576
+    }
+  ]
+}

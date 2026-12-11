@@ -4,6 +4,8 @@ on:
   push:
     branches:
       - main
+      - "fix/**"
+      - "hackathon/**"
       - api-gated-foundation
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
@@ -40,6 +42,58 @@ jobs:
         run: npm run validate
       - name: Test
         run: npm test
+      - name: Verify single-number and SKU identity contracts
+        run: npm run check:sku && python3 ops/check_approved_numbers.py && python3 ops/check_master_controller.py && python3 scripts/audit_config_numbers.py && python3 ops/check_wa_links.py && python3 ops/check_wa_links.py --self-test
+      - name: Verify config files do not contradict each other
+        run: npm run check:config
+      - name: Fast lane — identity, config and wiring (seconds, runs first)
+        run: npm run check:fast
+      - name: Verify live-surface identity and registry honesty
+        run: npm run check:surfaces
+      - name: Verify brand name, logo and public links
+        run: npm run check:brand
+      - name: Measure the live storefront and rebuild the inventory from it
+        run: npm run check:inventory
+      - name: Verify read-only Siri gateway contract
+        run: python3 ops/check_siri_gateway.py
+      - name: Measure whether the live products are discoverable
+        run: python3 ops/check_storefront_discoverable.py --self-test && python3 ops/check_storefront_discoverable.py || true
+      - name: Verify the storefront URL we publish is not under a robots.txt block
+        run: python3 ops/check_storefront_robots.py --self-test && python3 ops/check_storefront_robots.py
+      - name: Verify the estate census and the publish-ready count
+        run: npm run check:estate
+      - name: Verify the merge ledger matches the files in this checkout
+        run: npm run check:merge
+      - name: Verify plans, devices and storage are not invented
+        run: npm run check:plans
+      - name: Verify the shared repository walk hides nothing
+        run: npm run check:scan
+      - name: Verify no live credential is committed
+        run: npm run check:secrets
+      - name: Verify every "verified" claim in config names a guard that exists
+        run: npm run check:claims
+      - name: Verify the quoted catalogue and channel counts still match the files
+        run: npm run check:session
+      - name: Verify this checkout holds nothing a mirror alone has
+        run: npm run check:mirror
+      - name: Measure every platform path this estate depends on
+        run: npm run check:network
+      - name: Measure the two Supabase auth warnings
+        run: npm run check:supabase
+      - name: Replay the RLS migrations — is any table publicly writable?
+        run: npm run check:rls
+      - name: Compare routing flags with what the platforms actually serve
+        run: npm run check:routing
+      - name: Compare the live-surface registry with what the servers return
+        run: npm run check:surfaces-live
+      - name: Verify the merged components still pass their own tests
+        run: |
+          python3 ops/b2b/tests/test_gate.py
+          python3 tests/airtable/checks/run_airtable.py
+      - name: Verify no price sits at or below cost
+        run: npm run check:price
+      - name: Unified run — one verdict over every stage
+        run: npm run test:all && npm run test:preflight && npm run all:fast
       - name: Verify build evidence
         shell: bash
         run: |
@@ -49,6 +103,8 @@ jobs:
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: pmcosmetics-ci-evidence
-          path: dist/build-manifest.json
+          path: |
+            dist/build-manifest.json
+            dist/evidence-verification.json
           if-no-files-found: error
           retention-days: 14

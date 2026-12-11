@@ -1,0 +1,204 @@
+{
+  "schemaVersion": 1,
+  "auditedAt": "2026-11-20T03:23:33Z",
+  "method": "Direct HTTP GET of each public surface, reading the server-rendered HTML/JSON. Nothing written to any platform.",
+  "surfaces": [
+    {
+      "id": "shopify",
+      "url": "https://pmcosmetics-lgdc2mrf.myshopify.com",
+      "httpStatus": 200,
+      "finalUrl": "/password",
+      "verdict": "reachable_but_locked",
+      "findings": {
+        "storeLockedByPassword": true,
+        "pageTitle": "PM COSMETICS HUB EMPIRE · 11 COUNTRIES",
+        "brandInPage": true,
+        "canonicalLogoUsed": false,
+        "notes": [
+          "The storefront returns the Shopify password page, so no customer can see a product. This is separate from the publish gate: even after the gate opens, the password wall still blocks buying.",
+          "The page title carries the canonical brand, but the visible logo is Shopify's own wordmark, not public/pmcosmetics-logo.svg.",
+          "google-site-verification tag present, so a domain claim was attempted."
+        ]
+      },
+      "ownership": "Pmcosmetics (store handle pmcosmetics-lgdc2mrf), currency EGP, country EG"
+    },
+    {
+      "id": "take_app",
+      "url": "https://take.app/ar/pmcosmetics",
+      "httpStatus": 200,
+      "verdict": "live_with_identity_violations",
+      "findings": {
+        "storeName": "Pmcosmetics Hub",
+        "storeNameMatchesCanonical": false,
+        "contactPhone": "201055655649",
+        "contactPhoneMatchesCanonical": false,
+        "rollingPhones": ["201203151461"],
+        "storeEmail": "shukrypeter79@gmail.com",
+        "storeEmailMatchesCanonical": true,
+        "avatarIsNull": true,
+        "avatarNote": "avatar is null and logoShow is true, so the storefront renders a placeholder instead of the canonical logo",
+        "timezone": "Europe/Moscow",
+        "timezoneCorrect": false,
+        "plan": "PLAN_BASIC",
+        "currency": "EGP",
+        "country": "EG",
+        "storeId": "cmsqgadw200110aja3nu612ee",
+        "orgId": "cmsqg95d2000h0bht76usq86y",
+        "createdAt": "2026-08-12T18:56:34.512Z",
+        "lastUpdated": "2026-10-02T06:35:33.396Z",
+        "pixels": {
+          "facebookPixelId": null,
+          "tiktokPixelId": null,
+          "snapchatPixelId": null,
+          "googleAnalyticsId": null
+        },
+        "notes": [
+          "The public contact number is 201055655649, which is NOT the single approved number 201203151461. The approved number exists only as a 'rollingPhone', which is a fallback and is not what customers see.",
+          "No tracking pixel of any kind is installed, so paid traffic sent here cannot be attributed or optimised.",
+          "The timezone is Europe/Moscow; opening hours are evaluated against that, which misframes a Cairo business.",
+          "Store has not been updated since 2026-10-02."
+        ]
+      },
+      "severity": "high",
+      "whyItMatters": "This is the one storefront that is actually reachable by a customer with no password, so it is the public face of the brand, and it currently carries the wrong number and no logo."
+    },
+    {
+      "id": "railway",
+      "url": "https://pmcosmetics-empire-11countries-production.up.railway.app",
+      "verdict": "not_live",
+      "httpStatus": 404,
+      "findings": {
+        "edgeMessage": "Application not found",
+        "notes": ["Same result on / and /api/health. No production runtime."]
+      },
+      "severity": "blocker"
+    },
+    {
+      "id": "manus",
+      "url": "https://pmcosmetics-jn8vylmg.manus.space/",
+      "httpStatus": 200,
+      "verdict": "live_with_identity_violations",
+      "severity": "high",
+      "findings": {
+        "pageTitle": "PM Cosmetics Hub — الإمبراطورية",
+        "brandMatchesCanonical": false,
+        "brandRenderedAs": "PM Cosmetics Hub",
+        "productsVisibleOnPage": 282,
+        "productCountClaim": "The owner reported 2,000+; the live page states and renders 282 visible items. Both can be true, but 282 is what a customer can actually see.",
+        "twoNumbersShown": true,
+        "numberBreakdown": {
+          "orderDesk": {
+            "displayed": "010 556 556 49",
+            "international": "201055655649",
+            "canonical": false,
+            "status": "RETIRED in config/brand-identity.json"
+          },
+          "careGuide": {
+            "displayed": "012 031 514 61",
+            "international": "201203151461",
+            "canonical": true
+          }
+        },
+        "everyProductImageUnbound": true,
+        "imagePlaceholderText": "الصورة غير مربوطة بهذا الـSKU — لن نعرض صورة غير مؤكدة",
+        "whatsappBusinessConnected": false,
+        "whatsappNote": "The page itself states full automation needs an official WhatsApp Business + Cloud API link, so replies are not automated.",
+        "outboundBrokenLink": {
+          "url": "https://shukrypeter79-max.github.io/pmcosmetics-hub-11-countries/",
+          "label": "النسخة المرجعية المنشورة — 11 دولة",
+          "httpStatus": 404,
+          "problem": "GitHub Pages reports 'There isn't a GitHub Pages site here.' A live customer-facing store links to a dead reference."
+        },
+        "notes": [
+          "This is the worst identity violation found: the storefront splits the brand across two numbers and routes orders to the RETIRED number, which is exactly the opposite of the single-number standard.",
+          "Product images are unbound on every SKU, so the catalog is text-only with a placeholder — no product can be sold from it as-is.",
+          "It is nonetheless the most complete working storefront of the three: 282 real products with prices in EGP."
+        ]
+      }
+    }
+  ],
+  "identityViolations": [
+    {
+      "surface": "manus",
+      "field": "orderDeskNumber",
+      "actual": "01055655649 (retired)",
+      "required": "201203151461",
+      "severity": "critical",
+      "fix": "Remove the order-desk number entirely and route both assistants to wa.me/201203151461. A live catalog that sends buyers to a retired number is the single most expensive defect found."
+    },
+    {
+      "surface": "manus",
+      "field": "brandName",
+      "actual": "PM Cosmetics Hub",
+      "required": "PM COSMETICS HUB",
+      "severity": "medium",
+      "fix": "Use the exact canonical capitalisation in the page title, header and footer."
+    },
+    {
+      "surface": "manus",
+      "field": "productImages",
+      "actual": "unbound on all 282 visible products",
+      "required": "each SKU bound to a verified image, or the SKU hidden",
+      "severity": "high",
+      "fix": "Bind verified images per SKU. The page already refuses to show unconfirmed images, which is the right rule; the catalog is what must catch up."
+    },
+    {
+      "surface": "manus",
+      "field": "referenceLink",
+      "actual": "https://shukrypeter79-max.github.io/pmcosmetics-hub-11-countries/ (404)",
+      "required": "a working link, or the link removed",
+      "severity": "medium",
+      "fix": "Publish the GitHub Pages site or delete the 'النسخة المرجعية المنشورة — 11 دولة' link."
+    },
+    {
+      "surface": "take_app",
+      "field": "contactPhone",
+      "actual": "201055655649",
+      "required": "201203151461",
+      "severity": "high",
+      "fix": "Change the store contact phone to 201203151461 in the Take App store settings, and keep the old number out of every public field."
+    },
+    {
+      "surface": "take_app",
+      "field": "storeName",
+      "actual": "Pmcosmetics Hub",
+      "required": "PM COSMETICS HUB",
+      "severity": "medium",
+      "fix": "Rename the store to PM COSMETICS HUB."
+    },
+    {
+      "surface": "take_app",
+      "field": "avatar",
+      "actual": null,
+      "required": "public/pmcosmetics-logo.svg rendered as a square avatar",
+      "severity": "high",
+      "fix": "Upload the canonical logo as the store avatar."
+    },
+    {
+      "surface": "take_app",
+      "field": "timezone",
+      "actual": "Europe/Moscow",
+      "required": "Africa/Cairo",
+      "severity": "medium",
+      "fix": "Set the organisation timezone to Africa/Cairo so opening hours and order times are correct."
+    },
+    {
+      "surface": "shopify",
+      "field": "storefrontPassword",
+      "actual": "enabled",
+      "required": "disabled once the publish gate opens",
+      "severity": "high",
+      "fix": "Remove the storefront password only after the commercial gate opens; until then it is correct to keep it."
+    }
+  ],
+  "summary": {
+    "surfacesAudited": 4,
+    "live": 2,
+    "locked": 1,
+    "notLive": 1,
+    "identityViolations": 9,
+    "blockers": 1,
+    "critical": 1,
+    "headline": "The source code is clean. Every identity defect lives on a live platform, and the worst one sends Manus buyers to a retired number."
+  }
+}

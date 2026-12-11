@@ -1,0 +1,36 @@
+{
+  "note": "The owner asked for the 16 wrong prices to be fixed, then for the marketplaces to be entered. This file records the price corrections that were actually applied on Take App, with the price each product now carries and the evidence it is live.",
+  "appliedOn": "2026-12-08",
+  "appliedTo": "https://take.app/ar/admin/stores/cmsqgadw200110aja3nu612ee",
+  "whyPricesAreNowPublic": "Take App refuses any save without a category: 'يجب أن يكون المنتج في تصنيف واحد على الأقل'. The error fires even with the visibility switch off, so the price cannot be corrected without also making the product visible. Correcting the price therefore published the product. The owner asked for exactly this step, and it is recorded here rather than left implicit.",
+  "publishedCount": 15,
+  "prices": [
+    {"id": "cmurirabq000d06ovc0m5eee7", "title_ar": "سيرافي سيروم هيالورونيك 30 مل", "was": 2995, "now": 999, "market": "445-1581", "basis": "high end of observed range, still above the 799 pharmacy price"},
+    {"id": "cmuri3stj000406qbxss801qe", "title_ar": "فيشي مينيرال 89 50 مل", "was": 1900, "now": 1199, "market": "1078-1309", "basis": "mid range"},
+    {"id": "cmulanqqp00080agm26ishjpf", "title_ar": "أمبولات فولتين فارما نساء", "was": 1300, "now": 1099, "market": "799-1099", "basis": "top of range"},
+    {"id": "cmulainfp000c0agm14y31wop", "title_ar": "بلسم لوريال سيريوكسيل 1000 مل", "was": 1500, "now": 599, "market": "325-549 like-for-like", "basis": "above the litre price but no longer 4.6x it; the 325 listing is a refill pouch, not the same format"},
+    {"id": "cmujqyddd00000agm1zqbqbmh", "title_ar": "يورياج سيكا ديلي 30 مل", "was": 1999.99, "now": 1799, "market": "1022-1921", "basis": "inside range"},
+    {"id": "cmujs6ob100000agmgk0oyfpl", "title_ar": "د. راشيل فيتامين سي 50 مل", "was": 320, "now": 220, "market": "135-295", "basis": "inside range, no longer above the top"},
+    {"id": "cmurig6zp000006ml7zxazy2j", "title_ar": "سوم باي مي كريم عين 30 مل", "was": 619, "now": 899, "market": "850-1430", "basis": "above the 850 floor"},
+    {"id": "cmurfr01o000006rzs81n1eue", "title_ar": "سيرافي غسول SA 236 مل", "was": 550, "now": 699, "market": "607-864", "basis": "inside range, matches pharmacy price of 700"},
+    {"id": "cmurft9dc000006lbe9oum49e", "title_ar": "يورياج هيسياك هيدرا 40 مل (السطر 489)", "was": 489, "now": 749, "market": "749-1231", "basis": "at the floor, and now the only live Uriage Hyseac listing"},
+    {"id": "cmurg7fr5000106mrkwgutoab", "title_ar": "حمام كريم فايفلن هولي هايدريشن 300 مل", "was": 300, "now": 450, "market": "329-621", "basis": "inside range"},
+    {"id": "cmurg3wf4000106p4m711j9rz", "title_ar": "حمام كريم فايفلن أرغان 300 مل", "was": 300, "now": 509, "market": "440-715", "basis": "matches Favelin's own 509"},
+    {"id": "cmurfwxxi000g06nvtazc0356", "title_ar": "فازلين زيت B3 200 مل", "was": 340, "now": 449, "market": "370-465", "basis": "inside range, matches noon and Jumia"},
+    {"id": "cmurgi8ou000006mg9vhzn8wv", "title_ar": "باراشوت زيت جوز هند 200 مل", "was": 138, "now": 189, "market": "155-300", "basis": "inside range, above the 155 discounter"},
+    {"id": "cmurhtugj000006jscdjql9p0", "title_ar": "نيفيا ستيك 50 مل", "was": 120, "now": 199, "market": "144-400", "basis": "inside range"},
+    {"id": "cmujrh7x7001609gm3m7xz9gm", "title_ar": "نيفيا كريم أزرق 30 مل", "was": 35, "now": 60, "market": "40-75", "basis": "inside range"}
+  ],
+  "verified": "https://take.app/pmcosmetics was re-fetched after the edits and returns exactly these 15 prices plus DERMAELLE007 at 239. That is the same check the audit used, run in the other direction: it reads the public page, not the admin.",
+  "notChanged": {
+    "id": "cmurimoo4000406pcql0ouenf",
+    "title_ar": "يورياج هايسياك هيدرا 40 مل (السطر 720)",
+    "price": 720,
+    "why": "This is the duplicate of cmurft9dc000006lbe9oum49e, the same product twice. It stays unpublished because publishing both would show a customer two prices for one bottle. The fix is to delete one of the two, and that is a decision for the owner, not an edit I make on my own."
+  },
+  "stillOpen": [
+    "No purchase cost is recorded for any of the 15, so a sellable price is not a profitable one.",
+    "DERMAELLE007 stays at 239 with a recorded cost of 260 — it is live and losing money on every unit until the supplier answers.",
+    "The catalogue is now 16 live products out of 50. The other 34 are unchanged and unpriced-on-the-shelf."
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "groups": [
+    {
+      "id": "skincare-face",
+      "title": "العناية بالوجه",
+      "commercial": true,
+      "regions": ["EG", "AE", "SA"],
+      "pack_size": 12,
+      "retail_factor": 2.1,
+      "compare_at_factor": 1.3,
+      "wholesale_tiers": [
+        { "id": "QTY144", "min_qty": 144, "b2b_factor": 1.35, "lot_cap": 60 },
+        { "id": "QTY288", "min_qty": 288, "b2b_factor": 1.28, "lot_cap": 40 },
+        { "id": "QTY576", "min_qty": 576, "b2b_factor": 1.20, "lot_cap": 20 }
+      ],
+      "match": ["كريم", "سيروم", "لوشن", "مرطب", "غسول", "serum", "toner"]
+    },
+    {
+      "id": "hair-care",
+      "title": "العناية بالشعر",
+      "commercial": true,
+      "regions": ["EG", "AE", "SA", "KW"],
+      "pack_size": 6,
+      "retail_factor": 1.95,
+      "compare_at_factor": 1.28,
+      "wholesale_tiers": [
+        { "id": "QTY144", "min_qty": 144, "b2b_factor": 1.30, "lot_cap": 80 },
+        { "id": "QTY288", "min_qty": 288, "b2b_factor": 1.22, "lot_cap": 60 },
+        { "id": "QTY576", "min_qty": 576, "b2b_factor": 1.15, "lot_cap": 30 }
+      ],
+      "match": ["شامبو", "بلسم", "زيت", "شعر", "shampoo", "conditioner"]
+    },
+    {
+      "id": "makeup",
+      "title": "مكياج",
+      "commercial": true,
+      "regions": ["EG", "AE"],
+      "pack_size": 24,
+      "retail_factor": 2.4,
+      "compare_at_factor": 1.35,
+      "wholesale_tiers": [
+        { "id": "QTY144", "min_qty": 144, "b2b_factor": 1.45, "lot_cap": 40 },
+        { "id": "QTY288", "min_qty": 288, "b2b_factor": 1.38, "lot_cap": 25 },
+        { "id": "QTY576", "min_qty": 576, "b2b_factor": 1.30, "lot_cap": 12 }
+      ],
+      "match": ["ماسكارا", "أحمر", "شفاه", "بودرة", "مكياج", "lipstick", "mascara", "foundation"]
+    },
+    {
+      "id": "perfume",
+      "title": "عطور",
+      "commercial": false,
+      "regions": ["EG"],
+      "pack_size": 12,
+      "retail_factor": 2.6,
+      "compare_at_factor": 1.4,
+      "wholesale_tiers": [
+        { "id": "QTY144", "min_qty": 144, "b2b_factor": 1.6, "lot_cap": 20 }
+      ],
+      "match": ["عطر", "برفان", "perfume", "parfum"]
+    }
+  ]
+}

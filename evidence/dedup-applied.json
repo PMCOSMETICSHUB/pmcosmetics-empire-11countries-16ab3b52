@@ -1,0 +1,20 @@
+{
+  "applied": true,
+  "removed": [
+    "data/catalog/reference-3479/category-skin-care.csv",
+    "data/catalog/reference-3479/category-hair-care.csv",
+    "data/catalog/reference-3479/category-body-care.csv",
+    "data/catalog/reference-3479/category-perfumes.csv",
+    "data/catalog/reference-3479/category-kids-care.csv",
+    "data/catalog/reference-3479/category-korean-beauty.csv",
+    "data/catalog/reference-3479/unique-products-part-01.csv",
+    "data/catalog/reference-3479/unique-products-part-02.csv",
+    "data/catalog/reference-3479/unique-products-part-03.csv",
+    "data/catalog/reference-3479/unique-products-part-04.csv",
+    "data/catalog/reference-3479/unique-products-part-05.csv",
+    "data/catalog/pm-cosmetics-hub-alfouad-merged-2026-10-15.csv",
+    "archive/legacy-Pmcosmetics/ (whole tree)"
+  ],
+  "reclaimedBytes": 11237710,
+  "rescued": []
+}

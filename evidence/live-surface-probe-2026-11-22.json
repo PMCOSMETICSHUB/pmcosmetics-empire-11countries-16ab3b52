@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "probedAt": "2026-11-22T01:48:00Z",
+  "method": "Direct HTTP GET of each public surface from outside the owner's network. Reads are safe and change nothing.",
+  "supersedes": "evidence/live-surface-audit-2026-11-20.json",
+  "headline": "The source code is unified. Not one live platform is. The Manus storefront is now offline for unpaid billing.",
+  "surfaces": [
+    {
+      "id": "railway",
+      "url": "https://pmcosmetics-empire-11countries-production.up.railway.app/api/health",
+      "httpStatus": 404,
+      "verdict": "NOT_LIVE",
+      "severity": "blocker",
+      "evidence": "Railway edge returns {\"status\":\"error\",\"code\":404,\"message\":\"Application not found\"}. No Empire runtime exists.",
+      "fix": "Redeploy the service in Railway, or confirm which project the deployment moved to."
+    },
+    {
+      "id": "shopify",
+      "url": "https://pmcosmetics-lgdc2mrf.myshopify.com",
+      "httpStatus": 200,
+      "finalUrl": "/password",
+      "verdict": "REACHABLE_BUT_LOCKED",
+      "severity": "high",
+      "evidence": "Storefront returns the Shopify password wall. Page title reads 'PM COSMETICS HUB EMPIRE · 11 COUNTRIES', so the brand is right, but no customer can see a product.",
+      "fix": "Correct to keep the password until the commercial gate opens. Removing it does not open the gate."
+    },
+    {
+      "id": "manus",
+      "url": "https://pmcosmetics-jn8vylmg.manus.space/",
+      "httpStatus": 200,
+      "verdict": "OFFLINE_UNPAID_BILLING",
+      "severity": "blocker",
+      "evidence": "Page title is 'Site Unavailable'; body reads 'Site unavailable due to unpaid billing. Contact owner to update billing in Manus to bring it back.'",
+      "change": "This surface was live on 2026-11-20 with 282 visible products and it was flagged for routing orders to the retired number 01055655649. It is now down entirely.",
+      "fix": "Settle the Manus billing, then fix the retired number and the 404 reference link before it is promoted again.",
+      "note": "The 2,000+ product claim cannot be verified from a page that does not render."
+    },
+    {
+      "id": "take_app",
+      "url": "https://take.app/ar/pmcosmetics",
+      "httpStatus": 200,
+      "verdict": "LIVE_WITH_IDENTITY_VIOLATIONS",
+      "severity": "critical",
+      "evidence": {
+        "storeName": "Pmcosmetics Hub",
+        "storeNameMatchesCanonical": false,
+        "canonical": "PM COSMETICS HUB",
+        "telephoneInSchemaOrg": "201055655649",
+        "telephoneInStoreObject": "201055655649",
+        "telephoneMatchesCanonical": false,
+        "approvedNumberMentionedOnlyAs": "rollingPhones[0] = 201203151461",
+        "avatarIsNull": true,
+        "logoShow": true,
+        "renders": "Take App's own cart glyph in place of the canonical logo",
+        "timezone": "Europe/Moscow",
+        "timezoneCorrect": false,
+        "facebookPixelId": null,
+        "tiktokPixelId": null,
+        "snapchatPixelId": null,
+        "googleAnalyticsId": null,
+        "openaiPixelId": null,
+        "categoriesSequence": [],
+        "productsListed": 0,
+        "subscription": "PLAN_BASIC",
+        "lastUpdated": "2026-10-02T06:35:33.396Z",
+        "storeId": "cmsqgadw200110aja3nu612ee",
+        "orgId": "cmsqg95d2000h0bht76usq86y"
+      },
+      "whyItMatters": "This is the only storefront a customer can reach without a password, so it is the public face of the brand. It carries the retired number as its contact, no logo, the wrong timezone, no tracking pixel, and zero products.",
+      "fix": "Set contact phone to 201203151461, rename to PM COSMETICS HUB, upload the canonical logo, set timezone Africa/Cairo, install the Meta pixel, then load products."
+    },
+    {
+      "id": "github_pages",
+      "url": "https://pmcosmetics.github.io/pmcosmetics-empire-11countries",
+      "httpStatus": 404,
+      "verdict": "NOT_LIVE",
+      "severity": "medium",
+      "evidence": "GitHub Pages returns 404. No public home page exists anywhere.",
+      "fix": "Either publish Pages or stop naming a home page in config. Both config files now carry null instead of a dead URL."
+    }
+  ],
+  "summary": {
+    "surfacesProbed": 5,
+    "liveAndCompliant": 0,
+    "liveButViolating": 1,
+    "locked": 1,
+    "notLive": 3,
+    "blockers": 2,
+    "critical": 1,
+    "retiredNumberExposedOnLiveSurface": true
+  }
+}

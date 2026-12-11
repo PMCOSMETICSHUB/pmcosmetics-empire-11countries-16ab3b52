@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "derivedFrom": "config/estate-observation-2026-12-08.json",
+  "observedAt": "2026-12-08",
+  "generatedBy": "ops/rebuild_estate_census.py",
+  "why": "list_repositories() returned 46 entries. list_items() was then called on every one of them, by id, in this session. 20 resolved and 26 returned the same bookmark error. Nothing was inferred from a name, a kind or an earlier census.",
+  "counts": {
+    "observed": 46,
+    "readable": 20,
+    "unreadable": 26,
+    "readableProjects": 17,
+    "readableCollections": 3,
+    "emptyReadable": 1
+  },
+  "arithmetic": {
+    "total": "20 readable + 26 unreadable = 46",
+    "readable": "17 projects + 3 collections = 20"
+  },
+  "readableByName": {
+    "Default": 1,
+    "Documents": 6,
+    "Downloads": 1,
+    "File Provider Storage": 2,
+    "PM Cosmetics": 1,
+    "PM-COSMETICS-HUB": 1,
+    "PMCOSMETICS Merchant Distribution": 1,
+    "Repositories": 1,
+    "Review Checks": 1,
+    "SKU Syntax Check": 1,
+    "audit-scratch": 1,
+    "com~apple~CloudDocs": 1,
+    "orchestrator": 1,
+    "pmcosmetics-empire-11countries": 1
+  },
+  "unreadableByName": {
+    "Documents": 9,
+    "Downloads": 4,
+    "File Provider Storage": 8,
+    "Repositories": 2,
+    "com~apple~CloudDocs": 3
+  },
+  "namesSum": {
+    "readable": 20,
+    "unreadable": 26,
+    "note": "These are computed now, not written. The first hand-written attempt at this file said Documents 7 and Downloads 5 for the unreadable set while the ids said 9 and 4."
+  },
+  "emptyReadableIds": [
+    "6T2SwREn1NoScHB9KRw4U"
+  ],
+  "readableIds": [
+    "RThKg63yfhOpQstWxalkW",
+    "default",
+    "Y3iHqiLhHOOKv2XyNrryR",
+    "c8uWWCpKCPZviAm5d841q",
+    "4sf-ipLWKjQa9fpomQlPr",
+    "UGiJ97JKl_m0X_eKkA_t2",
+    "WI8gbY_SjyvzJh_AOqT_A",
+    "R5C-L4bNlqFNC5jp83CgS",
+    "I7sxc8jGA0ipGUpu39noV",
+    "ZnIBMTd6FLgMMN2-JbtFm",
+    "tUOzc_qL3m4tR-qk8-gLN",
+    "6T2SwREn1NoScHB9KRw4U",
+    "xNgKl4wkPNVJZObjbKS5c",
+    "tAbTs92o84fY_bxIe-Rgx",
+    "04P2G4_M1E-_W6Keu-BLS",
+    "FEhT-0Xis27Kku9pwL7yB",
+    "RR0hEJtqHBva8J_TrGplw",
+    "Kny7VuoDkEnbyxdxK4gS6",
+    "o9VzJs4MI5i9r3Lbx5x15",
+    "xJmOQOvz8WzTP3VuD8Nwj"
+  ],
+  "unreadableIds": [
+    "H3c-KmYdJ1a97sAHVqfp4",
+    "RJ0_JDvOMqC1T-0vcq26l",
+    "0jQcqHheDsSCNlfsk4bx2",
+    "ta4uFKnjbH18PS9J0uVNK",
+    "Jk1LkmFhXiYDxeZkX6bd_",
+    "74hhVjrOg603Sgt8dOy09",
+    "_jSqiFH_1lfvcUE4Ox3Di",
+    "WrDUHXeItcx-C_zaZa4g3",
+    "rbS1623qvjTBlQKiMyjhe",
+    "YjBLgBATj2hQEpkgNGgNC",
+    "-YRpB_EOCMTzPnwA9KJZk",
+    "SDZOrhVECZB9vt1OAr7KO",
+    "LMX-83SZVFoTM_IC0S8sy",
+    "DI0bWkv3PN7W3tA_Cs_J5",
+    "Alhd850di2hL8Ed2oSZDc",
+    "5I8ldQaDZnm6Ll9JsqYLJ",
+    "rTxA5eyKAKKwhMrjhbGlM",
+    "MsTd0clZLQRQnS69DyUvO",
+    "iIMXsCrZdyCkEX_9eNlr5",
+    "n6nc-1bqJ-nvVelcE6PdY",
+    "ca89Rictovqf33ZRhc6hd",
+    "yosVqlxjSvOIXnhzJVJ2M",
+    "ldLfi3ZpzTWUxuEYlnNGu",
+    "dntvYLSx7EbvS1IgZuZP2",
+    "pLzZ00PIvcEx5IelSeb8Z",
+    "JQzsgOEr3u1hH0nkQ0P6g"
+  ]
+}

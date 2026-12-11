@@ -1,0 +1,50 @@
+{
+  "generatedBy": "ops/check_config_consistency.py",
+  "schemaVersion": 1,
+  "brand": "PM COSMETICS HUB",
+  "masterNumber": {
+    "local": "01203151461",
+    "international": "201203151461",
+    "whatsapp": "https://wa.me/201203151461"
+  },
+  "primaryEmail": "shukrypeter79@gmail.com",
+  "loginAllowlist": [
+    "shukrypeter79@gmail.com",
+    "shukrypeter102@gmail.com"
+  ],
+  "repository": "PMCOSMETICSHUB/pmcosmetics-empire-11countries-16ab3b52",
+  "commercialPublishGate": "CLOSED",
+  "productMaster": {
+    "records": 73,
+    "publishReady": 0,
+    "publishReadySkus": [],
+    "derivedFrom": "evidence/*/evidence-record.yaml (gate_decision.publishable + PUBLISH_READY + no blockers)",
+    "blocked": 73,
+    "blockedIdentity": null,
+    "blockedImageStock": null,
+    "splitStatus": "UNRESOLVED",
+    "splitCandidates": [
+      {
+        "identityBlocked": 52,
+        "imageStockBlocked": 20,
+        "source": "docs/LIVE-SYNC-STATUS-2026-10-05.md"
+      },
+      {
+        "identityBlocked": 59,
+        "imageStockBlocked": 13,
+        "source": "2026-10-07 Supabase read in config/empire-unified-registry.json"
+      }
+    ]
+  },
+  "runtime": {
+    "empireUrl": "https://pmcosmetics-empire-11countries-production.up.railway.app",
+    "reachable": false,
+    "httpStatus": 404,
+    "edgeMessage": "Application not found",
+    "verifiedAt": "2026-11-19",
+    "verifiedBy": "ops/check_network_paths.py",
+    "meaning": "The Empire has no reachable production runtime. Nothing can launch until this host serves the app again."
+  },
+  "consistent": true,
+  "problems": []
+}

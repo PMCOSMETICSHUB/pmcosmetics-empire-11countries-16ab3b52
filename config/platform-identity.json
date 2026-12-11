@@ -30,7 +30,10 @@
       "role": "engineering and document drafting",
       "connectionStatus": "declared_only",
       "canApplyAutomatically": false,
-      "identitySurfaces": ["account profile", "workspace name"],
+      "identitySurfaces": [
+        "account profile",
+        "workspace name"
+      ],
       "action": "Set the workspace name to PM COSMETICS HUB and the account email to the master Gmail where the plan allows it. No API here changes an Anthropic profile, so this is a manual task.",
       "note": "This document was produced in a Tester session, not by Claude. The platform is listed because the owner named it; no Claude subscription, seat or entitlement is claimed."
     },
@@ -41,7 +44,11 @@
       "role": "reasoning, content and API access",
       "connectionStatus": "no_write_surface",
       "canApplyAutomatically": false,
-      "identitySurfaces": ["organisation name", "billing email", "API project name"],
+      "identitySurfaces": [
+        "organisation name",
+        "billing email",
+        "API project name"
+      ],
       "action": "Organisation name to PM COSMETICS HUB, billing and owner email to the master Gmail, API project renamed and its key kept server-side only.",
       "note": "A key probe request exists in the Default collection but the key value is empty; no OpenAI usage, balance or entitlement was verified."
     },
@@ -52,7 +59,9 @@
       "role": "assistant and social listening",
       "connectionStatus": "declared_only",
       "canApplyAutomatically": false,
-      "identitySurfaces": ["account profile"],
+      "identitySurfaces": [
+        "account profile"
+      ],
       "action": "Profile name and handle aligned to the brand; no Empire connector exists, so this is manual.",
       "note": "No xAI account, key or entitlement is recorded in this repository."
     },
@@ -63,7 +72,9 @@
       "role": "research and evidence support",
       "connectionStatus": "no_write_surface",
       "canApplyAutomatically": false,
-      "identitySurfaces": ["account profile"],
+      "identitySurfaces": [
+        "account profile"
+      ],
       "action": "Evidence-support only. Never a commercial gate. Align the profile name if it is ever used for public output.",
       "note": "docs/EMPIRE-INTEGRATION-CONTROL-2026-10-08.md records Liner as NOT VERIFIED."
     },
@@ -74,7 +85,10 @@
       "role": "app building and catalog staging",
       "connectionStatus": "unified_pending",
       "canApplyAutomatically": false,
-      "identitySurfaces": ["workspace/store https://pmcosmetics-jn8vylmg.manus.space/", "catalog import"],
+      "identitySurfaces": [
+        "workspace/store https://pmcosmetics-jn8vylmg.manus.space/",
+        "catalog import"
+      ],
       "action": "Storefront and any public output must carry the canonical logo and wa.me/201277981581. Intake is staging only via /api/manus/import.",
       "note": "The 2,000+ product count is an owner report and has never been machine-verified."
     },
@@ -85,8 +99,16 @@
       "role": "paid social, commerce and customer messaging",
       "connectionStatus": "unified_pending",
       "canApplyAutomatically": false,
-      "verifiedSurfaces": ["Facebook: 3 ad accounts via Windsor.ai", "Google Ads: 1", "Google Business Profile: 1"],
-      "pendingSurfaces": ["Instagram OAuth", "WhatsApp Business Cloud API credentials", "Meta Business portfolio ownership"],
+      "verifiedSurfaces": [
+        "Facebook: 3 ad accounts via Windsor.ai",
+        "Google Ads: 1",
+        "Google Business Profile: 1"
+      ],
+      "pendingSurfaces": [
+        "Instagram OAuth",
+        "WhatsApp Business Cloud API credentials",
+        "Meta Business portfolio ownership"
+      ],
       "action": "Facebook Page and Instagram profile must use the canonical logo and the single wa.me number. WhatsApp Business must register 201277981581 as its display number before any template is sent.",
       "note": "Ad account names observed are 'Peter Shukry' and 'WhatsApp Ad Account', not the brand — those are the real unification gaps."
     },
@@ -97,7 +119,11 @@
       "role": "Product Master and evidence base",
       "connectionStatus": "unified_pending",
       "canApplyAutomatically": false,
-      "identitySurfaces": ["base name", "workspace name", "shared views"],
+      "identitySurfaces": [
+        "base name",
+        "workspace name",
+        "shared views"
+      ],
       "action": "Base is already 'PM Cosmetics Hub'. Align capitalisation to PM COSMETICS HUB and confirm no public share view leaks evidence.",
       "note": "73 records; 1 publish-ready. A similarly named Copy base exists and must not be merged blindly."
     },
@@ -108,7 +134,11 @@
       "role": "command centre and documentation",
       "connectionStatus": "unified_pending",
       "canApplyAutomatically": false,
-      "identitySurfaces": ["workspace name", "workspace icon", "page covers"],
+      "identitySurfaces": [
+        "workspace name",
+        "workspace icon",
+        "page covers"
+      ],
       "action": "Set the workspace icon to the canonical logo and the workspace name to PM COSMETICS HUB.",
       "note": "New page creation is blocked by the free block limit on the current plan."
     },
@@ -119,7 +149,11 @@
       "role": "device ecosystem, Developer programme, app distribution",
       "connectionStatus": "no_write_surface",
       "canApplyAutomatically": false,
-      "identitySurfaces": ["Apple Developer organisation name", "app name and icon", "iCloud shared assets"],
+      "identitySurfaces": [
+        "Apple Developer organisation name",
+        "app name and icon",
+        "iCloud shared assets"
+      ],
       "action": "Organisation name in App Store Connect, app icon from the canonical logo, and the master Gmail as the developer contact.",
       "note": "The iOS packages in this repo cannot be built here (no Xcode). Apple Developer enrolment status was not verified."
     },
@@ -130,7 +164,11 @@
       "role": "operations email and cloud hosting",
       "connectionStatus": "no_write_surface",
       "canApplyAutomatically": false,
-      "identitySurfaces": ["tenant display name", "sender display name", "signature"],
+      "identitySurfaces": [
+        "tenant display name",
+        "sender display name",
+        "signature"
+      ],
       "action": "Tenant and sender display name to PM COSMETICS HUB, signature carries the single number and the master Gmail.",
       "note": "An Outlook profile lookup in the 2026-11-01 audit returned a Gmail address; mailbox identity is unresolved and must be clarified before any outbound campaign."
     },
@@ -152,7 +190,9 @@
       "role": "internal Empire aggregation surface",
       "connectionStatus": "not_an_asset",
       "canApplyAutomatically": true,
-      "identitySurfaces": ["/api/workspace/hub"],
+      "identitySurfaces": [
+        "/api/workspace/hub"
+      ],
       "action": "Already serves the canonical brand from config. No separate branding is needed.",
       "note": "This is a route in this repository, not an external platform."
     },
@@ -185,7 +225,10 @@
       "role": "continuity: iCloud sync plus repository history",
       "connectionStatus": "unified_verified",
       "canApplyAutomatically": true,
-      "identitySurfaces": ["iCloud sync", "git history"],
+      "identitySurfaces": [
+        "iCloud sync",
+        "git history"
+      ],
       "action": "Nothing to brand. Tester data syncs through iCloud across the owner's devices; the repository is the durable copy.",
       "note": "Backup identities shukrypeter72@gmail.com and petershukry67@gmail.com are Notion members only and hold no admin rights."
     },
@@ -196,7 +239,11 @@
       "role": "engineering accounts and CI",
       "connectionStatus": "unified_pending",
       "canApplyAutomatically": false,
-      "identitySurfaces": ["GitHub organisation", "GitHub App name", "Railway project"],
+      "identitySurfaces": [
+        "GitHub organisation",
+        "GitHub App name",
+        "Railway project"
+      ],
       "action": "GitHub org is PMCOSMETICSHUB and the remote now matches. Remaining: confirm the owning human is shukrypeter79@gmail.com and rename the Railway project to the brand.",
       "note": "Owner identity for GitHub and Railway is still unconfirmed in every config file."
     },
@@ -231,5 +278,42 @@
     "noWriteSurface": 6,
     "declaredOnly": 2,
     "unknownRequiringIdentification": 1
+  },
+  "dataAssets": {
+    "purpose": "Data families the owner's own screenshots showed as existing files in their Drive, recorded here so the question 'does this business hold customer, KYC or financial data?' has one written answer. Names and existence only: no file was opened, no row was counted from inside it, and no name, number or amount from any of them is written here. A file that holds people's data must be known before it can be protected, and 'we have nothing' was never measured.",
+    "observedAt": "2026-12-11",
+    "source": "Screenshots of the owner's own Drive listings, shown to this session. The listing showed file names only; contents were not read, opened or counted.",
+    "readStatus": "names_observed_content_not_read",
+    "families": [
+      {
+        "id": "customers",
+        "label": "customer records",
+        "observedName": "a customer worksheet",
+        "underAccount": "pmcosmeticshub@gmail.com",
+        "whatItImplies": "If it holds customer rows, the business processes personal data and the privacy surface is real, whatever the storefront shows.",
+        "notEstablished": "How many customers, whether their phone numbers are in it, whether it is current. None of that was read.",
+        "obligation": "Decide where customer data may live before any order is taken. It must not reach public/ or docs/, which ops/check_merchant_pii.py now measures."
+      },
+      {
+        "id": "finance",
+        "label": "financial records",
+        "observedName": "a master ledger and a pricing worksheet",
+        "underAccount": "pmcosmeticshub@gmail.com",
+        "whatItImplies": "A cost and price record exists outside this repository. config/storefront-price-audit.json says 0 of 50 products has a recorded cost, so that record is the only possible source of the numbers the price gate refuses to invent.",
+        "notEstablished": "Whether the ledger's costs match the 48 units and 12,480 EGP in this repository's evidence, and whether any row is out of date. Not read.",
+        "obligation": "Nothing here is quoted as cost until the owner supplies it. A file observed in a listing is not a verified cost, and DERMAELLE007 still has cost_verified: false."
+      },
+      {
+        "id": "merchant-kyc",
+        "label": "merchant identity documents",
+        "observedName": "merchant payment-registration cards",
+        "underAccount": "not shown",
+        "whatItImplies": "The legal name, the residential address and the payment handles exist on paper, which contradicts config/company-profile-draft-2026-10-14.md saying they exist in no source. They exist; the decision was not to publish them, and that is a different sentence.",
+        "notEstablished": "Whether the cards are current, and which payment handles are active. The cards were not read row by row; only that they carry such fields.",
+        "obligation": "These are the exact fields ops/check_merchant_pii.py refuses in public/ and docs/. Publishing one is now a failing check, not an opinion."
+      }
+    ],
+    "guard": "ops/check_merchant_pii.py",
+    "rule": "An observed file is recorded as existing and nothing more. A count, a name or an amount is a claim about the inside of a file, and no claim here rests on one."
   }
 }

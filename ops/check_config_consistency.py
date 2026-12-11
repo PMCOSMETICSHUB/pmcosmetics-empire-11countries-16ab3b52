@@ -18,6 +18,7 @@ Read-only apart from the generated snapshot. Opens no network connection.
 from __future__ import annotations
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -479,6 +480,60 @@ def check_platforms(files: dict[str, dict]) -> None:
              f"is {declared}, but {len(platforms)} platforms are listed")
 
 
+# The data families the owner's own Drive listings showed, recorded as existing and
+# nothing more. A new block nobody checks rots into a claim, and a claim about the
+# inside of a file is exactly what this block must not make: it says a file exists,
+# never how many rows it holds, who is in it, or what they paid.
+DATA_ASSET_READ_STATUS = {"names_observed_content_not_read", "content_read"}
+DATA_ASSET_REQUIRED = ("id", "label", "whatItImplies", "notEstablished", "obligation")
+
+
+def check_data_assets(document: dict) -> None:
+    """Every observed data family says what it does NOT establish."""
+    block = document.get("dataAssets")
+    if block is None:
+        return
+    if not isinstance(block, dict):
+        note("platform-identity.dataAssets", "is not an object")
+        return
+    status = block.get("readStatus")
+    if status not in DATA_ASSET_READ_STATUS:
+        note("platform-identity.dataAssets.readStatus",
+             f"is {status!r}, not one of {sorted(DATA_ASSET_READ_STATUS)} - a record that "
+             "does not say whether the contents were read invites the reader to assume they were")
+    families = block.get("families")
+    if not isinstance(families, list) or not families:
+        note("platform-identity.dataAssets.families", "is empty")
+        return
+    seen: set[str] = set()
+    for entry in families:
+        fid = entry.get("id") if isinstance(entry, dict) else None
+        if not fid:
+            note("platform-identity.dataAssets.families", "has an entry with no id")
+            continue
+        if fid in seen:
+            note(f"platform-identity.dataAssets.{fid}", "appears twice")
+        seen.add(fid)
+        for key in DATA_ASSET_REQUIRED:
+            if not str(entry.get(key) or "").strip():
+                note(f"platform-identity.dataAssets.{fid}", f"has no {key}")
+        # Naming a file is one thing; quoting what is inside it is another, and the
+        # second is what this block may never do. A phone number, a national ID or a
+        # per-row amount inside the record would be the same defect the PII guard
+        # refuses on a published page, committed by the file that documents the risk.
+        text = json.dumps(entry, ensure_ascii=False)
+        for pattern, what in (
+            (r"(?<!\d)(?:\+?20)?0?1[0125]\d{8}(?!\d)", "a mobile number"),
+            (r"(?<!\d)\d{14}(?!\d)", "a 14-digit national ID"),
+        ):
+            if re.search(pattern, text):
+                note(f"platform-identity.dataAssets.{fid}",
+                     f"contains {what} - the record names a family, it never quotes a value "
+                     "from inside one")
+    if len({e.get("id") for e in families if isinstance(e, dict)}) != len(families):
+        note("platform-identity.dataAssets.families", "has ids that are not distinct")
+
+
 def main() -> int:
     names = [
         "brand-identity.json",
@@ -503,6 +558,7 @@ def main() -> int:
     check_shopify(files)
     check_runtime(files)
     check_platforms(files)
+    check_data_assets(files["platform-identity.json"])
 
     state = {
         "generatedBy": "ops/check_config_consistency.py",

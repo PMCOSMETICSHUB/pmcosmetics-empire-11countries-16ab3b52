@@ -103,6 +103,22 @@ def check(data: dict) -> list[str]:
                 if path not in absent:
                     problems.append(f"{where} reviews {path!r} as absent, but that path "
                                     "is not in the absent list")
+                    continue
+                # A review is either a bare classification token, or an object holding
+                # the classification AND the sentence that justifies it. Requiring a
+                # token alone accepts "relocated" with no reason; requiring prose alone
+                # accepts a sentence nothing can check. It takes both.
+                if isinstance(reason, dict):
+                    token = reason.get("reviewedAs")
+                    why = reason.get("why")
+                    if token not in REVIEWED_ABSENT:
+                        problems.append(
+                            f"{where} reviews {path!r} as {token!r}, which is not one of "
+                            f"{sorted(REVIEWED_ABSENT)}")
+                    if not isinstance(why, str) or len(why.strip()) < 40:
+                        problems.append(
+                            f"{where} reviews {path!r} with no usable reason — a "
+                            "classification without a why cannot be audited")
                 elif reason not in REVIEWED_ABSENT:
                     problems.append(f"{where} reviews {path!r} as {reason!r}, which is "
                                     f"not one of {sorted(REVIEWED_ABSENT)}")
@@ -124,8 +140,14 @@ def check(data: dict) -> list[str]:
                                 "not say so in words")
             # Its absent files are, by definition, not ours; reviewed or not.
             for path in absent:
-                if path in reviewed and reviewed[path] not in REVIEWED_ABSENT:
-                    problems.append(f"{where} reviews {path!r} as {reviewed[path]!r}, "
+                reason = reviewed.get(path)
+                if isinstance(reason, dict):
+                    if reason.get("reviewedAs") not in REVIEWED_ABSENT:
+                        problems.append(
+                            f"{where} reviews {path!r} as {reason.get('reviewedAs')!r}, "
+                            "which is not a recognised reason")
+                elif reason is not None and reason not in REVIEWED_ABSENT:
+                    problems.append(f"{where} reviews {path!r} as {reason!r}, "
                                     "which is not a recognised reason")
 
         # The strongest check available without a network: a path recorded as absent
@@ -192,6 +214,10 @@ def self_test() -> int:
          lambda d: mirror_record(d).__setitem__(
              "absentReviewed", {"ops/ghost.py": "relocated"}),
          "is not in the absent list")
+    case("a review with a classification but no reason is caught",
+         lambda d: mirror_record(d)["absentReviewed"].__setitem__(
+             mirror_record(d)["absent"][0], {"reviewedAs": "ignored-scaffolding"}),
+         "with no usable reason")
     case("an unrecognised review reason is caught",
          lambda d: mirror_record(d)["absentReviewed"].__setitem__(
              mirror_record(d)["absent"][0], "looked-fine"),

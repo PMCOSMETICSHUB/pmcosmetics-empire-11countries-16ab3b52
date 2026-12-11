@@ -101,6 +101,11 @@ NON_WALKERS = {
     # scans the tree, and a price guard that walked the repository would be reading
     # files it has no question about.
     "check_price_above_cost.py",
+    # Opens the same three config files by name to mutate them in memory and prove
+    # the guard above reacts. It walks nothing: a test that enumerated the tree
+    # instead of naming the records would be testing a different question, and the
+    # guard it tests is already declared as a non-walker for the same reason.
+    "test_price_guard.py",
 }
 
 # Loading the shared walk, not merely naming it. The first version of `classify`

@@ -62,7 +62,7 @@ Dermaelle Hyalubalance Sebum Control Cleansing Gel 200ml
 منتج أصلي بباركود مُتحقَّق منه، وصورة من المتجر الرسمي للعلامة.
 
 للطلب أو الاستفسار:
-+201203151461
++201277981581
 
 PM COSMETICS HUB — الجيزة
 ```

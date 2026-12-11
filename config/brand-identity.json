@@ -7,9 +7,9 @@
   },
   "phones": {
     "primary": {
-      "local": "01203151461",
-      "international": "201203151461",
-      "wa": "https://wa.me/201203151461",
+      "local": "01277981581",
+      "international": "201277981581",
+      "wa": "https://wa.me/201277981581",
       "roles": ["calls", "whatsapp"]
     },
     "catalog": {
@@ -23,29 +23,29 @@
   },
   "additionalContacts": [
     {
-      "local": "01277981581",
-      "international": "201277981581",
-      "wa": "https://wa.me/201277981581",
+      "local": "01203151461",
+      "international": "201203151461",
+      "wa": "https://wa.me/201203151461",
       "roles": ["calls", "whatsapp"],
-      "role": "additional phone contact — calls and enquiries",
+      "role": "previous master controller — retained as a reachable contact",
       "notWhatsApp": false,
       "isSecondaryWhatsApp": true,
       "notOrdersOrInvoices": true,
-      "note": "Owner decision 2026-12-10: this number is now a contact for BOTH calls and WhatsApp, replacing the 2026-12-07 calls-only entry. What did not change: it is not the master controller and never carries an order, invoice or packaging route — those stay on 01203151461. It is a second way to reach the owner, not a second storefront number, so no public order CTA, no catalog link and no Google/Meta business phone is moved to it."
+      "note": "Owner decision 2026-12-11: 01203151461 led this estate from 2026-11-18 until now. It is retained as a reachable contact and as an alias so anyone still holding it reaches the owner, but it no longer carries an order, invoice, packaging or catalog route — those moved to the new master 01277981581. It is printed on existing packaging and marketing, so removing it outright would strand customers who already have it."
     }
   ],
   "singleNumberPolicy": {
     "enforcedAt": "2026-11-18",
     "source": "owner",
     "masterController": true,
-    "note": "Every PM Cosmetics Hub property, store, marketplace and domain uses one number only: 01203151461 / 201203151461."
+    "note": "Every PM Cosmetics Hub property, store, marketplace and domain uses one number only: 01277981581 / 201277981581. The previous master 01203151461 / 201203151461 remains reachable as an alias and a contact, and carries no routing role."
   },
   "masterController": {
-    "number": "01203151461",
-    "international": "201203151461",
-    "waLink": "https://wa.me/201203151461",
-    "callLink": "tel:+201203151461",
-    "catalogLink": "https://wa.me/201203151461",
+    "number": "01277981581",
+    "international": "201277981581",
+    "waLink": "https://wa.me/201277981581",
+    "callLink": "tel:+201277981581",
+    "catalogLink": "https://wa.me/201277981581",
     "email": "shukrypeter79@gmail.com",
     "role": "single controlling number: all calls, WhatsApp, catalog, orders, enquiries, marketplaces, storefronts, invoices and packaging",
     "controlsSurfaces": [
@@ -63,44 +63,48 @@
       "invoices",
       "packaging"
     ],
-    "aliasesFoldInto": "01203151461",
+    "aliasesFoldInto": "01277981581",
+    "previousMaster": "01203151461",
+    "changedAt": "2026-12-11",
+    "changedBy": "owner",
     "everyConsumerDerivesFrom": "config/brand-identity.json",
     "verifiedBy": ["ops/check_approved_numbers.py", "scripts/audit_config_numbers.py"]
   },
   "numberAliases": {
-    "_comment": "Every legacy number folds into the single approved number 01203151461. 01277981581 and 01055655649 are approved contacts in their own right and are therefore not aliases.",
-    "01211549000": "01203151461",
-    "01205363249": "01203151461",
-    "01213190660": "01203151461",
-    "01270677739": "01203151461"
+    "_comment": "Every legacy number folds into the single approved number 01277981581. 01203151461 is now an alias: it was the master until 2026-12-11 and is printed on existing packaging, so it must keep delivering callers to the owner. 01055655649 is an approved contact in its own right and is therefore not an alias.",
+    "01211549000": "01277981581",
+    "01205363249": "01277981581",
+    "01213190660": "01277981581",
+    "01270677739": "01277981581",
+    "01203151461": "01277981581"
   },
   "whatsappCatalog": "https://wa.me/201055655649",
   "policy": {
     "sameLogoEverywhere": true,
     "sameBrandNameEverywhere": true,
     "sameColorsEverywhere": true,
-    "publicWhatsAppCtaNumber": "01203151461",
+    "publicWhatsAppCtaNumber": "01277981581",
     "primaryRole": "owner-confirmed canonical public WhatsApp for orders and enquiries",
     "retiredNumbers": ["01270677739", "01211549000", "01205363249", "01213190660"],
     "unRetiredNumbers": ["01055655649"],
     "unRetiredNote": "01055655649 was recorded as retired on 2026-11-18. The owner stated on 2026-12-07 that it is live for WhatsApp, so it is restored as the catalog WhatsApp line and removed from retiredNumbers. The earlier retirement was wrong.",
     "masterControllerPointer": "masterController",
     "approvedNumberRoles": {
-      "01203151461": "master controller — calls and WhatsApp, and the only number for orders, invoices and packaging",
-      "01055655649": "catalog WhatsApp only — never voice calls, never the master controller",
-      "01277981581": "additional contact — calls and WhatsApp enquiries; never the master controller, never an order, invoice or packaging route"
+      "01277981581": "master controller — calls and WhatsApp, and the only number for orders, invoices and packaging",
+      "01203151461": "previous master controller, retained as an alias and a reachable contact — never an order, invoice, packaging or catalog route",
+      "01055655649": "catalog WhatsApp only — never voice calls, never the master controller"
     },
-    "whatsappNumbers": ["201203151461", "201055655649", "201277981581"],
-    "callNumbers": ["201203151461", "201277981581"],
+    "whatsappNumbers": ["201277981581", "201055655649", "201203151461"],
+    "callNumbers": ["201277981581", "201203151461"],
     "additionalContactsAreNotRoutes": true,
     "secondaryWhatsApp": {
-      "numbers": ["201277981581"],
-      "since": "2026-12-10",
+      "numbers": ["201203151461"],
+      "since": "2026-12-11",
       "source": "owner",
-      "whatItMayDo": "receive WhatsApp enquiries and take calls; be displayed as a second contact",
+      "whatItMayDo": "receive WhatsApp enquiries and take calls; keep delivering callers who hold the previous master number",
       "whatItMayNeverDo": "replace the master on any order, invoice, packaging, catalog or public storefront CTA; be the single-number policy's routing number; appear in a paid ad or business profile as THE number"
     },
-    "approvedNumbers": ["01203151461", "01055655649", "01277981581"],
+    "approvedNumbers": ["01277981581", "01203151461", "01055655649"],
     "approvedBy": "owner",
     "singleNumberEnforced": true,
     "samePrimaryWhatsAppEverywhere": true,
@@ -116,7 +120,7 @@
         "fix": "Regenerate the short link in WhatsApp Business so its prefill is not a 404 URL, then update this record."
       }
     },
-    "routingPolicy": "Every phone, WhatsApp, catalog, order and enquiry CTA on every PM property routes to 01203151461 / https://wa.me/201203151461. Every email, form and platform account uses shukrypeter79@gmail.com."
+    "routingPolicy": "Every phone, WhatsApp, catalog, order and enquiry CTA on every PM property routes to 01277981581 / https://wa.me/201277981581. The previous master 01203151461 / 201203151461 remains reachable as an alias and a contact but carries no routing role. Every email, form and platform account uses shukrypeter79@gmail.com."
   },
   "commercialName": "PM Cosmetics Hub",
   "tagline": "Empowering Beauty Across 11 Countries",

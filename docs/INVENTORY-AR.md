@@ -1,7 +1,7 @@
 # الجرد الموحد لكل الأصول — PM COSMETICS HUB
 
 > **مُولَّد آليًا** بواسطة `ops/build_inventory_ar.py` من ملفات `config/` في
-> 2026-12-08. لا تُحرِّره يدويًا: عدّل المصدر ثم أعد التوليد،
+> 2026-12-11. لا تُحرِّره يدويًا: عدّل المصدر ثم أعد التوليد،
 > وإلا اختلف الجرد عن الحقيقة. آخر تحقق من اتساق الملفات: `python3 ops/check_config_consistency.py`.
 
 ## الحالة في سطر واحد
@@ -15,15 +15,15 @@
 > كل رقم في هذا القسم قرأه هذا التشغيل من الصفحة نفسها.
 > حالة الشبكة: **حي وسليم جزئيًا**.
 
-المتجر العام يعرض **16 منتجًا** ورقم الاتصال `201055655649`، مقيسًا الآن (2026-12-08T19:27:58Z).
+المتجر العام يعرض **16 منتجًا** ورقم الاتصال `201055655649`، مقيسًا الآن (2026-12-11T00:59:43Z).
 
 | البند | القيمة المقيسة |
 |---|---|
 | العنوان | https://take.app/pmcosmetics |
 | HTTP | 200 |
-| وقت القياس | 2026-12-08T19:27:58Z |
+| وقت القياس | 2026-12-11T00:59:43Z |
 | المنتجات الظاهرة | **16** |
-| رقم الاتصال على الصفحة | `201055655649` — رقم معتمد (كتالوج واتساب)، وليس الرقم المتحكم `01203151461` |
+| رقم الاتصال على الصفحة | `201055655649` — رقم معتمد (كتالوج واتساب)، وليس الرقم المتحكم `01277981581` |
 | اسم المتجر | Pmcosmetics Hub |
 
 هذا هو **السطح الوحيد** الذي يصل إليه العميل بلا كلمة مرور، لذلك هو المتجر
@@ -36,7 +36,7 @@
 | 1 | `railway` | 404 | غير حي | أعد نشر الخدمة في Railway، أو أكد إلى أي مشروع انتقل النشر. |
 | 2 | `shopify` | 200 | مقفول بكلمة مرور | إبقاء كلمة المرور صحيح حتى تُفتح البوابة التجارية. إزالتها لا تفتح البوابة. |
 | 3 | `manus` | 200 | متوقف — فاتورة غير مسددة | سدّد فاتورة Manus، ثم أصلح الرقم المسحوب ورابط 404 قبل الترويج له مرة أخرى. |
-| 4 | `take_app` | 200 | حي بمخالفات هوية | اضبط هاتف الاتصال على 201203151461، وسمِّ المتجر PM COSMETICS HUB، وارفع الشعار، واضبط التوقيت Africa/Cairo، وثبّت بكسل Meta، ثم حمّل المنتجات. |
+| 4 | `take_app` | 200 | حي بمخالفات هوية | اضبط هاتف الاتصال على 201277981581، وسمِّ المتجر PM COSMETICS HUB، وارفع الشعار، واضبط التوقيت Africa/Cairo، وثبّت بكسل Meta، ثم حمّل المنتجات. |
 | 5 | `github_pages` | 404 | غير حي | انشر Pages أو توقف عن تسمية صفحة رئيسية. ملفا config يحملان الآن null بدل رابط ميت. |
 
 الملخص: من 5 أسطح، **0** سليم،
@@ -46,7 +46,7 @@
 **تصحيح لما كان مكتوبًا هنا:** كان النص يقول إن المتجر «0 منتج» وإن رقمه
 `201055655649` «مسحوب». الاثنان لم يعودا صحيحين. المنتجات صارت **16**(وهذا ما يقيسه القسم 0 أعلاه)، و`01055655649` **أعاد المالك تأكيده حيًّا للواتساب
 في 2026-12-07** فخرج من `retiredNumbers` وصار رقم الكتالوج. لذلك هو رقم معتمد،
-لا مخالفة — والمخالفة الحقيقية هي أنه ليس الرقم المتحكم `01203151461`،
+لا مخالفة — والمخالفة الحقيقية هي أنه ليس الرقم المتحكم `01277981581`،
 فيصل العميل إلى خط الكتالوج بدل خط الطلبات.
 
 **ما يبقى صحيحًا ومخالفًا فعلًا في المتجر الحي:**
@@ -75,19 +75,19 @@
 
 | # | العنصر | النوع | الحالة | ملاحظة |
 |---|---|---|---|---|
-| 1 | `01203151461` | محلي | الرقم المتحكم الوحيد | كل المكالمات وواتساب والكتالوج والطلبات والأسواق والفواتير |
-| 2 | `201203151461` | دولي | نفس الرقم | https://wa.me/201203151461 |
-| 3 | `01270677739` | مسحوب | لا يُوجَّه | يُطوى إلى 01203151461 |
-| 4 | `01211549000` | مسحوب | لا يُوجَّه | يُطوى إلى 01203151461 |
-| 5 | `01205363249` | مسحوب | لا يُوجَّه | يُطوى إلى 01203151461 |
-| 6 | `01213190660` | مسحوب | لا يُوجَّه | يُطوى إلى 01203151461 |
+| 1 | `01277981581` | محلي | الرقم المتحكم الوحيد | كل المكالمات وواتساب والكتالوج والطلبات والأسواق والفواتير |
+| 2 | `201277981581` | دولي | نفس الرقم | https://wa.me/201277981581 |
+| 3 | `01270677739` | مسحوب | لا يُوجَّه | يُطوى إلى 01277981581 |
+| 4 | `01211549000` | مسحوب | لا يُوجَّه | يُطوى إلى 01277981581 |
+| 5 | `01205363249` | مسحوب | لا يُوجَّه | يُطوى إلى 01277981581 |
+| 6 | `01213190660` | مسحوب | لا يُوجَّه | يُطوى إلى 01277981581 |
 
 ## 2. الحسابات والهويات
 
 | # | العنصر | النوع | الحالة | ملاحظة |
 |---|---|---|---|---|
-| 1 | `shukrypeter79@gmail.com` | commerce and design primary | primary commerce/design identity | Shopify (متصل ومتحقق)، Figma (متصل ومتحقق) |
-| 2 | `shukrypeter102@gmail.com` | engineering and operations secondary | engineering/integration identity | GitHub (متصل ومتحقق)، Notion (متصل ومتحقق)، Windsor.ai (متصل)، Railway (المالك غير مؤكد) |
+| 1 | `shukrypeter79@gmail.com` | commerce and design primary | primary commerce/design identity | Shopify (متصل ومتحقق)، Figma (unverified_no_public_surface) |
+| 2 | `shukrypeter102@gmail.com` | engineering and operations secondary | engineering/integration identity | GitHub (متصل ومتحقق)، Notion (unverified_no_public_surface)، Windsor.ai (متصل)، Railway (المالك غير مؤكد) |
 | 3 | `shukrypeter72@gmail.com` | backup identity | backup only | Notion (workspace_member) |
 | 4 | `petershukry67@gmail.com` | backup identity | backup only | Notion (workspace_member) |
 
@@ -145,8 +145,8 @@
 | 2 | GPT / OpenAI | ai-assistant | لا واجهة تعديل متاحة | Organisation name to PM COSMETICS HUB, billing and owner email to the master Gmail, API project renamed and its key kept server-side only. |
 | 3 | Grok (xAI) | ai-assistant | حساب شخصي — لا واجهة علامة | Profile name and handle aligned to the brand; no Empire connector exists, so this is manual. |
 | 4 | Liner | ai-assistant | لا واجهة تعديل متاحة | Evidence-support only. Never a commercial gate. Align the profile name if it is ever used for public output. |
-| 5 | Manus | ai-agent | يحتاج توحيدًا | Storefront and any public output must carry the canonical logo and wa.me/201203151461. Intake is staging only via /api/manus/import. |
-| 6 | Meta (Facebook / Instagram / WhatsApp) | social-and-messaging | يحتاج توحيدًا | Facebook Page and Instagram profile must use the canonical logo and the single wa.me number. WhatsApp Business must register 201203151461 as its display number before any template is sent. |
+| 5 | Manus | ai-agent | يحتاج توحيدًا | Storefront and any public output must carry the canonical logo and wa.me/201277981581. Intake is staging only via /api/manus/import. |
+| 6 | Meta (Facebook / Instagram / WhatsApp) | social-and-messaging | يحتاج توحيدًا | Facebook Page and Instagram profile must use the canonical logo and the single wa.me number. WhatsApp Business must register 201277981581 as its display number before any template is sent. |
 | 7 | Airtable | data | يحتاج توحيدًا | Base is already 'PM Cosmetics Hub'. Align capitalisation to PM COSMETICS HUB and confirm no public share view leaks evidence. |
 | 8 | Notion | data | يحتاج توحيدًا | Set the workspace icon to the canonical logo and the workspace name to PM COSMETICS HUB. |
 | 9 | Apple (iCloud / Developer) | device-and-platform | لا واجهة تعديل متاحة | Organisation name in App Store Connect, app icon from the canonical logo, and the master Gmail as the developer contact. |
@@ -243,7 +243,7 @@
 | ملف حالة قديم يعرض 215 منتجًا كأنه حالي | صار `status: HISTORICAL` مع `supersededBy` |
 | وثيقتا Manus بنفس الاسم بحالتين مختلفتين | وثيقة واحدة + مؤشر، وفحص يمنع تكرار الحالة |
 | `scripts/scan_numbers.py` كان يعيد 0 دائمًا | يفشل الآن عند وجود رقم توجيه غير معتمد |
-| 3 ملفات config تذكر أرقامًا مسحوبة كأنها توجيه | لم يبقَ أي رقم توجيه غير `01203151461` |
+| 3 ملفات config تذكر أرقامًا مسحوبة كأنها توجيه | لم يبقَ أي رقم توجيه غير `01277981581` |
 | `gmail-registration-hub-2026-10-03.json` ينسخ البريد الأساسي في `secondary` ويُسند دورَين لبريد واحد | صار `secondary` هو `shukrypeter102@gmail.com` بدور منفصل (هندسة/تشغيل)، ومطابقًا لـ`auth-identity.json` و`account-integration-matrix.json`. أُضيف حارس يرفض تكرار الأساسي |
 | `store-platform-account-registry.json` يعلن 73 محجوبًا مع 1 جاهز (= 74 من 73 سجلًا) | صار العدّ مشتقًا من سجلات الأدلة نفسها: 0 جاهز + 73 محجوب = 73، ومربوط بحارس `check_config_consistency.py` — الحارس يرفض أي إعداد يعلن SKU جاهزًا وسجلّه محجوب |
 | الحارس نفسه كان يثبّت `READY_COUNT = 1` و`READY_SKU = DERMAELLE007` | صار العدد مشتقًا من `evidence/*/evidence-record.yaml`، فلا يمكن أن يعلن الإعداد شيئًا لا يشهد به السجل |
@@ -261,11 +261,11 @@
 8. **مالك GitHub/Railway غير مؤكد** رغم أن الـ remote صار صحيحًا.
 9. **لا موقع عام حي** — رابط GitHub Pages يعيد 404 (تحقق 2026-11-21)، فلا يوجد أي عنوان عام يعمل. أُزيل من `config/markets.json` و`config/storefront-cosmetics.json` بدل الإبقاء على رابط ميت.
 10. **متجر Manus متوقف لفاتورة غير مسددة** — كان حيًا في 2026-11-20 بـ282 منتجًا، والآن صفحته تقول «Site unavailable due to unpaid billing». لا يمكن اعتباره أصلًا منتجًا حتى يُسدد.
-11. **رقم الاتصال على المتجر الحي هو `01055655649`** (خط الكتالوج) لا الرقم المتحكم `01203151461` — فطلبات العملاء تصل إلى الخط الذي أعلنت أنه لا يستقبل مكالمات. **صُحّح الادعاء القديم:** هذا الرقم لم يعد «مسحوبًا»، المالك أكّده حيًّا للواتساب في 2026-12-07.
+11. **رقم الاتصال على المتجر الحي هو `01055655649`** (خط الكتالوج) لا الرقم المتحكم `01277981581` — فطلبات العملاء تصل إلى الخط الذي أعلنت أنه لا يستقبل مكالمات. **صُحّح الادعاء القديم:** هذا الرقم لم يعد «مسحوبًا»، المالك أكّده حيًّا للواتساب في 2026-12-07.
 
 ---
 
-*القسم 0 مقيس بـHTTP في هذا التشغيل (2026-12-08T19:27:58Z). القسم 0-ب لقطة
+*القسم 0 مقيس بـHTTP في هذا التشغيل (2026-12-11T00:59:43Z). القسم 0-ب لقطة
 تاريخية بتاريخ 2026-11-22T01:48:00Z وليس قراءة اليوم. بقية الملف مأخوذة من ملفات
 `config/` بعد تسويتها. لم تُفتح بوابة، ولم يُنشر منتج، ولم يُرسل شيء إلى أي منصة
 خارجية، ولم تُغيَّر أي إعدادات على أي منصة — كل المخالفات المتبقية تحتاج تسجيل

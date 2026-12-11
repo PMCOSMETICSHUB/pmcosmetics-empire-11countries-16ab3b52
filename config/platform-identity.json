@@ -1,14 +1,16 @@
 {
   "schemaVersion": 1,
   "generatedAt": "2026-11-20",
+  "identityStandardUpdatedAt": "2026-12-11",
   "canonicalBrand": "PM COSMETICS HUB",
   "purpose": "One registry for every platform the owner named, so that the single-logo / single-number / single-email standard is applied in one place instead of per document.",
   "identityStandard": {
     "logoAsset": "public/pmcosmetics-logo.svg",
     "logoGitBlobSha": "2925616e8a7a6f3e26a39f8e1ee0dd97180765e9",
-    "numberLocal": "01203151461",
-    "numberInternational": "201203151461",
-    "whatsapp": "https://wa.me/201203151461",
+    "numberLocal": "01277981581",
+    "numberInternational": "201277981581",
+    "whatsapp": "https://wa.me/201277981581",
+    "previousMasterRetainedAsAlias": "01277981581",
     "email": "shukrypeter79@gmail.com",
     "rule": "Every platform profile, business listing, developer account, support channel and public storefront shows this logo, this number and this email, and nothing else. Where a platform cannot be changed by API, the change is an explicit task, never an assumption.",
     "openGateForPublishing": false
@@ -73,7 +75,7 @@
       "connectionStatus": "unified_pending",
       "canApplyAutomatically": false,
       "identitySurfaces": ["workspace/store https://pmcosmetics-jn8vylmg.manus.space/", "catalog import"],
-      "action": "Storefront and any public output must carry the canonical logo and wa.me/201203151461. Intake is staging only via /api/manus/import.",
+      "action": "Storefront and any public output must carry the canonical logo and wa.me/201277981581. Intake is staging only via /api/manus/import.",
       "note": "The 2,000+ product count is an owner report and has never been machine-verified."
     },
     {
@@ -85,7 +87,7 @@
       "canApplyAutomatically": false,
       "verifiedSurfaces": ["Facebook: 3 ad accounts via Windsor.ai", "Google Ads: 1", "Google Business Profile: 1"],
       "pendingSurfaces": ["Instagram OAuth", "WhatsApp Business Cloud API credentials", "Meta Business portfolio ownership"],
-      "action": "Facebook Page and Instagram profile must use the canonical logo and the single wa.me number. WhatsApp Business must register 201203151461 as its display number before any template is sent.",
+      "action": "Facebook Page and Instagram profile must use the canonical logo and the single wa.me number. WhatsApp Business must register 201277981581 as its display number before any template is sent.",
       "note": "Ad account names observed are 'Peter Shukry' and 'WhatsApp Ad Account', not the brand — those are the real unification gaps."
     },
     {

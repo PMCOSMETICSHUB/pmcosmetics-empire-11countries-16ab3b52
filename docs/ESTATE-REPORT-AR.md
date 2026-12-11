@@ -119,7 +119,7 @@
 
 | المحور | الملف الذي يملكه | المقيس الآن |
 |---|---|---|
-| الأرقام | `config/brand-identity.json` | متحكّم واحد `01203151461` · معتمد 3 · مسحوب يُحوَّل 4 |
+| الأرقام | `config/brand-identity.json` | متحكّم واحد `01277981581` · معتمد 3 · مسحوب يُحوَّل 5 (السابق `01203151461` يُحوَّل ولا يُوجَّه) |
 | السجلات | `config/canonical-state.json` | سجلات 73 · جاهز للنشر **0** · البوابة CLOSED |
 | الموصلات | `config/empire-unified-registry.json#channels` | معلَن 23 · يوصل زبونًا فعلًا 2 |
 | الحسابات | `config/account-integration-matrix.json` | بريدان (shukrypeter79@gmail.com, shukrypeter102@gmail.com) · باك-أب 2 |

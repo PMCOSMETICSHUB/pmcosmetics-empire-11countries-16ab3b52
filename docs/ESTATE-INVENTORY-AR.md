@@ -78,12 +78,12 @@
 
 | الملف | كان يقول | صار يقول |
 |---|---|---|
-| `tools/empire-unified-registry.json` | `Pmcosmetics/...` (اسم 404)، منتج جاهز 1، `wa.me/c/201055655649`، رقم مسحوب في 3 مواضع | الاسم الصحيح، 0 جاهز، `wa.me/201203151461`، الرقم المسحوب مكوًى |
+| `tools/empire-unified-registry.json` | `Pmcosmetics/...` (اسم 404)، منتج جاهز 1، `wa.me/c/201055655649`، رقم مسحوب في 3 مواضع | الاسم الصحيح، 0 جاهز، `wa.me/201277981581`، الرقم المسحوب مكوًى |
 | `tools/store-platform-account-registry.json` | منتج جاهز 1، `whatsapp_secondary = 01055655649` | 0 جاهز، الرقم الثاني alias للأول |
 | `tools/unified-brand-catalog.json` | منتج جاهز 1، رقمان مسحوبان كـ«reference» | 0 جاهز، الرقمان alias |
 | `tools/catalog-fix-queue.json` | `Q0-pilot: blocker = none` | `BLOCKED_COST` بالتكلفة والسقف |
-| `tools/brand-identity.json` | رقم مسحوب كـ«reference_only» | `01203151461` alias |
-| `tools/company-profile-draft-2026-10-14.md` | `wa.me/c/201055655649` | `wa.me/201203151461` |
+| `tools/brand-identity.json` | رقم مسحوب كـ«reference_only» | `01277981581` alias |
+| `tools/company-profile-draft-2026-10-14.md` | `wa.me/c/201055655649` | `wa.me/201277981581` |
 | `tools/copilot-instructions.md` | «الكتالوج يبقى على الرقم المسحوب» | الرقم المسحوب محذوف |
 
 هذه المرآة **لا يمكن حرسها بسكربت داخل هذه المجموعة**: سكربتات المجموعة تعمل في `/project`

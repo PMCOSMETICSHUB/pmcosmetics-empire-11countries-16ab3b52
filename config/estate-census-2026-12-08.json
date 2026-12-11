@@ -268,7 +268,7 @@
   },
   "estateAxes": {
     "why": "The owner named eight things to census: numbers, records, connectors, accounts, devices, platforms, plans, memory. Each has one owning file; this map says which, so no second table can quietly disagree with it.",
-    "numbers": {"file": "config/brand-identity.json", "guards": ["ops/check_approved_numbers.py", "ops/check_master_controller.py", "ops/scan_stray_numbers.py", "ops/check_wa_links.py"], "master": "01203151461 / 201203151461", "approved": 3, "retiredAliases": 4},
+    "numbers": {"file": "config/brand-identity.json", "guards": ["ops/check_approved_numbers.py", "ops/check_master_controller.py", "ops/scan_stray_numbers.py", "ops/check_wa_links.py"], "master": "01277981581 / 201277981581", "approved": 3, "retiredAliases": 4},
     "records": {"file": "config/canonical-state.json", "derivedBy": "ops/check_config_consistency.py", "masterRecords": 73, "publishReady": 0, "note": "73 records, 0 publish-ready, gate CLOSED — derived from evidence/*/evidence-record.yaml, not typed."},
     "connectors": {"file": "config/empire-unified-registry.json#channels", "channels": 23, "realLive": 2, "note": "23 channels are declared and each carries an explicit pending reason; two of them actually reach a customer: the Take App storefront and the WordPress+Paymob site. This said 24 in the first draft — a number typed from memory while the registry listed 23, which is the whole reason ops/check_estate_inventory.py now recomputes it instead of trusting this line."},
     "accounts": {"file": "config/account-integration-matrix.json", "emails": ["shukrypeter79@gmail.com", "shukrypeter102@gmail.com"], "backupEmails": ["shukrypeter72@gmail.com", "petershukry67@gmail.com"], "loginAllowlist": 2},

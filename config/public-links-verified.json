@@ -143,10 +143,10 @@
       "note": "Jumia Egypt vendor hub."
     },
     {
-      "url": "https://wa.me/201203151461",
+      "url": "https://wa.me/201277981581",
       "status": 200,
       "verdict": "reachable",
-      "note": "Redirects to api.whatsapp.com/send/?phone=201203151461 — the single approved number."
+      "note": "Redirects to api.whatsapp.com/send/?phone=201277981581 — the single approved number."
     },
     {
       "url": "https://woocommerce.com/",

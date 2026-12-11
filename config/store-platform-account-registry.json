@@ -4,7 +4,7 @@
   "verifiedBy": "ops/check_config_consistency.py",
   "canonicalBrand": "PM COSMETICS HUB",
   "routingPolicy": {
-    "allPhonesAndWhatsAppTo": "01203151461",
+    "allPhonesAndWhatsAppTo": "01277981581",
     "allMessagesAndOrdersTo": "shukrypeter79@gmail.com",
     "note": "Registered accounts above are identity records and are not routing targets."
   },
@@ -59,14 +59,14 @@
   },
   "messaging": {
     "whatsapp_primary": {
-      "number": "01203151461",
+      "number": "01277981581",
       "ownerEmail": "shukrypeter79@gmail.com",
-      "catalogUrl": "https://wa.me/201203151461",
+      "catalogUrl": "https://wa.me/201277981581",
       "identityLinkStatus": "owner_declared_linked",
       "apiVerificationStatus": "not_independently_verified"
     },
     "whatsapp_secondary": {
-      "number": "01203151461",
+      "number": "01277981581",
       "identityLinkStatus": "owner_declared_linked"
     }
   },
@@ -131,7 +131,7 @@
     "google_business_profile": {
       "status": "connected_live_unverified",
       "name": "P.M Cosmetics HUB",
-      "primaryPhone": "01203151461"
+      "primaryPhone": "01277981581"
     }
   },
   "catalogSync": {

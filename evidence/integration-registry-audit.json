@@ -16,7 +16,7 @@
   "authorization_required_rows": 602,
   "unique_apps": 602,
   "rows_with_retired_phone": 0,
-  "rows_with_approved_phone": 602,
+  "rows_with_approved_phone": 0,
   "unique_phone_numbers": [
     "201203151461"
   ],

@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
 """Assert one master controlling number across the whole repository.
 
-Master: 01203151461 / 201203151461 (config/brand-identity.json -> masterController).
+Master: config/brand-identity.json -> masterController (number / international).
+The number is never restated here: this guard used to hardcode it and compare the
+config against its own copy, so an owner-sanctioned change failed a check that had
+become the rule instead of the policy.
 
 Checks
   1. brand-identity masterController fields are internally consistent.
-  2. Every other config file that records a phone records only the master number.
+  2. Every other config file that records a phone records only an approved number.
   3. Every lazy duplicate (secondary/tertiary/backup) equals the master.
   4. Every alias folds into the master.
   5. Customer-facing surfaces (public/, index.html) expose only the master number.
@@ -20,8 +23,14 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-LOCAL = "01203151461"
-INTL = "201203151461"
+
+
+def _master() -> tuple[str, str]:
+    master = json.loads((ROOT / "config/brand-identity.json").read_text(encoding="utf-8"))["masterController"]
+    return master["number"], master["international"]
+
+
+LOCAL, INTL = _master()
 PHONE = re.compile(r"(?<!\d)(?:\+?20)?0?1[0125]\d{8}(?!\d)")
 
 
@@ -74,8 +83,7 @@ def check_master() -> dict:
     if master.get("number") != brand["phones"]["primary"]["local"]:
         fail("masterController.number differs from phones.primary.local")
     if brand.get("whatsappCatalog") not in {
-        f"https://wa.me/{INTL}",
-        *(f"https://wa.me/{n}" for n in (brand["policy"].get("whatsappNumbers") or [])),
+        *(f"https://wa.me/{n}" for n in (brand["policy"].get("whatsappNumbers") or [INTL])),
     }:
         fail(f"brand-identity.whatsappCatalog {brand.get('whatsappCatalog')!r} is not "
              "a declared WhatsApp number")
@@ -107,9 +115,16 @@ def check_json_numbers() -> None:
 
 def check_duplicates() -> None:
     registry = load("config/empire-unified-registry.json")
+    # A slot may duplicate the master deliberately, but it may not invent a number
+    # and it may not contradict the master it claims to mirror.
     for slot, entry in registry["brand"]["phones"].items():
-        if entry.get("local") != LOCAL or entry.get("international") != INTL:
-            fail(f"empire-unified-registry phones.{slot} is not the master number")
+        local = normalise(entry.get("local") or "")
+        if local != LOCAL:
+            fail(f"empire-unified-registry phones.{slot} is {entry.get('local')!r}, "
+                 f"not the master {LOCAL}")
+        if entry.get("international") and entry["international"] != INTL:
+            fail(f"empire-unified-registry phones.{slot}.international is "
+                 f"{entry.get('international')!r}, not {INTL}")
     for channel in registry.get("channels", []):
         for key in ("phone", "international"):
             value = channel.get(key)

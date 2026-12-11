@@ -54,7 +54,11 @@ try {
   // where nobody reads it: in CI. So it now asserts the relationship the server
   // owes the config, and separately that the catalog line is never mistaken for
   // the master or for an order route.
-  assert.equal(whatsappStatusBody.routing.primary, "https://wa.me/201203151461");
+  assert.equal(
+    whatsappStatusBody.routing.primary,
+    brandConfig.masterController.waLink,
+    "the primary route must be the master controller's own wa.me link"
+  );
   assert.equal(
     whatsappStatusBody.routing.catalog,
     brandConfig.whatsappCatalog,

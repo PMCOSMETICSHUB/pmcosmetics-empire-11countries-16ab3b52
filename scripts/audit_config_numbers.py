@@ -1,10 +1,14 @@
 #!/usr/bin/env python3
 """Single-number audit for config/.
 
-Fails if any routing field (phone, WhatsApp, catalog link) holds a number other
-than the approved 01203151461 / 201203151461. Only the explicit retired /
-alias / legacy keys in config/brand-identity.json may still carry an old number,
-because they exist to document the retirement.
+Fails if any routing field (phone, WhatsApp, catalog link) holds a number that is
+not in policy.approvedNumbers. Only the explicit retired / alias / legacy keys in
+config/brand-identity.json may still carry an old number, because they exist to
+document the retirement.
+
+The approved set is never restated here: an audit that hardcodes the number it is
+auditing certifies its own copy, and fails the day the owner changes the number
+correctly. It is read from config/brand-identity.json.
 
 Usage: python scripts/audit_config_numbers.py
 """
@@ -17,8 +21,6 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 CONFIG = ROOT / "config"
-
-APPROVED = {"01203151461", "201203151461", "+201203151461", "1203151461"}
 PHONE = re.compile(r"(?<!\d)(?:\+?20|0)?1[0125]\d{8}(?!\d)")
 
 
@@ -35,6 +37,11 @@ def _approved_set() -> set[str]:
             out.add("+20" + digits[1:])         # +201...
             out.add(digits[1:])                 # 1203...
     return out
+
+
+def _master_local() -> str:
+    brand = json.loads((ROOT / "config/brand-identity.json").read_text(encoding="utf-8"))
+    return brand["masterController"]["number"]
 
 
 APPROVED = _approved_set()
@@ -101,7 +108,8 @@ def main() -> int:
             print(f"  {path} ({key}) -> {value}")
         return 1
 
-    print("PASS: every routing number in config/ is 01203151461 / 201203151461")
+    print(f"PASS: every routing number in config/ is an approved number "
+          f"(master {_master_local()})")
     return 0
 
 

@@ -18,8 +18,29 @@ def _approved_numbers() -> list[str]:
 
 
 APPROVED_LIST = _approved_numbers()
-APPROVED_LOCAL = "01203151461"
-APPROVED_INTL = "201203151461"
+
+
+def _master() -> tuple[str, str]:
+    """The master number, read from the one file that owns it.
+
+    This guard hardcoded the master as a literal, so the owner changing the
+    number forced an edit to the guard as well — the rule written twice, which
+    is how a guard starts certifying its own assumption. The config owns the
+    number; the guard now enforces the relationships that must hold whatever it
+    is, and the change is a one-line edit in config/brand-identity.json.
+    """
+    brand = json.loads(Path("config/brand-identity.json").read_text(encoding="utf-8"))
+    master = brand["masterController"]
+    local, intl = master["number"], master["international"]
+    assert re.fullmatch(r"0\d{10}", local), f"masterController.number is not an Egyptian mobile: {local!r}"
+    assert re.fullmatch(r"20\d{10}", intl), f"masterController.international is not a +20 form: {intl!r}"
+    assert intl == "20" + local[1:], (
+        f"masterController.international {intl} is not the +20 form of {local}"
+    )
+    return local, intl
+
+
+APPROVED_LOCAL, APPROVED_INTL = _master()
 APPROVED_EMAIL = "shukrypeter79@gmail.com"
 brand = json.loads(Path("config/brand-identity.json").read_text(encoding="utf-8"))
 
@@ -31,6 +52,19 @@ assert len(set(approved)) == len(approved), f"duplicate in approvedNumbers: {app
 assert brand["policy"]["singleNumberEnforced"] is True
 assert brand["policy"]["publicWhatsAppCtaNumber"] == APPROVED_LOCAL
 assert brand["policy"]["primaryEmail"] == APPROVED_EMAIL
+
+# The master controller block and phones.primary must describe the same number as
+# policy.approvedNumbers[0], or the estate has two "master" answers again.
+master = brand["masterController"]
+assert master["number"] == APPROVED_LOCAL, (master["number"], APPROVED_LOCAL)
+assert master["international"] == APPROVED_INTL
+assert master["waLink"] == f"https://wa.me/{APPROVED_INTL}", master["waLink"]
+assert master["callLink"] == f"tel:+{APPROVED_INTL}", master["callLink"]
+assert master.get("aliasesFoldInto") == APPROVED_LOCAL, (
+    f"aliasesFoldInto is {master.get('aliasesFoldInto')!r}, but the master is {APPROVED_LOCAL}"
+)
+assert master.get("catalogLink"), "masterController must declare a catalogLink"
+assert master.get("controlsSurfaces"), "masterController must declare the surfaces it controls"
 
 # Every approved number needs a declared role, or one of them is an unexplained
 # route that nobody owns.
@@ -125,6 +159,10 @@ for legacy, target in brand["numberAliases"].items():
     if legacy.startswith("_"):
         continue
     assert target == APPROVED_LOCAL, (legacy, target)
+    assert re.fullmatch(r"0\d{10}", legacy), f"alias key is not an Egyptian mobile: {legacy!r}"
+    # An alias may still be an approved contact: it stays live and reachable while
+    # folding into the master for routing. It may never fold into itself.
+    assert legacy != target, f"alias {legacy} folds into itself"
 
 # The catalog link may point at any declared WhatsApp number, but it must point
 # at one of them. Asserting it equals the master made the catalog number

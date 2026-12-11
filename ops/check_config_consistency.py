@@ -25,9 +25,24 @@ ROOT = Path(__file__).resolve().parent.parent
 CONFIG = ROOT / "config"
 
 BRAND = "PM COSMETICS HUB"
-LOCAL = "01203151461"
-INTL = "201203151461"
 EMAIL = "shukrypeter79@gmail.com"
+
+
+def _master_number() -> tuple[str, str]:
+    """The master number, read from the file that owns it.
+
+    This module hardcoded both forms of the master and then held
+    platform-identity.json to that literal, so changing the owner's number meant
+    editing the guard to agree with the change — the guard asserting its own copy
+    of the rule instead of the rule. config/brand-identity.json is the owner's
+    answer, so read it here and keep the number in exactly one place.
+    """
+    brand = json.loads((CONFIG / "brand-identity.json").read_text(encoding="utf-8"))
+    master = brand["masterController"]
+    return master["number"], master["international"]
+
+
+LOCAL, INTL = _master_number()
 
 def _git_remote_repo() -> str:
     """The repository name as the working copy's real git remote states it.
@@ -399,6 +414,16 @@ def check_platforms(files: dict[str, dict]) -> None:
     ):
         settle(f"platform-identity.identityStandard.{key}", standard.get(key), expected)
     settle("platform-identity.canonicalBrand", document.get("canonicalBrand"), BRAND)
+    previous = (files.get("brand-identity.json") or {}).get("masterController", {}).get("previousMaster")
+    if previous:
+        # A superseded master may survive only as an alias and a contact. If a
+        # platform entry still publishes it as its number, two masters are
+        # published, which is the contradiction this whole file exists to catch.
+        for platform in document.get("platforms") or []:
+            text = json.dumps(platform, ensure_ascii=False)
+            if previous in text or previous[1:] in text:
+                note(f"platform-identity.platforms.{platform.get('id')}",
+                     f"still publishes the previous master {previous}")
     if standard.get("openGateForPublishing") is not False:
         note("platform-identity.identityStandard.openGateForPublishing",
              "must be false — no platform registry may open the publish gate")

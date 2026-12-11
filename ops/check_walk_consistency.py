@@ -131,6 +131,12 @@ NON_WALKERS = {
     # Reads config/failure-roots.json and config/preflight-last-run.json by name.
     # It groups a measurement it was given; it never looks for one.
     "failure_ledger.py",
+    # Reads four named inputs: the price audit, the owner's decisions, the evidence
+    # directory's own records, and the reference pack's category files by pattern
+    # under one named folder. It never walks the tree, and must not: a margin list
+    # built from whatever happened to be on disk would rank products nobody asked
+    # about, and the point of the file is to refuse to rank what has no cost.
+    "find_margin_products.py",
 }
 
 # Loading the shared walk, not merely naming it. The first version of `classify`

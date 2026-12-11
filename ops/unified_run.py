@@ -95,6 +95,15 @@ ADVISORY = [
      "whether every configured reference category resolves to a real file", "normal"),
     ("ops/supabase_security_watch.py",
      "whether the two Supabase auth warnings are still measured, not assumed", "normal"),
+    # Advisory, not a gate stage, and the difference is the answer rather than a
+    # hedge: this file's honest verdict on this checkout is UNVERIFIED with exit 2,
+    # because no product has a recorded purchase cost. A gate stage that exits
+    # non-zero would turn "nobody has given us a cost yet" into a broken build,
+    # which is the opposite of a measurement. It is still run, still reported, and
+    # its [UNVERIFIED] is counted in the run's unverified total.
+    ("ops/find_margin_products.py",
+     "which products can be ranked on a recorded cost, and the purchase ceiling "
+     "for every one that cannot", "normal"),
 ]
 
 
@@ -328,6 +337,18 @@ def run_self_test() -> int:
     else:
         print(f"  PASS  the {len(ADVISORY)} declared advisory stage(s) are separate from "
               "the gate and all exist on disk")
+
+    # Named, because an advisory row that quietly disappears is a tool that stops
+    # running in CI while every step stays green. This repository has already had
+    # suites that no job ran; pinning the name is what makes that visible.
+    declared_names = {script for script, _what, _cost in ADVISORY}
+    for required in ("ops/find_margin_products.py",):
+        if required not in declared_names:
+            print(f"  FAIL  {required} is no longer declared advisory, so no CI job "
+                  "runs it - a tool that no longer runs is a tool that no longer counts")
+            failures += 1
+        else:
+            print(f"  PASS  {required} is declared advisory, so CI runs it")
 
     # 4. a skipped stage is never counted as ok
     verdict = {"ok": 0, "unverified": 1, "broken": 0, "totalSeconds": 0.0,

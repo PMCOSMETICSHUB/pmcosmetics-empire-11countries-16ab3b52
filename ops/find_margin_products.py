@@ -391,7 +391,10 @@ def print_report(report: dict) -> int:
               "themselves and must be fixed before any ranking is trusted")
         return 1
     if p["rankable"] == 0:
-        print("UNVERIFIED: nothing can be ranked, because no product has a recorded "
+        # The bracket marker is the declared vocabulary: ops/preflight.classify()
+        # reads `[UNVERIFIED]` / `[SKIP]` and nothing else, so a bare "UNVERIFIED:"
+        # line would be classified as "exited 2 with no reason recorded" — a failure.
+        print("[UNVERIFIED] nothing can be ranked, because no product has a recorded "
               "purchase cost. The ceilings above are what to ask a supplier for; they "
               "are not a margin.")
         return 2
@@ -616,12 +619,24 @@ def run_self_test() -> int:
                                   "contradictions": [], "evidenceRecords": [],
                                   "catalogue": {"present": False, "why": "x"},
                                   "decisions": []})
+    said = quiet.getvalue()
     if code_none != 2:
         print(f"  FAIL  a report with nothing rankable exited {code_none}, not 2 — "
               "'nothing to rank' must not read as a clean result")
         failures += 1
     else:
         print("  PASS  a report with nothing rankable exits 2 and says why")
+
+    # Exit 2 alone is not enough: ops/preflight.classify() reads the bracketed
+    # marker, and a bare "UNVERIFIED:" line would be filed as "exited 2 with no
+    # reason recorded" — a failure. The vocabulary is part of the contract.
+    if "[UNVERIFIED]" in said:
+        print("  PASS  the unverified verdict carries the marker the repo's classifier "
+              "reads, so it is filed as unverified and not as an unexplained failure")
+    else:
+        print(f"  FAIL  the verdict does not carry [UNVERIFIED], so preflight would "
+              f"read this as FAILED. It said: {said.strip()[:200]!r}")
+        failures += 1
 
     print()
     if failures:

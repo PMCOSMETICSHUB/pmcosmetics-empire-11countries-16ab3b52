@@ -106,6 +106,11 @@ NON_WALKERS = {
     # instead of naming the records would be testing a different question, and the
     # guard it tests is already declared as a non-walker for the same reason.
     "test_price_guard.py",
+    # Hands the guard's own load_records() the evidence directory the guard walks,
+    # then mutates the one record it returns in memory. It names no path pattern of
+    # its own, so it performs no walk to declare — and its subject is the verdict on
+    # a record, which a wider search would change rather than widen.
+    "test_cost_guard.py",
 }
 
 # Loading the shared walk, not merely naming it. The first version of `classify`

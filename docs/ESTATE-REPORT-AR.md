@@ -9,7 +9,7 @@
 - `list_repositories()` رجّع **46** مدخلًا. `list_items()` نُودي على **كل** id واحدًا واحدًا:
   **20** فتح، و**26** رجّع خطأ الـbookmark.
 - من الـ20 المقروءة: **17** مشروعًا + **3** مجموعة.
-- دمج المشاريع: **2** من 8 مكوّنًا موجود فعلًا في المستودع؛ الباقي
+- دمج المشاريع: **0** من 8 مكوّنًا موجود فعلًا في المستودع؛ الباقي
   مصنّف صراحةً واحدًا واحدًا، ولا واحد منها «مدموج» بالكلام.
 - البوابة التجارية **CLOSED** ولم تُمس.
 
@@ -39,28 +39,31 @@
 
 | الحالة | العدد | المكوّنات |
 |---|---|---|
-| merged | 2 | `b2b-distribution-pack`, `airtable-contract-checks` |
 | superseded | 2 | `siri-gateway-candidate-1.0.2`, `pm-cosmetics-monorepo` |
 | unrelated | 2 | `pm-cosmetics-hub-exercise`, `orchestrator-rust-framework` |
 | blocked-readonly | 1 | `unreadable-imports` |
+| partially-merged | 1 | `b2b-distribution-pack` |
 | pending-owner-decision | 1 | `pm-ai-swift-starter` |
+| targets-missing | 1 | `airtable-contract-checks` |
 
 ### قاعدة الدمج
 
 > المكوّن لا يُعد «مدموجًا» إلا إذا وُجد في مسار مسمّى داخل المستودع ثم **شغّله فحص**. 
 > مكوّن موصوف فقط = غير مدموج. مكوّن مساراته غير موجودة = غير مدموج، مهما قال السجل.
 
-#### `b2b-distribution-pack` — merged
+#### `b2b-distribution-pack` — partially-merged
 
 - المصدر: 04P2G4_M1E-_W6Keu-BLS (PMCOSMETICS Merchant Distribution)
 - ماذا: Standard-library-only generator of per-distributor wholesale packs; fail-closed on the same evidence gates.
 - المسارات في المستودع: `ops/b2b/README.md`, `ops/b2b/src/pmcosmetics_distribution.py`, `ops/b2b/src/run_all.py`, `ops/b2b/src/preflight.py`, `ops/b2b/data/commercial-rules.json`, `ops/b2b/data/catalog-groups.json`, `ops/b2b/tests/test_gate.py`
+- المطلوب: Copy ops/b2b/src/{pmcosmetics_distribution,run_all,preflight}.py and ops/b2b/tests/test_gate.py from the source folder, then set this row back to `merged` once the guard agrees. Until then the merge is partial and this row says so.
 
-#### `airtable-contract-checks` — merged
+#### `airtable-contract-checks` — targets-missing
 
 - المصدر: xJmOQOvz8WzTP3VuD8Nwj (Review Checks)
 - ماذا: Pure-Python Airtable mapping contract: pagination, 403 handling, price coercion, image-link rejection.
 - المسارات في المستودع: `tests/airtable/checks/airtable_contract.py`, `tests/airtable/checks/run_airtable.py`
+- المطلوب: Copy tests/airtable/checks/{airtable_contract,run_airtable}.py in, then set this row to `merged` once the guard sees both files.
 
 #### `siri-gateway-candidate-1.0.2` — superseded
 
@@ -69,7 +72,7 @@
 - المسارات في المستودع: `server/siri/index.mjs`, `server/siri/shopify-readonly.mjs`, `server/siri/audit.mjs`, `server/siri/report.mjs`
 - السبب: The canonical server already mounts the same contract as server/siri/*: GET-only, 403 APPROVAL_REQUIRED on every mutating verb, constant-time bearer compare, 503 when unconfigured, rate limited. Its guard ops/check_siri_gateway.py passes. Copying the standalone app in would create a second gateway with its own dependency set, which is the opposite of one operation.
 - المطلوب: Do not merge. Delete the 8 duplicate imports when the owner wants the folder clutter gone.
-- العدّ المقيس: readableVerified = 2 · unreadableSameName = 8
+- العدّ المقيس: readableVerified = 2 · unreadableSameName = 8 · foldersOnRecord = 10
 
 #### `pm-ai-swift-starter` — pending-owner-decision
 
@@ -78,7 +81,7 @@
 - المسارات في المستودع: `ios/PMBeautyAssistantCoreAI`, `ios/PMBeautyAssistantFoundationModels`
 - السبب: The canonical repository already holds two Swift packages with overlapping names and no shared Package.swift product. Merging them is a real code merge that changes the app target, not a file copy, and the starter's Siri intents would have to be reconciled with server/siri. Guessing here would produce a package that compiles nowhere.
 - المطلوب: Owner picks which package survives, then one Swift package is assembled and built on a Mac.
-- العدّ المقيس: readableVerified = 5 · unreadableSameName = 9
+- العدّ المقيس: readableVerified = 5 · unreadableSameName = 9 · foldersOnRecord = 14
 
 #### `pm-cosmetics-monorepo` — superseded
 
@@ -119,7 +122,7 @@
 
 | المحور | الملف الذي يملكه | المقيس الآن |
 |---|---|---|
-| الأرقام | `config/brand-identity.json` | متحكّم واحد `01277981581` · معتمد 3 · مسحوب يُحوَّل 5 (السابق `01203151461` يُحوَّل ولا يُوجَّه) |
+| الأرقام | `config/brand-identity.json` | متحكّم واحد `01277981581` · معتمد 3 · مسحوب يُحوَّل 4 |
 | السجلات | `config/canonical-state.json` | سجلات 73 · جاهز للنشر **0** · البوابة CLOSED |
 | الموصلات | `config/empire-unified-registry.json#channels` | معلَن 23 · يوصل زبونًا فعلًا 2 |
 | الحسابات | `config/account-integration-matrix.json` | بريدان (shukrypeter79@gmail.com, shukrypeter102@gmail.com) · باك-أب 2 |

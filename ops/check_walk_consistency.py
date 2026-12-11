@@ -120,6 +120,14 @@ NON_WALKERS = {
     # hands them to validate_record. It reads the schema and the real record by
     # name and never enumerates anything, so it has no walk to declare.
     "test_evidence_negative.py",
+    # Reads config/preflight-gate.json, config/failure-roots.json and
+    # config/gate-absent-scripts.json by name and runs the checks those files
+    # list. It never enumerates the tree: the list of checks is data, and a runner
+    # that discovered its own checks by walking would be able to miss one.
+    "preflight.py",
+    # Loads preflight by path and calls it. Its stages are the declared gate plus
+    # a literal ADVISORY list; neither is a walk.
+    "unified_run.py",
 }
 
 # Loading the shared walk, not merely naming it. The first version of `classify`

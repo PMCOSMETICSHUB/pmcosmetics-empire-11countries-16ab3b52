@@ -222,8 +222,18 @@ def self_test() -> int:
          lambda d: mirror_record(d)["absentReviewed"].__setitem__(
              mirror_record(d)["absent"][0], "looked-fine"),
          "not one of")
+    def claim_nothing_absent(d):
+        # Two mutations, because the rule needs both: a verdict that claims a review,
+        # and a path that has none. Setting only the verdict made this case pass
+        # vacuously the moment the real record had as many reviews as absent paths —
+        # the case was green because it had nothing left to catch, which is the
+        # failure mode a self-test exists to make impossible.
+        record = mirror_record(d)
+        record["absent"].append("ops/zz_unreviewed_gap.py")
+        record["verdict"] = "NOTHING ABSENT"
+
     case("a verdict claiming nothing absent while paths are unreviewed is caught",
-         lambda d: mirror_record(d).__setitem__("verdict", "NOTHING ABSENT"),
+         claim_nothing_absent,
          "verdict says NOTHING ABSENT")
     case("a DIFFERENT PROJECT holding identical files is caught",
          lambda d: other_record(d).__setitem__("same", 3),

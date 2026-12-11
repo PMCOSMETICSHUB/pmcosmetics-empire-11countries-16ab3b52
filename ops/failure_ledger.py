@@ -53,6 +53,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 ROOTS_PATH = "config/failure-roots.json"
 RUN_PATH = "config/preflight-last-run.json"
+ABSENT_PATH = "config/gate-absent-scripts.json"
 
 ENVIRONMENT = "ENVIRONMENT"
 DEFECT = "DEFECT"
@@ -86,7 +87,48 @@ def load_roots() -> dict:
     return data
 
 
-def classify(check: dict, roots: dict) -> dict:
+def load_absent() -> dict[str, dict]:
+    """Scripts the gate names that this repository declares it does not contain.
+
+    Why this is read and not assumed
+    --------------------------------
+    `ops/preflight.py` calls a gate script that `config/gate-absent-scripts.json`
+    declares UNVERIFIED, not FAILED, and its own self-test pins that. This file was
+    the only reader that did not ask: it treated every script missing from disk as
+    ABSENT_SCRIPT / DEFECT, so five gaps the repository had deliberately measured
+    and written down were still printed as work the owner had to do.
+
+    That is the same fault as the one in the other direction, which this file exists
+    to end: one fact with two answers, because two readers each carried their own
+    copy of the rule. The rule lives in the config file, and now both read it.
+
+    A declared gap is still not a pass. It is counted as environmental and shown
+    under NOT OURS with its reason and what closes it, because a check nothing ran
+    has verified nothing.
+    """
+    path = ROOT / ABSENT_PATH
+    if not path.is_file():
+        return {}
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        raise SystemExit(f"FAIL: {ABSENT_PATH} is not valid JSON: {exc}") from exc
+    gaps = data.get("gaps")
+    if not isinstance(gaps, list):
+        raise SystemExit(f"FAIL: {ABSENT_PATH} has no gaps list — an absent script "
+                         "would then have no record to be measured against")
+    records: dict[str, dict] = {}
+    for gap in gaps:
+        name = gap.get("path") if isinstance(gap, dict) else None
+        if not name:
+            raise SystemExit(f"FAIL: {ABSENT_PATH} has a record with no path — "
+                             "nobody can tell which gap it describes")
+        records[str(name)] = gap
+    return records
+
+
+def classify(check: dict, roots: dict,
+             absent: dict[str, dict] | None = None) -> dict:
     """Give one non-passing check its cause.
 
     Order, and why:
@@ -108,11 +150,19 @@ def classify(check: dict, roots: dict) -> dict:
          matching every string.
       4. anything else -> `unmatchedBecomes`.
     """
+    absent = absent or {}
     reason = str(check.get("reason") or "")
     state = str(check.get("state") or "")
     script = str(check.get("script") or "")
 
     if script and not (ROOT / script).is_file():
+        if script in absent:
+            record = absent[script]
+            return {"id": "ABSENT_DECLARED", "kind": ENVIRONMENT,
+                    "action": (f"the gate names this script and {ABSENT_PATH} "
+                               "records that this repository does not contain it: "
+                               + str(record.get("reason") or "(no reason given)")),
+                    "closesWhen": str(record.get("closesWhen") or "")}
         return {"id": "ABSENT_SCRIPT", "kind": DEFECT,
                 "action": ("the file this check names is not in this repository, so no "
                            "edit to the check can help and no runtime can run it. State "
@@ -148,7 +198,9 @@ def classify(check: dict, roots: dict) -> dict:
             "closesWhen": other.get("closesWhen", "")}
 
 
-def build_ledger(run: dict, roots: dict) -> dict:
+def build_ledger(run: dict, roots: dict,
+                 absent: dict[str, dict] | None = None) -> dict:
+    absent = absent or {}
     checks = run.get("checks")
     if not isinstance(checks, list) or not checks:
         raise SystemExit(f"FAIL: {RUN_PATH} holds no checks — a run with no checks in "
@@ -158,7 +210,7 @@ def build_ledger(run: dict, roots: dict) -> dict:
     failing = [c for c in checks if str(c.get("state")) != PASS]
     groups: dict[str, dict] = {}
     for check in failing:
-        cause = classify(check, roots)
+        cause = classify(check, roots, absent)
         bucket = groups.setdefault(cause["id"], {
             "id": cause["id"], "kind": cause["kind"], "action": cause["action"],
             "closesWhen": cause["closesWhen"], "checks": []})
@@ -287,6 +339,7 @@ SELF_TEST_CASES = [
 
 def run_self_test() -> int:
     roots = load_roots()
+    absent = load_absent()
     failures = 0
     print("failure ledger — two kinds of red, never one")
 
@@ -420,11 +473,39 @@ def run_self_test() -> int:
         print(f"  NOTE  {RUN_PATH} is not present, so the real measurement is not "
               "tested here — the ledger will refuse to run rather than invent one")
 
+    probe = "ops/__declared_absent_probe__.py"
+    if classify({"state": "SKIP", "script": probe, "reason": "not readable"},
+                roots, {probe: {"path": probe, "reason": "declared in a test",
+                                "closesWhen": "the file exists"}})["kind"] != ENVIRONMENT:
+        print("  FAIL  a missing script with a record in "
+              f"{ABSENT_PATH} was still called a defect")
+        failures += 1
+    else:
+        print("  PASS  a missing script that is declared absent is environmental, "
+              "not work to do")
+    if classify({"state": "SKIP", "script": probe, "reason": "not readable"},
+                roots, {})["kind"] != DEFECT:
+        print("  FAIL  a missing script nobody declared stopped being a defect — "
+              "declaring gaps must not become a way to excuse them")
+        failures += 1
+    else:
+        print("  PASS  the same missing script stays a defect when nothing declares it")
+
+    if absent and (ROOT / ABSENT_PATH).is_file():
+        stale = sorted(x for x in absent if (ROOT / x).is_file())
+        if stale:
+            print(f"  FAIL  {len(stale)} absent-script record(s) name a file that is "
+                  "present: " + ", ".join(stale[:3]))
+            failures += 1
+        else:
+            print(f"  PASS  {len(absent)} declared gap(s) read from {ABSENT_PATH}, and "
+                  "none outlives the gap it describes")
+
     print()
     if failures:
         print(f"FAIL: {failures} case(s) do not hold")
         return 1
-    print(f"PASS: {len(SELF_TEST_CASES) + 7} case(s) hold — an unrun check is never "
+    print(f"PASS: {len(SELF_TEST_CASES) + 9} case(s) hold — an unrun check is never "
           "called a defect and a real one is never called the environment")
     print("NOTE: this proves the ledger classifies honestly. It cannot prove the roots "
           "in config/failure-roots.json describe every way a check can fail.")
@@ -442,8 +523,9 @@ def main(argv: list[str] | None = None) -> int:
         return run_self_test()
 
     roots = load_roots()
+    absent = load_absent()
     run = load_json(RUN_PATH, "the ledger")
-    ledger = build_ledger(run, roots)
+    ledger = build_ledger(run, roots, absent)
     if args.json:
         print(json.dumps(ledger, indent=2, ensure_ascii=False))
         return 1 if ledger["defects"] else 0

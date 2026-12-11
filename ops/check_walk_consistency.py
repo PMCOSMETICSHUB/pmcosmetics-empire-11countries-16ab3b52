@@ -63,9 +63,6 @@ DECLARED_FULL_WALK = {
         "repo_scan.py is not handed to the process; it prints which source it used, "
         "because a secret scan that read a different tree must not look like one that "
         "read this tree.",
-    "check_verified_claims.py":
-        "Reads the claim files named in config/verified-claims.json and no other, so "
-        "a file added to config/ is never silently treated as covered.",
 }
 
 # Guard files that are not walks at all, so their absence from the table is not
@@ -90,9 +87,21 @@ NON_WALKERS = {
     "build_siri_report_test.py",
     "check_public_links.py",
     "check_network_paths.py",
+    "check_verified_claims.py",
 }
 
-SHARED_MARKERS = ("repo_scan", "read_cached", "SKIP_DIRS")
+# Loading the shared walk, not merely naming it. The first version of `classify`
+# tested for the substring "repo_scan" anywhere in the file, and
+# check_verified_claims.py mentions it once — inside a self-test fixture asserting a
+# claim naming a present guard is accepted. That made a file which performs no walk
+# at all look like a consumer of the shared one, and its declaration was reported as
+# stale. A mention is not a load: these patterns match the actual calls.
+SHARED_LOAD = re.compile(
+    r"""spec_from_file_location\(\s*[\"']repo_scan[\"']"""
+    r"""|module_from_spec\([^)]*repo_scan"""
+    r"""|from\s+repo_scan\s+import"""
+    r"""|importlib\.import_module\(\s*[\"']repo_scan[\"']"""
+    r"""|_import_module_placeholder\(\s*[\"']repo[\"']\s*\+\s*[\"']_scan[\"']""")
 ROOT_WALK = re.compile(r"ROOT\.rglob\(\s*[\"']")
 SCOPED_WALK = re.compile(r"\b([A-Z_][A-Z0-9_]*)\.rglob\(\s*[\"']")
 
@@ -103,9 +112,9 @@ def classify(text: str) -> str:
     Order matters. A guard that loads repo_scan but keeps its own `ROOT.rglob` as
     a fallback still performs a full private walk, and calling that "shared" is
     how the first draft of this guard reported three real declarations as stale.
-    So a root walk is detected before the shared markers are believed.
+    So a root walk is detected before the shared load is believed.
     """
-    shares = "repo_scan" in text
+    shares = bool(SHARED_LOAD.search(text))
     root_walk = bool(ROOT_WALK.search(text))
     if shares and not root_walk:
         return "shared"
@@ -170,6 +179,11 @@ def self_test() -> int:
         texts["zz_new_guard.py"] = 'for p in ROOT.rglob("*"):\n    pass\n'
         return [Path("zz_new_guard.py")]
 
+    def mention(texts):
+        texts["zz_mention.py"] = ('FIXTURE = "ops/repo_scan.py"\n'
+                                  'SAMPLE = {"verifiedBy": "ops/repo_scan.py"}\n')
+        return [Path("zz_mention.py")]
+
     def empty_reason(texts):
         # An undeclared file with a root walk must be declared; but a DECLARED file
         # whose reason is blank must also fail. Both are the same variable.
@@ -186,6 +200,7 @@ def self_test() -> int:
     cases = [
         ("an undeclared private full walk is refused", undeclared),
         ("an undeclared file cannot borrow another row's reason", empty_reason),
+        ("naming repo_scan without loading it is not a shared walk", mention),
     ]
     failures = 0
     for name, mutate in cases:

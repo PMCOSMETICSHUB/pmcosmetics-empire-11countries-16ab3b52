@@ -165,11 +165,25 @@ def self_test() -> int:
     # checker could go quiet, so each must be shown to fail loudly. The process
     # call is stubbed: whether a guard passes is not what is under test here.
     fake_reason = "r" * 90
-    # Real paths, so the existence test is the real one this device gives.
+    # `present` is a real path, so the existence test is the real one this device
+    # gives. `absent` must NOT be a real path: it used to be
+    # ops/check_public_links.py, which was genuinely absent — and then that guard
+    # was restored, the fixture silently became a present file, and three cases
+    # that assert absent-guard behaviour started failing against a file that is
+    # now here. A self-test whose fixture is a real path breaks when the repository
+    # changes, which is the definition of a test that stops testing what it says.
+    # The name below cannot exist by accident.
     present = ("ops/audit_name_logo.py", [])      # exists in the tree
-    absent = ("ops/check_public_links.py", [])    # absent, as recorded
-    absent_record = {"path": "ops/check_public_links.py", "declaredOn": "2026-12-11",
+    absent = ("ops/__self_test_absent_guard__.py", [])
+    absent_record = {"path": "ops/__self_test_absent_guard__.py",
+                     "declaredOn": "2026-12-11",
                      "reason": fake_reason, "fixedBy": "restore it"}
+    assert not (ROOT / absent[0]).exists(), (
+        f"the self-test fixture {absent[0]} exists after all — pick a name that "
+        "cannot collide with a real guard")
+
+    check("the absent-guard fixture is not a real path", not (ROOT / absent[0]).exists())
+    check("the present-guard fixture is a real path", (ROOT / present[0]).is_file())
 
     def case(name, guards, recs, failing, want_rc, want_ran):
         global GUARDS, load_gaps, run_guard
@@ -193,13 +207,13 @@ def self_test() -> int:
     case("a present guard that fails fails the build", [present], {},
          {"ops/audit_name_logo.py"}, 1, ["ops/audit_name_logo.py"])
     case("a recorded absent guard is skipped, not failed", [absent],
-         {"ops/check_public_links.py": absent_record}, set(), 0, [])
+         {"ops/__self_test_absent_guard__.py": absent_record}, set(), 0, [])
     case("an absent, undeclared guard fails the build", [absent], {}, set(), 1, [])
     case("a recorded gap that exists fails the build", [present],
          {"ops/audit_name_logo.py": dict(absent_record, path="ops/audit_name_logo.py")},
          set(), 1, [])
     case("the two can coexist", [present, absent],
-         {"ops/check_public_links.py": absent_record}, set(), 0,
+         {"ops/__self_test_absent_guard__.py": absent_record}, set(), 0,
          ["ops/audit_name_logo.py"])
 
     print(f"{ok}/{ok + fail} self-tests passed")

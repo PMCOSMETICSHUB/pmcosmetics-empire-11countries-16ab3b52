@@ -244,8 +244,8 @@
         "GitHub App name",
         "Railway project"
       ],
-      "action": "GitHub org is PMCOSMETICSHUB and the remote now matches. Remaining: confirm the owning human is shukrypeter79@gmail.com and rename the Railway project to the brand.",
-      "note": "Owner identity for GitHub and Railway is still unconfirmed in every config file."
+      "action": "GitHub is settled: the organisation PMCOSMETICSHUB has two admin members, shukrypeter79-max and shukrypeter102-arch, and commit authorship ties shukrypeter102@gmail.com to the second. Remaining: no method available here proves which human owns the organisation, and the Railway project is renamed only once its owner is known.",
+      "note": "Measured 2026-12-11 with the GitHub API: two admin accounts, authorship on shukrypeter102@gmail.com. Railway is the one that is genuinely unknown - no token, no project id, host answers 404."
     },
     {
       "id": "start-now",

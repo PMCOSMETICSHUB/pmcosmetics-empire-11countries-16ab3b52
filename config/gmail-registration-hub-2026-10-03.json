@@ -14,15 +14,17 @@
     "shukrypeter79@gmail.com": "primary commerce/owner identity",
     "shukrypeter102@gmail.com": "engineering/integration identity"
   },
-  "ownerIdentityNote": "The per-channel ownerIdentity values below keep the 2026-10-03 single-identity assumption (79). They are a registration record, not evidence of ownership; the verified service-to-identity mapping is config/account-integration-matrix.json.",
+  "ownerIdentityNote": "The per-channel ownerIdentity values below are a registration record, not evidence of ownership; the verified service-to-identity mapping, with the measurement behind it, is config/account-integration-matrix.json. github was corrected on 2026-12-11 after commit authorship named a different address.",
   "channels": {
     "github": {
-      "ownerIdentity": "shukrypeter79@gmail.com",
-      "status": "registry-linked"
+      "ownerIdentity": "shukrypeter102@gmail.com",
+      "status": "registry-linked",
+      "note": "Corrected 2026-12-11. Commits made in the organisation are authored by this address (account shukrypeter102-arch), and that is the only evidence in this estate that ties an address to a GitHub account. The organisation has a second admin, shukrypeter79-max, whose address no method available here can prove - see config/account-integration-matrix.json#identityEvidence."
     },
     "railway": {
       "ownerIdentity": "shukrypeter79@gmail.com",
-      "status": "registry-linked"
+      "status": "registry-linked",
+      "note": "Unconfirmed, and the only channel still unconfirmed: no token value, no project id, and the production host answers 'Application not found'. Recorded as linked to the primary identity on 2026-10-03, before anything measured it."
     },
     "supabase": {
       "ownerIdentity": "shukrypeter79@gmail.com",

@@ -8,7 +8,7 @@ it rejects them, then feeds it the corrected values and asserts it accepts them.
 
     python3 ops/test_config_guards.py
 
-Read-only: it never writes a config file. Exit 0 = 6/6 assertions held.
+Read-only: it never writes a config file. Exit 0 = every assertion held.
 """
 from __future__ import annotations
 
@@ -165,6 +165,97 @@ def main() -> int:
     results.append(("DERMAELLE007 record is not publish-ready on disk", True, not real_ready))
     results.append(("derived ready count is 0 on disk", True, module.READY_COUNT == 0))
     results.append(("derived ready SKU list is empty on disk", True, module.READY_SKUS == []))
+
+    # 10. The account registry: the defect the 2026-12-11 email review found. The matrix
+    #     listed four of the six addresses the owner's phone shows, auth-identity.json
+    #     allowed two of them to log in, and no check compared the two sets.
+    def account_files() -> dict:
+        files = base_files()
+        files["auth-identity.json"]["allowedEmails"] = [
+            "shukrypeter79@gmail.com", "shukrypeter102@gmail.com"]
+        files["account-integration-matrix.json"]["accounts"] = [
+            {"email": "shukrypeter79@gmail.com", "role": "primary", "loginAllowed": True,
+             "recommendedEmpireRole": "primary",
+             "verifiedIntegrations": [{"service": "Shopify", "status": "connected_verified"}]},
+            {"email": "shukrypeter102@gmail.com", "role": "engineering", "loginAllowed": True,
+             "recommendedEmpireRole": "engineering",
+             "verifiedIntegrations": [{"service": "GitHub", "status": "connected_verified"}]},
+            {"email": "pmcosmeticshub@gmail.com", "role": "brand-and-data-owner",
+             "loginAllowed": False, "recommendedEmpireRole": "ownership only",
+             "verifiedIntegrations": []},
+        ]
+        files["account-integration-matrix.json"]["identityEvidence"] = {
+            "measuredAt": "2026-12-11", "measuredBy": "a test",
+            "organisation": {"adminMembers": ["a", "b"]},
+            "githubCommitAuthorship": {"email": "shukrypeter102@gmail.com"},
+        }
+        files["empire-unified-registry.json"] = {
+            "identities": {"allowedEmails": ["shukrypeter79@gmail.com", "shukrypeter102@gmail.com"]}}
+        files["gmail-registration-hub-2026-10-03.json"]["channels"] = {
+            "github": {"ownerIdentity": "shukrypeter102@gmail.com", "status": "registry-linked"}}
+        # The file that NAMES the third address without attaching a service to it. Without
+        # this the fixture proves nothing about the "named anywhere" half of the check: an
+        # address nothing mentions is an address nobody has to account for.
+        files["platform-identity.json"] = {"dataAssets": {"families": [
+            {"id": "finance", "underAccount": "pmcosmeticshub@gmail.com"}]}}
+        return files
+
+    files = account_files()
+    module.problems = []
+    module.check_account_registry(files)
+    case("account registry, coherent -> PASS", False, module.problems, only="account")
+
+    files = account_files()
+    files["account-integration-matrix.json"]["accounts"] = [
+        a for a in files["account-integration-matrix.json"]["accounts"]
+        if a["email"] != "pmcosmeticshub@gmail.com"]
+    module.problems = []
+    module.check_account_registry(files)
+    case("an address an identity file names is missing from the registry -> FAIL", True,
+         module.problems, only="does not list")
+
+    files = account_files()
+    for entry in files["account-integration-matrix.json"]["accounts"]:
+        if entry["email"] == "pmcosmeticshub@gmail.com":
+            entry["loginAllowed"] = True
+    module.problems = []
+    module.check_account_registry(files)
+    case("loginAllowed true while auth refuses the address -> FAIL", True, module.problems,
+         only="loginAllowed")
+
+    files = account_files()
+    files["gmail-registration-hub-2026-10-03.json"]["channels"]["github"]["ownerIdentity"] = \
+        "shukrypeter79@gmail.com"
+    module.problems = []
+    module.check_account_registry(files)
+    case("hub and matrix name different GitHub owners -> FAIL", True, module.problems, only="github")
+
+    files = account_files()
+    files["account-integration-matrix.json"].pop("identityEvidence")
+    module.problems = []
+    module.check_account_registry(files)
+    case("an ownership claim with no recorded measurement -> FAIL", True, module.problems,
+         only="identityEvidence")
+
+    files = account_files()
+    for entry in files["account-integration-matrix.json"]["accounts"]:
+        entry.pop("loginAllowed", None)
+    module.problems = []
+    module.check_account_registry(files)
+    case("an account that never says whether it may log in -> FAIL", True, module.problems,
+         only="loginAllowed")
+
+    # And the real files on disk pass it, which is the point of correcting them.
+    real_files = {}
+    for _name in ("account-integration-matrix.json", "auth-identity.json",
+                  "empire-unified-registry.json", "gmail-registration-hub-2026-10-03.json",
+                  "live-sync-snapshot.json", "marketplace-insertion-2026-10-03.json",
+                  "platform-identity.json", "store-platform-account-registry.json",
+                  "unified-publication-manifest.json"):
+        real_files[_name] = json.loads((ROOT / "config" / _name).read_text(encoding="utf-8"))
+    module.problems = []
+    module.check_account_registry(real_files)
+    case("the real config files pass the account registry check", False, module.problems, only="")
 
     failed = 0
     for label, expected, actual in results:

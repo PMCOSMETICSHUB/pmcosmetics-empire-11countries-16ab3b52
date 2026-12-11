@@ -16,7 +16,8 @@
       "shukrypeter102@gmail.com"
     ],
     "backupEmails": [
-      "shukrypeter72@gmail.com"
+      "shukrypeter72@gmail.com",
+      "petershukry67@gmail.com"
     ],
     "notionWorkspaceMembersVerified": true,
     "notionVerifiedEmails": [
@@ -33,7 +34,12 @@
       "status": "active_verified",
       "verifiedAt": "2026-12-08",
       "verifiedBy": "ops/check_network_paths.py",
-      "accountEmail": "shukrypeter79@gmail.com"
+      "accountEmail": "shukrypeter79@gmail.com",
+      "adminEmails": [
+        "shukrypeter79@gmail.com",
+        "shukrypeter102@gmail.com"
+      ],
+      "adminNote": "Both addresses hold admin on the organisation. The working token belongs to shukrypeter79-max and commit authorship names shukrypeter102-arch. accountEmail keeps the primary identity so nothing downstream re-reads the field as a single owner."
     },
     "railway": {
       "project": "PM COSMETICS HUB Production",

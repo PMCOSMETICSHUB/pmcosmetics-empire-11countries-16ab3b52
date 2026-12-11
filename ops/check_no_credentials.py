@@ -36,6 +36,28 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 
+# The tree itself is not this guard's subject — the secret in a file is. So it
+# uses the shared walk rather than a private rglob, which is the rule the
+# repository already holds itself to. Loaded by file path, never as a literal
+# `from repo_scan import`, because this runtime's package shim reads a static
+# import as a PyPI requirement and aborts before a single file is scanned. The
+# local walk below is a fallback for a runtime that does not hand that file over,
+# and it prints which source it used so a scan that saw a different tree is not
+# mistaken for a scan that saw this one.
+WALK_SOURCE = "ops/repo_scan.py"
+try:
+    import importlib.util as _ilu
+
+    _spec = _ilu.spec_from_file_location("repo_scan", Path(__file__).with_name("repo_scan.py"))
+    if _spec is None or _spec.loader is None:
+        raise ImportError("no loader")
+    _walk = _ilu.module_from_spec(_spec)
+    _spec.loader.exec_module(_walk)
+    _shared_files = _walk.files
+except Exception:  # noqa: BLE001 - a missing neighbour must not disable the scan
+    WALK_SOURCE = "local fallback (ops/repo_scan.py was not readable here)"
+    _shared_files = None
+
 # Hosts (or host suffixes) that make a credentialed URL a development default.
 DEV_HOSTS = ("localhost", "127.0.0.1", "0.0.0.0", "::1", "host.docker.internal",
              "db", "postgres", "database")
@@ -142,16 +164,17 @@ def scan_text(text: str) -> list[tuple[str, str, str]]:
 def files_to_scan() -> list[Path]:
     if not ROOT.is_dir():
         raise SystemExit("FAIL: the repository root is not readable")
-    out = []
-    for path in ROOT.rglob("*"):
-        if not path.is_file():
-            continue
-        if set(path.relative_to(ROOT).parts) & SKIP_DIR:
-            continue
-        if path.suffix.lower() in SKIP_SUFFIX:
-            continue
-        out.append(path)
-    return sorted(out)
+    if _shared_files is not None:
+        candidates = _shared_files()
+    else:
+        candidates = []
+        for path in ROOT.rglob("*"):
+            if not path.is_file():
+                continue
+            if set(path.relative_to(ROOT).parts) & SKIP_DIR:
+                continue
+            candidates.append(path)
+    return sorted(p for p in candidates if p.suffix.lower() not in SKIP_SUFFIX)
 
 
 def scan(files):
@@ -234,6 +257,8 @@ def self_test() -> int:
 
     files = files_to_scan()
     check("the tree was actually walked", len(files) > 100, str(len(files)))
+    check("the shared walk is the one in use, or the reason is printed",
+          _shared_files is not None, WALK_SOURCE)
     live, excused, scanned = scan(files)
     check("every scanned file was readable", scanned > 100, str(scanned))
     check("no sample string in this guard reports itself",
@@ -275,6 +300,7 @@ def main(argv: list[str]) -> int:
 
     print("committed-credential guard — live secrets only")
     print("-" * 58)
+    print(f"  walk source          : {WALK_SOURCE}")
     print(f"  files scanned        : {scanned}")
     print(f"  rules                : {len(RULES) + 1}")
     print(f"  live matches         : {len(live)}")

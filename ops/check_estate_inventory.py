@@ -131,8 +131,14 @@ def _count_estate_axes(snapshot: dict) -> list[str]:
         policy = brand.get("policy") or {}
         settle("numbers", "approved", (axes.get("numbers") or {}).get("approved"),
                len(policy.get("approvedNumbers") or []))
+        # An alias that is also an approved number has not been retired: it is
+        # the previous master, kept because it is printed on existing packaging
+        # and must keep delivering callers to the owner. Counting it as retired
+        # made this guard say 5 where the census's 4 was right.
+        aliases = [k for k in (brand.get("numberAliases") or {}) if not k.startswith("_")]
+        approved_numbers = set(policy.get("approvedNumbers") or [])
         settle("numbers", "retiredAliases", (axes.get("numbers") or {}).get("retiredAliases"),
-               len([k for k in (brand.get("numberAliases") or {}) if not k.startswith("_")]))
+               len([a for a in aliases if a not in approved_numbers]))
 
     # records: how many evidence records certify themselves publishable.
     try:

@@ -15,13 +15,13 @@
 > كل رقم في هذا القسم قرأه هذا التشغيل من الصفحة نفسها.
 > حالة الشبكة: **حي وسليم جزئيًا**.
 
-المتجر العام يعرض **16 منتجًا** ورقم الاتصال `201055655649`، مقيسًا الآن (2026-12-11T00:59:43Z).
+المتجر العام يعرض **16 منتجًا** ورقم الاتصال `201055655649`، مقيسًا الآن (2026-12-11T15:27:50Z).
 
 | البند | القيمة المقيسة |
 |---|---|
 | العنوان | https://take.app/pmcosmetics |
 | HTTP | 200 |
-| وقت القياس | 2026-12-11T00:59:43Z |
+| وقت القياس | 2026-12-11T15:27:50Z |
 | المنتجات الظاهرة | **16** |
 | رقم الاتصال على الصفحة | `201055655649` — رقم معتمد (كتالوج واتساب)، وليس الرقم المتحكم `01277981581` |
 | اسم المتجر | Pmcosmetics Hub |
@@ -90,6 +90,8 @@
 | 2 | `shukrypeter102@gmail.com` | engineering and operations secondary | engineering/integration identity | GitHub (متصل ومتحقق)، Notion (unverified_no_public_surface)، Windsor.ai (متصل)، Railway (المالك غير مؤكد) |
 | 3 | `shukrypeter72@gmail.com` | backup identity | backup only | Notion (workspace_member) |
 | 4 | `petershukry67@gmail.com` | backup identity | backup only | Notion (workspace_member) |
+| 5 | `pmcosmeticshub@gmail.com` | brand and data owner | brand and data ownership only - no service is proven to sit on this address, so it holds no admin anywhere in the Empire | Google Drive (declared_only)، GitHub (not_linked_to_an_account) |
+| 6 | `petershukry622@gmail.com` | device account | Apple/iCloud device account only; it registers devices and no Empire service sits on it | لا تكاملات متحققة |
 
 - قائمة الدخول الفعلية إلى Empire: `shukrypeter79@gmail.com`, `shukrypeter102@gmail.com` — لا توسيع تلقائي.
 - قائمة `allowedEmails` في `config/auth-identity.json`: `shukrypeter79@gmail.com`, `shukrypeter102@gmail.com`.
@@ -156,7 +158,7 @@
 | 13 | Files | internal | ليس منصة (وظيفة داخلية) | Governed by the logo and asset rules already applied in public/. |
 | 14 | Data | internal | ليس منصة (وظيفة داخلية) | Governed by the evidence gate. |
 | 15 | Backup | internal | موحّد ومتحقق | Nothing to brand. Tester data syncs through iCloud across the owner's devices; the repository is the durable copy. |
-| 16 | Developer | internal | يحتاج توحيدًا | GitHub org is PMCOSMETICSHUB and the remote now matches. Remaining: confirm the owning human is shukrypeter79@gmail.com and rename the Railway project to the brand. |
+| 16 | Developer | internal | يحتاج توحيدًا | GitHub is settled: the organisation PMCOSMETICSHUB has two admin members, shukrypeter79-max and shukrypeter102-arch, and commit authorship ties shukrypeter102@gmail.com to the second. Remaining: no method available here proves which human owns the organisation, and the Railway project is renamed only once its owner is known. |
 | 17 | Start now | internal | ليس منصة (وظيفة داخلية) | Cannot be honoured yet: there is no live production runtime (Railway edge 404) and the commercial gate is CLOSED. |
 | 18 | After check | internal | موحّد ومتحقق | Implemented as ops/preflight.py plus ops/check_config_consistency.py: the check that runs after every change. |
 
@@ -265,7 +267,7 @@
 
 ---
 
-*القسم 0 مقيس بـHTTP في هذا التشغيل (2026-12-11T00:59:43Z). القسم 0-ب لقطة
+*القسم 0 مقيس بـHTTP في هذا التشغيل (2026-12-11T15:27:50Z). القسم 0-ب لقطة
 تاريخية بتاريخ 2026-11-22T01:48:00Z وليس قراءة اليوم. بقية الملف مأخوذة من ملفات
 `config/` بعد تسويتها. لم تُفتح بوابة، ولم يُنشر منتج، ولم يُرسل شيء إلى أي منصة
 خارجية، ولم تُغيَّر أي إعدادات على أي منصة — كل المخالفات المتبقية تحتاج تسجيل

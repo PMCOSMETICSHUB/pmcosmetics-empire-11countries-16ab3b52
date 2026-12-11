@@ -128,7 +128,7 @@
 | الحسابات | `config/account-integration-matrix.json` | بريدان (shukrypeter79@gmail.com, shukrypeter102@gmail.com) · باك-أب 2 |
 | الأجهزة | `config/plans-devices-memory.json#devices` | 3 جهازًا معروف الوجود · **0** معروف الطراز/السعة |
 | المنصات | `config/platform-identity.json` | 18 اسمًا · 11 منصة خارجية حقيقية |
-| الخطط | `config/plans-devices-memory.json#plans` | 8 خطة · **0** بسعر/مقاعد مقروءة من المزوّد |
+| الخطط | `config/plans-devices-memory.json#plans` | 8 خطة · **1** بسعر/مقاعد مقروءة من المزوّد |
 | الذاكرة | `config/plans-devices-memory.json#memory` | 4 مخزنًا · **1** مقيس فعلًا |
 
 الرقم الرابع في كل سطر — «جاهز»، «مقيس»، «معروف» — هو الفرق بين الاسم والواقع. هذه أرقام صفرية
@@ -175,6 +175,7 @@
 | `config/estate-census-2026-12-08.json → note` | The app shows this entry's source as git@github.com:PMCOSMETICSHUB/pmcosmetics-empire-11countries.git, and that address DOES NOT EXIST: api.github.com answers 404 Not Found for it. Only the -16ab3b52 name resolves (id 1360904454). An earlier revision of this file claimed 'both names exist on GitHub' — that was wrong, and it was wrong in the most expensive place: a repo-name claim nobody had queried. Verified 2026-12-08 by direct API read, see githubState below. |
 | `config/estate-census-2026-12-08.json → note` | Earlier monorepo with its own PLAN/PLAN_STATUS/REVIEW. Its open items are superseded by the canonical repository's gates; it must not be treated as a second source of truth. |
 | `config/estate-census-2026-12-08.json → note` | 23 channels are declared and each carries an explicit pending reason; two of them actually reach a customer: the Take App storefront and the WordPress+Paymob site. This said 24 in the first draft — a number typed from memory while the registry listed 23, which is the whole reason ops/check_estate_inventory.py now recomputes it instead of trusting this line. |
+| `config/estate-census-2026-12-08.json → note` | This line said two addresses while the matrix held four and, from 2026-12-11, six. It is now recounted by ops/check_estate_inventory.py from the matrix itself, so the next address added cannot leave this axis behind. |
 | `config/merge-ledger.json → earlierClaim` | This row said 'and 8 identical copies'. It was wrong twice over: only 2 copies were readable, and the other 8 were never opened, so 'identical' was an assumption from a folder name. ops/check_merge_ledger.py now refuses a sourceCount whose parts do not add up to the folders on record. |
 | `config/merge-ledger.json → earlierClaim` | This row said 'and 7 identical copies', implying 8 readable. Five were measured. Identical contents across the rest is unproven because the rest cannot be opened. |
 | `config/merge-ledger.json → earlierClaim` | This said 19 duplicates. The 2026-11-29 snapshot did list 19 duplicate-import rows, but 14 of those entries were folders that never opened: they were classified as duplicates from a display name matching a readable folder. A name is not a fingerprint. Unknown is not a duplicate. |

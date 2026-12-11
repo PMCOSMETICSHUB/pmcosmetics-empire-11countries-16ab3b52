@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
 import app from "../server/index.mjs";
+import brandConfig from "../config/brand-identity.json" with { type: "json" };
 import { commercialPublishGateBlockReason } from "./batch-gate.mjs";
 import { validateManusProducts } from "../server/integrations/manus.mjs";
 
@@ -45,8 +46,29 @@ try {
   assert.equal(whatsappStatus.status, 200);
   const whatsappStatusBody = await whatsappStatus.json();
   assert.equal(whatsappStatusBody.ok, true);
+  // The invariant is that one number is the MASTER, not that every route is the
+  // master. This used to assert routing.catalog === the master number, which was
+  // true only while the master and the catalog line were the same number. When
+  // 01055655649 was restored as the catalog-WhatsApp line on 2026-12-07, the two
+  // stopped being equal — and this assertion then failed on a correct config,
+  // where nobody reads it: in CI. So it now asserts the relationship the server
+  // owes the config, and separately that the catalog line is never mistaken for
+  // the master or for an order route.
   assert.equal(whatsappStatusBody.routing.primary, "https://wa.me/201203151461");
-  assert.equal(whatsappStatusBody.routing.catalog, "https://wa.me/201203151461");
+  assert.equal(
+    whatsappStatusBody.routing.catalog,
+    brandConfig.whatsappCatalog,
+    "the catalog route must be the catalog line the config declares"
+  );
+  assert.notEqual(
+    whatsappStatusBody.routing.catalog,
+    whatsappStatusBody.routing.primary,
+    "the catalog line must not silently become the master controller"
+  );
+  assert.ok(
+    brandConfig.policy.approvedNumberRoles["01055655649"]?.includes("catalog WhatsApp only"),
+    "the catalog line is declared catalog-only and may never be the master"
+  );
 
   if (!whatsappStatusBody.webhook.configured) {
     const whatsappWebhook = await fetch(`http://127.0.0.1:${port}/api/whatsapp/webhook`);

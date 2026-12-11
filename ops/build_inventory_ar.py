@@ -196,7 +196,7 @@ def main() -> int:
         "railway": "أعد نشر الخدمة في Railway، أو أكد إلى أي مشروع انتقل النشر.",
         "shopify": "إبقاء كلمة المرور صحيح حتى تُفتح البوابة التجارية. إزالتها لا تفتح البوابة.",
         "manus": "سدّد فاتورة Manus، ثم أصلح الرقم المسحوب ورابط 404 قبل الترويج له مرة أخرى.",
-        "take_app": "اضبط هاتف الاتصال على 201203151461، وسمِّ المتجر PM COSMETICS HUB، وارفع الشعار، واضبط التوقيت Africa/Cairo، وثبّت بكسل Meta، ثم حمّل المنتجات.",
+        "take_app": "اضبط هاتف الاتصال على 201277981581، وسمِّ المتجر PM COSMETICS HUB، وارفع الشعار، واضبط التوقيت Africa/Cairo، وثبّت بكسل Meta، ثم حمّل المنتجات.",
         "github_pages": "انشر Pages أو توقف عن تسمية صفحة رئيسية. ملفا config يحملان الآن null بدل رابط ميت.",
     }
     probe_rows = [
@@ -503,7 +503,7 @@ def self_test() -> int:
         '<script type="application/ld+json">{"@context":"https://schema.org/",'
         '"@type":"Store","url":"https://take.app/pmcosmetics","name":"PM COSMETICS HUB",'
         '"address":{"@type":"PostalAddress","addressLocality":"Giza"},'
-        '"telephone":"201203151461"}</script>'
+        '"telephone":"201277981581"}</script>'
         '<a href="https://take.app/pmcosmetics/p/abc123">x</a>'
         '<a href="https://take.app/pmcosmetics/p/abc123">x again</a>'
         '<a href="https://take.app/pmcosmetics/p/def456">y</a>'
@@ -521,12 +521,12 @@ def self_test() -> int:
     match = re.search(r'"@type":"Store".{0,900}?"telephone":"([" + "0-9]{6,20})"', page, re.S)
     if match:
         phone = match.group(1)
-    check("telephone read from JSON-LD", phone == "201203151461", f"got {phone!r}")
+    check("telephone read from JSON-LD", phone == "201277981581", f"got {phone!r}")
 
     # 2: an empty but healthy storefront is a measured zero.
     empty = probe_storefront_stub(
         '<script type="application/ld+json">{"@type":"Store","name":"X",'
-        '"telephone":"201203151461"}</script>no products here')
+        '"telephone":"201277981581"}</script>no products here')
     check("empty page measured", empty["measured"] is True)
     check("empty page counts zero", empty["products"] == 0, f"got {empty['products']}")
 

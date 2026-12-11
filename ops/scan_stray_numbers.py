@@ -1,8 +1,13 @@
 """Find every non-canonical phone number hardcoded in source and config.
 
-The single-number policy allows only 01203151461 / 201203151461 / +201203151461.
-Anything else in a public-facing surface is a real defect, so this lists the
-file and line rather than a summary count.
+The single-number policy allows only the numbers in
+config/brand-identity.json -> policy.approvedNumbers. Anything else in a
+public-facing surface is a real defect, so this lists the file and line rather
+than a summary count.
+
+The approved set is read from that file at run time rather than restated here: a
+scanner that hardcodes the number it is scanning for reports PASS about a policy
+it has quietly stopped enforcing.
 
     python3 ops/scan_stray_numbers.py
 
@@ -51,7 +56,23 @@ except Exception:  # noqa: BLE001 - a missing neighbour must not disable the sca
     _WALK = "self-contained walk (ops/repo_scan.py was not readable here)"
 
 ROOT = Path(__file__).resolve().parent.parent
-CANONICAL = {"01203151461", "201203151461"}
+
+
+def _canonical() -> set[str]:
+    """The master number in local and international form, read from config.
+
+    This was a literal pair. It was only ever used as a narrower WhatsApp routing
+    set beside the approved list, so a master change left it pointing at the old
+    number — a scanner comparing against a number that no longer exists.
+    """
+    import json
+
+    brand = json.loads((ROOT / "config/brand-identity.json").read_text(encoding="utf-8"))
+    master = brand["masterController"]
+    return {master["number"], master["international"]}
+
+
+CANONICAL = _canonical()
 
 
 # A number can be an approved contact without being a canonical route. The set an
@@ -96,6 +117,10 @@ EXEMPT = {
     "ESTATE-INVENTORY-AR.md": "census of every property; quotes the retired numbers only to name the files that used to route to them",
     "check_wa_links.py": "is the wa.me link guard; its docstring quotes the defect it exists for",
     "test_wa_guard.py": "negative tests: each retired-number string is a case that must fail, never a route",
+    "pii-declared-third-party.json": "declares numbers that are somebody else's, each "
+        "with the basis it rests on, so ops/check_merchant_pii.py can name them THIRD-PARTY "
+        "instead of silently clearing them. They are not PM routes; the guard that reads "
+        "the file refuses any entry with no basis and reports every use on every run.",
     "SUPPLIER-LETTER-AR.md": "the supplier's own published contact number, quoted from their public contact page so the letter can actually be sent. It belongs to Dermaelle, not to PM Cosmetics Hub, and is never a PM route. Exempt as a third party's number, not as a PM number.",
 }
 

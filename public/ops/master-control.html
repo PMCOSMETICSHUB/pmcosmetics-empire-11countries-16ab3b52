@@ -95,9 +95,9 @@ const DATA = {
  "generatedAt": "2026-11-20T03:23:33Z",
  "brand": {
   "name": "PM COSMETICS HUB",
-  "phone": "01203151461",
-  "international": "201203151461",
-  "whatsapp": "https://wa.me/201203151461",
+  "phone": "01277981581",
+  "international": "201277981581",
+  "whatsapp": "https://wa.me/201277981581",
   "email": "shukrypeter79@gmail.com",
   "logo": "/pmcosmetics-logo.svg"
  },
@@ -126,7 +126,7 @@ const DATA = {
     "steps": [
      "افتح مشروع الموقع في Manus",
      "ابحث عن رقم لوحة الطلبات واحذفه",
-     "وجّه المساعدَين إلى wa.me/201203151461",
+     "وجّه المساعدَين إلى wa.me/201277981581",
      "أعد النشر"
     ]
    }
@@ -140,7 +140,7 @@ const DATA = {
    "productsVisible": 0,
    "identityCompliant": false,
    "blockingDefects": [
-    "public contact phone is a retired number (config/brand-identity.json -> policy.retiredNumbers), not the master 201203151461",
+    "public contact phone is a retired number (config/brand-identity.json -> policy.retiredNumbers), not the master 201277981581",
     "no logo avatar",
     "organisation timezone is Europe/Moscow, not Africa/Cairo",
     "no tracking pixel installed"
@@ -148,7 +148,7 @@ const DATA = {
    "control": {
     "login": "https://take.app/admin",
     "steps": [
-     "الإعدادات ← الهاتف: 201203151461",
+     "الإعدادات ← الهاتف: 201277981581",
      "الإعدادات ← الشعار: ارفع public/pmcosmetics-logo.svg",
      "الإعدادات ← المنطقة الزمنية: Africa/Cairo",
      "الإعدادات ← البكسل: أضف Facebook Pixel"
@@ -452,7 +452,7 @@ const DATA = {
   {
    "id": "manus-retired-number",
    "status": "CRITICAL_LIVE_IDENTITY_VIOLATION",
-   "detail": "The live Manus storefront routes the order desk to a number that config/brand-identity.json records as RETIRED (see policy.retiredNumbers). A customer following the primary call to action reaches a number the brand has withdrawn. Fix on the Manus deployment, not in this repository: remove the order-desk number and point both assistants at https://wa.me/201203151461."
+   "detail": "The live Manus storefront routes the order desk to a number that config/brand-identity.json records as RETIRED (see policy.retiredNumbers). A customer following the primary call to action reaches a number the brand has withdrawn. Fix on the Manus deployment, not in this repository: remove the order-desk number and point both assistants at https://wa.me/201277981581."
   },
   {
    "id": "live-surface-identity-drift",
@@ -472,7 +472,7 @@ const DATA = {
   {
    "id": "take-app-identity",
    "status": "LIVE_IDENTITY_VIOLATION",
-   "detail": "The live Take App store shows the catalog WhatsApp line as its contact phone instead of the master 201203151461, has no logo avatar, and runs on the Europe/Moscow timezone rather than Africa/Cairo. The master number is present only as a rollingPhone fallback, which is not what a customer sees. All 16 product pages also carry meta robots=noindex, and the storefront's locale-prefixed path is disallowed in take.app/robots.txt — both measured, both fixed in the store settings, not in code. Fix in the Take App store settings."
+   "detail": "The live Take App store shows the catalog WhatsApp line as its contact phone instead of the master 201277981581, has no logo avatar, and runs on the Europe/Moscow timezone rather than Africa/Cairo. The master number is present only as a rollingPhone fallback, which is not what a customer sees. All 16 product pages also carry meta robots=noindex, and the storefront's locale-prefixed path is disallowed in take.app/robots.txt — both measured, both fixed in the store settings, not in code. Fix in the Take App store settings."
   },
   {
    "id": "shopify-egp-pricing",
@@ -502,6 +502,7 @@ const DATA = {
  },
  "productMaster": {
   "verifiedAt": "2026-10-07",
+  "verifiedBy": "ops/check_cost_below_market.py",
   "source": "Supabase live",
   "productsTotal": 2,
   "activeProducts": 1,

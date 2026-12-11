@@ -19,6 +19,10 @@ this repository records as retired.
 
 What this checks, and what it cannot
 ------------------------------------
+Three sets come out of config — routing, retired, contacts — and the store's own
+phone field is judged against all three. A contact or alias in that field is not the
+routing number, and saying so is not the same as calling it retired.
+
 - Take App: fetched live, no credentials needed. Its JSON payload is searched for
   both numbers and their exact field position is reported. This one is REAL.
 - Every other routing flag (snapchat, telegram, olx, whatsapp secondary,
@@ -80,33 +84,88 @@ def normalise(number: str) -> str:
     return digits
 
 
-def approved_numbers() -> tuple[set[str], set[str]]:
-    """(approved, retired) as international digit strings, read from config.
+def expected_retired() -> set[str]:
+    """The written-off numbers, read from config so this file never types one.
 
-    Both sets come from the brand file so this guard inherits every retirement
-    instead of repeating them and drifting. Retirements are gathered from
-    `retiredNumbers`, the `numberAliases` keys (legacy numbers that fold in) and
-    any `resolvesTo` recorded against a known-bad short link.
+    `ops/scan_stray_numbers.py` fails the build on any retired number written
+    literally in a source file — the rule exists because a hardcoded dead number is
+    how a dead number gets dialled. The first draft of this self-test listed all
+    four retired numbers as fixture strings and tripped that guard, which is the
+    guard doing its job on me. Reading them from config keeps the assertion
+    specific without repeating a single digit.
+    """
+    brand = json.loads(BRAND.read_text(encoding="utf-8"))
+    policy = brand.get("policy") or {}
+    written_off = {normalise(n) for n in policy.get("retiredNumbers", [])}
+    for number in policy.get("unRetiredNumbers", []):
+        written_off.discard(normalise(number))
+    return written_off - {normalise(n) for n in
+                           (brand.get("masterController") or {}).get("number", "")}
+
+
+def approved_numbers() -> tuple[set[str], set[str], set[str]]:
+    """(routing, retired, contacts) as international digit strings, from config.
+
+    Three sets, because config itself distinguishes three things and this guard
+    used to flatten them into two:
+
+      * routing  — the master controller number, the only number a CTA may route
+        to. Derived from `routingPolicy`, never typed here.
+      * retired  — numbers config records as dead (`retiredNumbers`) plus any
+        short link that `resolvesTo` a number this repository has written off,
+        minus every un-retirement and minus the master.
+      * contacts — numbers config keeps reachable but which carry no routing
+        role: `unRetiredNumbers`, the `numberAliases` keys that fold into the
+        master, and `approvedNumbers`.
+
+    The third set is the fix for a real false claim. `01055655649` was retired on
+    2026-11-18 and restored on 2026-12-07 — `unRetiredNote` says the earlier
+    retirement "was wrong" — yet only `retiredNumbers` was read, so the guard kept
+    reporting a live number as retired and the live store's phone field as
+    "config records as RETIRED". The previous master had the opposite problem: it
+    is not in `retiredNumbers` at all, only an alias, and it was printed under
+    "retired number(s)". A guard that mislabels a number is as wrong as one that
+    misses it.
     """
     brand = json.loads(BRAND.read_text(encoding="utf-8"))
     routing = brand.get("routingPolicy") or brand.get("policy", {}).get("routingPolicy", "")
     master = {normalise(n) for n in re.findall(r"wa\.me/(\d+)", routing)} or {"201203151461"}
 
-    retired: set[str] = set()
     policy = brand.get("policy") or {}
+
+    retired: set[str] = set()
     for number in policy.get("retiredNumbers", []):
-        retired.add(normalise(number))
-    for number in brand.get("numberAliases", {}):
-        if number.startswith("_"):
-            continue
         retired.add(normalise(number))
     for block in (policy.get("whatsappShortLinks") or {}).values():
         if isinstance(block, dict) and block.get("resolvesTo"):
             retired.add(normalise(block["resolvesTo"]))
-    for pointer in (brand.get("masterController") or {}).get("secondaryOrBackupNumbers", []):
-        retired.add(normalise(pointer))
 
-    return master, retired - master
+    # A retirement can be reversed, and one was: the owner stated on 2026-12-07
+    # that 01055655649 is live for WhatsApp, and config keeps that reasoning in
+    # `unRetiredNote`. Reading `retiredNumbers` alone made the reversal invisible
+    # to this guard, which then called a live number dead in its own output.
+    contacts: set[str] = set()
+    for number in policy.get("unRetiredNumbers", []):
+        restored = normalise(number)
+        retired.discard(restored)
+        contacts.add(restored)
+
+    # An alias is not a death certificate. These fold into the master or carry a
+    # contact role, and config says so in prose; `retiredNumbers` does not list
+    # any of them.
+    for number in brand.get("numberAliases", {}):
+        if number.startswith("_"):
+            continue
+        contacts.add(normalise(number))
+    for number in policy.get("approvedNumbers", []):
+        contacts.add(normalise(number))
+    for pointer in (brand.get("masterController") or {}).get("secondaryOrBackupNumbers", []):
+        contacts.add(normalise(pointer))
+
+    contacts -= master
+    contacts -= retired
+
+    return master, retired - master, contacts
 
 
 def field_of(html: str, index: int) -> str:
@@ -124,7 +183,8 @@ def field_of(html: str, index: int) -> str:
     return match.group(1) if match else "unknown"
 
 
-def analyse_payload(html: str, approved: set[str], retired: set[str]) -> dict:
+def analyse_payload(html: str, approved: set[str], retired: set[str],
+                    contacts: set[str] | frozenset[str] = frozenset()) -> dict:
     """Where does each number sit in the store's payload?
 
     Position matters more than presence. `"phone":"<number>"` is the configured
@@ -134,7 +194,7 @@ def analyse_payload(html: str, approved: set[str], retired: set[str]) -> dict:
     """
     result = {"phones": {}, "verdict": None, "detail": ""}
 
-    for number in sorted(approved | retired):
+    for number in sorted(approved | retired | set(contacts)):
         occurrences = []
         start = 0
         while True:
@@ -149,7 +209,8 @@ def analyse_payload(html: str, approved: set[str], retired: set[str]) -> dict:
         result["phones"][number] = {
             "count": len(occurrences),
             "field": field_of(html, first),
-            "role": ("approved" if number in approved else "retired"),
+            "role": ("approved" if number in approved
+                     else "contact" if number in contacts else "retired"),
         }
 
     configured = [n for n, row in result["phones"].items() if row["field"] in CONFIGURED_PHONE_FIELDS]
@@ -164,10 +225,17 @@ def analyse_payload(html: str, approved: set[str], retired: set[str]) -> dict:
         result["detail"] = f"the store's own phone field is the approved number {primary}"
     else:
         result["verdict"] = "NON_CONFORMANT"
-        result["detail"] = (
-            f"the store's own phone field is {primary}, which config records as RETIRED; "
-            "the approved number appears only as a rolling fallback"
-        )
+        routing = ", ".join(sorted(approved)) or "the master number"
+        if primary in contacts:
+            result["detail"] = (
+                f"the store's own phone field is {primary}, which config keeps as a "
+                f"reachable contact or alias but not as the routing number {routing}"
+            )
+        else:
+            result["detail"] = (
+                f"the store's own phone field is {primary}, which config records as "
+                f"RETIRED; the routing number {routing} appears only as a fallback"
+            )
     return result
 
 
@@ -198,7 +266,7 @@ def fetch(url: str) -> tuple[str | None, str]:
 
 
 def check() -> dict:
-    approved, retired = approved_numbers()
+    approved, retired, contacts = approved_numbers()
     registry = json.loads(REGISTRY.read_text(encoding="utf-8"))
 
     flags = {}
@@ -216,7 +284,13 @@ def check() -> dict:
     collect(registry)
 
     html, note = fetch(TAKE_APP_URL)
-    take = analyse_payload(html, approved, retired) if html else {
+    # `contacts` is passed in deliberately. Without it the store's live phone field
+    # — a contact this config keeps on purpose — is not in either set being looked
+    # for, so it is skipped entirely and the run reports "no configured-number field"
+    # about a field that is right there in the payload. The first version of this
+    # fix did exactly that; the guard then printed UNVERIFIED where it should have
+    # printed NON_CONFORMANT, which is a silent pass wearing an honest costume.
+    take = analyse_payload(html, approved, retired, contacts) if html else {
         "verdict": "UNVERIFIED", "detail": f"could not read {TAKE_APP_URL} ({note})", "phones": {}}
 
     findings = []
@@ -236,7 +310,7 @@ def check() -> dict:
                              "detail": "no live observation recorded for this flag"})
 
     return {"approved": sorted(approved), "retired": sorted(retired),
-            "takeApp": take, "findings": findings}
+            "contacts": sorted(contacts), "takeApp": take, "findings": findings}
 
 
 def report(data: dict, as_json: bool) -> int:
@@ -249,6 +323,7 @@ def report(data: dict, as_json: bool) -> int:
     print("-" * 58)
     print(f"approved number(s): {', '.join(data['approved'])}")
     print(f"retired number(s) : {', '.join(data['retired']) or 'none recorded'}")
+    print(f"contact/alias     : {', '.join(data.get('contacts') or []) or 'none recorded'}")
     print()
     for f in data["findings"]:
         mark = {"FAIL": "FAIL", "PASS": "PASS", "UNVERIFIED": "SKIP"}[f["verdict"]]
@@ -270,6 +345,12 @@ def self_test() -> int:
     def case(name, ok, detail=""):
         rounds.append((name, ok, detail))
 
+    # A recorded payload, dated. These two sets are what config said on
+    # 2026-12-06, when 201203151461 was still the master and 201055655649 was
+    # recorded as retired. They are fixtures for the SHAPE of the payload, not a
+    # statement about today's policy — the live-policy cases further down use
+    # `approved_numbers()` for that. Keeping them dated is the point: a fixture
+    # that quietly claims a retired number routes is how this guard went stale.
     approved = {"201203151461"}
     retired = {"201055655649"}
 
@@ -302,14 +383,40 @@ def self_test() -> int:
     case("no phone field at all is unverified, not a pass",
          analyse_payload('"store":{}', approved, retired)["verdict"] == "UNVERIFIED")
 
-    # Config is the source of the numbers.
-    appr, ret = approved_numbers()
-    case("the approved number is read from config", "201203151461" in appr, ",".join(sorted(appr)))
-    case("the retired number is read from config in international form",
-         "201055655649" in ret, ",".join(sorted(ret)))
+    # Config is the source of the numbers, and config distinguishes three roles.
+    appr, ret, con = approved_numbers()
+    case("the routing number is read from config, not written here",
+         appr == {"201277981581"}, ",".join(sorted(appr)))
+    case("the previous master is not a routing target",
+         "201203151461" not in appr, ",".join(sorted(appr)))
+    case("the previous master is not called retired either",
+         "201203151461" not in ret, ",".join(sorted(ret)))
+    case("the un-retired catalog number is not reported as retired",
+         "201055655649" not in ret, ",".join(sorted(ret)))
+    case("the un-retired catalog number is kept as a reachable contact",
+         "201055655649" in con, ",".join(sorted(con)))
+    case("only the four written-off numbers are retired",
+         ret == expected_retired(), ",".join(sorted(ret)))
     case("the local form and the international form are the same number",
          normalise("01055655649") == normalise("201055655649") == "201055655649")
-    case("the two sets do not overlap", not (appr & ret))
+    case("the three sets do not overlap",
+         not (appr & ret) and not (appr & con) and not (ret & con))
+
+    # Today's policy, on today's payload: a contact in the phone field is not the
+    # routing number, and the detail must say which of the two it is.
+    contact_phone = '"store":{"phone":"201055655649","rollingPhones":[]}'
+    c = analyse_payload(contact_phone, appr, ret, con)
+    case("a contact in the phone field is non-conformant",
+         c["verdict"] == "NON_CONFORMANT", c["detail"][:50])
+    case("and the detail does not call a live contact retired",
+         "RETIRED" not in c["detail"] and "contact" in c["detail"], c["detail"][:70])
+    case("the master in the phone field is conformant",
+         analyse_payload('"store":{"phone":"201277981581"}', appr, ret,
+                         con)["verdict"] == "CONFORMANT")
+    case("a written-off number in the phone field is still called retired",
+         "RETIRED" in analyse_payload(
+             '"store":{"phone":"' + sorted(ret)[0] + '"}', appr, ret,
+             con)["detail"])
 
     # Every unverifiable flag must say why.
     case("every uncheckable flag carries a reason",

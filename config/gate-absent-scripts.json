@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "generatedBy": "written by hand on 2026-12-11, enforced by ops/preflight.py; every record below names a script the gate declares and this repository does not contain",
+  "whatThisFileIs": "The list of scripts config/preflight-gate.json names that do not exist anywhere in this repository. ops/preflight.py reads it. Without it, an absent gate script makes the gate exit 1, because a check nothing can run has never checked anything. With it, the gate exits 2 and says which ones, so absence is measured rather than discovered by a crash.",
+  "whatThisFileIsNot": "Not a place to hide a broken check. A script listed here is one this repository does not have; a script that exists and fails is never excused by this file, and a record whose script later appears fails the gate's own self-test.",
+  "howItIsEnforced": [
+    "Every script the gate names must either exist, or have a record here.",
+    "A script that is absent and not recorded here is FAILED, not SKIP.",
+    "A script recorded here that is actually present is stale: run_gate reads the records to decide, and the --self-test fails while a record outlives its gap.",
+    "Every record carries declaredOn, reason and closesWhen, so nobody has to guess what it is or what closes it."
+  ],
+  "gaps": [
+    {
+      "path": "scripts/test_integration_rules.py",
+      "declaredOn": "2026-12-11",
+      "reason": "Absent from every branch: the gate names it as the 'integration rules' check, and neither scripts/ nor the working tree holds it. The gate has been declaring a check it could never run.",
+      "closesWhen": "the file exists and its check runs green in ops/preflight.py on a full checkout"
+    },
+    {
+      "path": "scripts/test_supabase_product_visibility.py",
+      "declaredOn": "2026-12-11",
+      "reason": "Absent from every branch. The gate names it as the 'supabase product visibility' check. ops/check_supabase_rls.py covers a different property (whether a table is publicly writable), so it is not the same check under another name.",
+      "closesWhen": "the file exists and its check runs green in ops/preflight.py on a full checkout"
+    },
+    {
+      "path": "ops/rebuild_estate_census.py",
+      "declaredOn": "2026-12-11",
+      "reason": "Absent from every branch, and called with --check as 'estate census derives from observation'. The census file it would rebuild exists (config/estate-census-derived-2026-12-08.json) but no script derives it, so nothing proves the file was produced rather than written.",
+      "closesWhen": "the file exists and can rebuild the census it claims to derive"
+    },
+    {
+      "path": "ops/check_stale_numbers.py",
+      "declaredOn": "2026-12-11",
+      "reason": "Absent from every branch, named twice by the gate (the guard and its --self-test). ops/scan_stray_numbers.py covers a different property: it refuses a retired number appearing anywhere in source or config, and it exempts archive/ as retirement records. It does not judge prose in docs/ against a live registry, which is what the gate asked for.",
+      "closesWhen": "the file exists and its check runs green in ops/preflight.py"
+    },
+    {
+      "path": "ops/write_tracked_files.py",
+      "declaredOn": "2026-12-11",
+      "reason": "Absent from every branch, called with --check as 'tracked-file list is current'. config/directory-listing.txt exists and is the file list this check would refresh, so the list on disk has no generator and can drift without anything noticing.",
+      "closesWhen": "the file exists and --check passes against the committed listing"
+    }
+  ]
+}

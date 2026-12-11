@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "generatedBy": "written by hand on 2026-12-11, enforced by ops/run_brand_guards.py; the check_public_links.py record was removed the same day when the guard was restored in a stronger form than the copy that record described",
+  "whatThisFileIs": "A record of guards that `npm run check:brand` expects but that do not exist anywhere in this repository. It exists so that a missing guard stops being invisible: a guard that cannot run has never checked anything, and a check that is skipped silently is worse than one that fails.",
+  "howItIsEnforced": [
+    "Every guard check:brand names must either run and pass, or be listed here.",
+    "A guard that is absent and NOT listed here fails the build — absence can never be silent.",
+    "A guard that is listed here but is actually present also fails — a stale gap record is its own lie.",
+    "Every gap record must carry declaredOn, reason and fixedBy, so nobody has to guess what it is or what closes it."
+  ],
+  "gaps": [
+    {
+      "path": "ops/sync_logo_hash.py",
+      "declaredOn": "2026-12-11",
+      "reason": "Absent from every branch in this repository (checked all 9 remote branches and the working tree). `npm run check:brand` calls it with --check, so the step died on a missing file before it could verify anything: python3: can't open file '.../ops/sync_logo_hash.py': [Errno 2]. The guard itself is sound — it was run from a byte-identical copy and reported the logo blob 2925616e8a7a6f3e26a39f8e1ee0dd97180765e9 and 'every logo hash equals the file — in sync'. What is missing is the file, not the behaviour.",
+      "whatItChecks": "Every recorded logo-hash value equals the sha1 of public/pmcosmetics-logo.svg, so the docs cannot drift from the logo's real bytes.",
+      "fixedBy": "Restore ops/sync_logo_hash.py to the repository byte-for-byte (the copy verified on 2026-12-11 is 3921 bytes, blob 9454c7307b4af3b88d96f964db4eec17ee55027c) and delete this record."
+    }
+  ]
+}

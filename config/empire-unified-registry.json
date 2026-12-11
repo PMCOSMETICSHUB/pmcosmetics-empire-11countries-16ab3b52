@@ -12,31 +12,31 @@
     "logo": "/pmcosmetics-logo.svg",
     "phones": {
       "primary": {
-        "local": "01203151461",
-        "international": "201203151461",
-        "role": "owner-confirmed primary WhatsApp contact",
-        "whatsapp": "https://wa.me/201203151461"
+        "local": "01277981581",
+        "international": "201277981581",
+        "role": "owner-confirmed primary WhatsApp contact and master controller",
+        "whatsapp": "https://wa.me/201277981581"
       },
       "secondary": {
-        "local": "01203151461",
-        "international": "201203151461",
+        "local": "01277981581",
+        "international": "201277981581",
         "aliasOf": "primary",
-        "role": "alias only — no separate number; every public CTA routes to primary 01203151461",
-        "whatsapp": "https://wa.me/201203151461"
+        "role": "alias only — no separate number; every public CTA routes to primary 01277981581",
+        "whatsapp": "https://wa.me/201277981581"
       },
       "tertiary": {
-        "local": "01203151461",
-        "international": "201203151461",
+        "local": "01277981581",
+        "international": "201277981581",
         "aliasOf": "primary",
-        "role": "alias only — no separate number; calls, WhatsApp, orders and enquiries route to primary 01203151461",
-        "whatsapp": "https://wa.me/201203151461"
+        "role": "alias only — no separate number; calls, WhatsApp, orders and enquiries route to primary 01277981581",
+        "whatsapp": "https://wa.me/201277981581"
       }
     },
     "whatsappCatalog": "https://wa.me/201055655649",
     "phoneRoles": [
       {
-        "local": "01203151461",
-        "international": "201203151461",
+        "local": "01277981581",
+        "international": "201277981581",
         "channels": ["calls", "whatsapp"],
         "role": "master controller"
       },
@@ -47,23 +47,23 @@
         "role": "catalog WhatsApp line — WhatsApp only, never voice calls"
       },
       {
-        "local": "01277981581",
-        "international": "201277981581",
+        "local": "01203151461",
+        "international": "201203151461",
         "channels": ["calls", "whatsapp"],
-        "role": "additional contact — calls and WhatsApp enquiries; never the master, never an order route"
+        "role": "previous master controller, retained as an alias and a reachable contact; never an order, invoice, packaging or catalog route"
       }
     ],
     "additionalContacts": [
       {
-        "local": "01277981581",
-        "international": "201277981581",
-        "whatsapp": "https://wa.me/201277981581",
+        "local": "01203151461",
+        "international": "201203151461",
+        "whatsapp": "https://wa.me/201203151461",
         "roles": ["calls", "whatsapp"],
-        "role": "additional phone contact — calls and WhatsApp enquiries",
+        "role": "previous master controller — retained as a reachable contact and alias",
         "notWhatsApp": false,
-        "addedAt": "2026-12-07",
-        "changedAt": "2026-12-10",
-        "note": "Owner decision 2026-12-10: now a contact for calls AND WhatsApp. Still not the master controller: every order, invoice, packaging and public storefront route stays on 01203151461."
+        "addedAt": "2026-11-18",
+        "changedAt": "2026-12-11",
+        "note": "Owner decision 2026-12-11: the master moved to 01277981581. This number steps down to a retained contact and alias so anyone still holding it — including customers reading existing packaging — still reaches the owner. It no longer carries an order, invoice, packaging or catalog route."
       }
     ],
     "canonicalLogo": "/pmcosmetics-logo.svg",
@@ -206,19 +206,19 @@
       "kind": "messaging",
       "integration": "meta_waba",
       "status": "public_identity_ready_credentials_pending",
-      "phone": "01203151461",
-      "international": "201203151461",
-      "whatsapp": "https://wa.me/201203151461",
-      "catalog": "https://wa.me/201203151461"
+      "phone": "01277981581",
+      "international": "201277981581",
+      "whatsapp": "https://wa.me/201277981581",
+      "catalog": "https://wa.me/201277981581"
     },
     {
       "id": "whatsapp_secondary",
       "kind": "messaging",
       "integration": "meta_waba",
       "status": "public_identity_ready_credentials_pending",
-      "phone": "01203151461",
-      "international": "201203151461",
-      "whatsapp": "https://wa.me/201203151461"
+      "phone": "01277981581",
+      "international": "201277981581",
+      "whatsapp": "https://wa.me/201277981581"
     },
     {
       "id": "take_app",
@@ -530,7 +530,7 @@
         "productsVisible": 0,
         "identityCompliant": false,
         "blockingDefects": [
-          "public contact phone is a retired number (config/brand-identity.json -> policy.retiredNumbers), not the master 201203151461",
+          "public contact phone is a retired number (config/brand-identity.json -> policy.retiredNumbers), not the master 201277981581",
           "no logo avatar",
           "organisation timezone is Europe/Moscow, not Africa/Cairo",
           "no tracking pixel installed"
@@ -580,7 +580,7 @@
     {
       "id": "manus-retired-number",
       "status": "CRITICAL_LIVE_IDENTITY_VIOLATION",
-      "detail": "The live Manus storefront routes the order desk to a number that config/brand-identity.json records as RETIRED (see policy.retiredNumbers). A customer following the primary call to action reaches a number the brand has withdrawn. Fix on the Manus deployment, not in this repository: remove the order-desk number and point both assistants at https://wa.me/201203151461."
+      "detail": "The live Manus storefront routes the order desk to a number that config/brand-identity.json records as RETIRED (see policy.retiredNumbers). A customer following the primary call to action reaches a number the brand has withdrawn. Fix on the Manus deployment, not in this repository: remove the order-desk number and point both assistants at https://wa.me/201277981581."
     },
     {
       "id": "live-surface-identity-drift",
@@ -600,7 +600,7 @@
     {
       "id": "take-app-identity",
       "status": "LIVE_IDENTITY_VIOLATION",
-      "detail": "The live Take App store shows the catalog WhatsApp line as its contact phone instead of the master 201203151461, has no logo avatar, and runs on the Europe/Moscow timezone rather than Africa/Cairo. The master number is present only as a rollingPhone fallback, which is not what a customer sees. All 16 product pages also carry meta robots=noindex, and the storefront's locale-prefixed path is disallowed in take.app/robots.txt — both measured, both fixed in the store settings, not in code. Fix in the Take App store settings."
+      "detail": "The live Take App store shows the catalog WhatsApp line as its contact phone instead of the master 201277981581, has no logo avatar, and runs on the Europe/Moscow timezone rather than Africa/Cairo. The master number is present only as a rollingPhone fallback, which is not what a customer sees. All 16 product pages also carry meta robots=noindex, and the storefront's locale-prefixed path is disallowed in take.app/robots.txt — both measured, both fixed in the store settings, not in code. Fix in the Take App store settings."
     },
     {
       "id": "shopify-egp-pricing",

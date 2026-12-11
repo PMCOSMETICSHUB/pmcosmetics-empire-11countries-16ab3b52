@@ -26,9 +26,9 @@ Egypt, Saudi Arabia, UAE, Kuwait, Qatar, Bahrain, Oman, Jordan, Palestine, Leban
 - Multi-market behavior must respect the configured market definitions and currencies.
 - Treat external integrations as unverified until their connection and returned data are independently confirmed.
 - Do not claim a storefront, database, connector, or integration is live unless the repository/runtime evidence supports that claim.
-- Canonical WhatsApp catalog number: +20 12 0315 1461 (201203151461).
-- The catalog-account WhatsApp catalog link wa.me/c/<legacy-catalog-number> is retired; the only catalog link is https://wa.me/201203151461 (same primary number). Never route a customer to a retired catalog link.
-- All WhatsApp, order and enquiry routing goes to the primary number +20 12 0315 1461 (201203151461) and shukrypeter79@gmail.com. No other number or email is a routing target.
+- Canonical master controlling number: +20 12 7798 1581 (201277981581).
+- The catalog-account WhatsApp catalog link wa.me/c/<legacy-catalog-number> is retired; the catalog line is 01055655649 (wa.me/201055655649), declared in policy.whatsappCatalog. Never route a customer to a retired catalog link.
+- All WhatsApp, order and enquiry routing goes to the master number +20 12 7798 1581 (201277981581) and shukrypeter79@gmail.com. The previous master 01203151461 (201203151461) is retained as an approved contact and an alias and carries no routing role. No other number or email is a routing target.
 - WhatsApp Cloud API remains unverified until Meta-side verification/configuration and runtime endpoint checks succeed.
 - Never put WhatsApp tokens, verify tokens, webhook secrets, or other credentials in the repository.
 

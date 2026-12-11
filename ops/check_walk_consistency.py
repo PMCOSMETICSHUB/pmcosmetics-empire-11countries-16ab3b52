@@ -58,6 +58,11 @@ DECLARED_FULL_WALK = {
     "check_walk_consistency.py":
         "Reads every ops/*.py to classify it, which is a scan, not the tree walk; the "
         "declaration records that so its own scan is not a silent seventh definition.",
+    "check_no_credentials.py":
+        "Uses the shared walk, and keeps a private fallback for a runtime where "
+        "repo_scan.py is not handed to the process; it prints which source it used, "
+        "because a secret scan that read a different tree must not look like one that "
+        "read this tree.",
 }
 
 # Guard files that are not walks at all, so their absence from the table is not

@@ -5,6 +5,14 @@ Anything else in a public-facing surface is a real defect, so this lists the
 file and line rather than a summary count.
 
     python3 ops/scan_stray_numbers.py
+
+A number inside a PATH is a filename, not a phone. `archive/legacy-Pm/feeds/itunes/1528993866.csv`
+is an inherited iTunes feed id, and reading it as a number failed this guard on
+a line of evidence that was recording that very defect. The context decides,
+not the digits: a match whose character before it is a path separator and whose
+character after it begins a file extension is a path component, and is skipped.
+The exemption lives here, visible, rather than the identifier being edited out
+of the file that quotes it.
 """
 from __future__ import annotations
 
@@ -101,6 +109,18 @@ def normalise(match: str) -> str:
     return "0" + digits if len(digits) == 10 else digits
 
 
+def _in_path(line: str, hit: re.Match) -> bool:
+    """True when the match sits inside a path: a/1234567.csv, not a phone.
+
+    A filename is not a route. The test is positional and narrow — a separator
+    immediately before, and a dot-and-suffix immediately after — so an ordinary
+    number in prose, or one quoted on its own, is still judged as a number.
+    """
+    before = line[hit.start() - 1] if hit.start() > 0 else ""
+    after = line[hit.end():hit.end() + 5]
+    return before in "/\\" and bool(re.match(r"\.[A-Za-z0-9]{1,4}\b", after))
+
+
 def main() -> int:
     findings: list[tuple[str, int, str]] = []
     scanned = 0
@@ -120,7 +140,7 @@ def main() -> int:
         scanned += 1
         for number, line in enumerate(text.splitlines(), 1):
             for hit in EG_MOBILE.finditer(line):
-                if normalise(hit.group(0)) not in _approved_local():
+                if normalise(hit.group(0)) not in _approved_local() and not _in_path(line, hit):
                     findings.append((str(relative), number, hit.group(0)))
 
     print("PM COSMETICS HUB — stray number scan")

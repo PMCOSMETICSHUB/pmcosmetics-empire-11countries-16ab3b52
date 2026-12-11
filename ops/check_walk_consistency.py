@@ -97,6 +97,10 @@ NON_WALKERS = {
     # and asking it to would hide the fact that a component is judged by a named
     # record rather than by whatever happens to be on disk.
     "check_merged_components.py",
+    # Reads three named config files and compares numbers inside them. It never
+    # scans the tree, and a price guard that walked the repository would be reading
+    # files it has no question about.
+    "check_price_above_cost.py",
 }
 
 # Loading the shared walk, not merely naming it. The first version of `classify`

@@ -89,6 +89,10 @@ NON_WALKERS = {
     "check_network_paths.py",
     "check_verified_claims.py",
     "check_mirror_parity.py",
+    # Measures two live Auth settings over the network and walks no files at all,
+    # so there is nothing for it to walk consistently. Listed rather than inferred,
+    # as the rule above asks: a new non-walking guard is a decision.
+    "supabase_security_watch.py",
 }
 
 # Loading the shared walk, not merely naming it. The first version of `classify`

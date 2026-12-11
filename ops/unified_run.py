@@ -104,6 +104,13 @@ ADVISORY = [
     ("ops/find_margin_products.py",
      "which products can be ranked on a recorded cost, and the purchase ceiling "
      "for every one that cannot", "normal"),
+    # Advisory for the same reason, and one more: its subject is whether the evidence
+    # record agrees with itself. A blocked path that is named and measured is a
+    # result; turning "the record says nothing can be sold yet" into a broken build
+    # would make the build the thing being managed instead of the shop.
+    ("ops/first_sale_path.py",
+     "whether the evidence record contradicts itself, and what actually stands "
+     "between this catalogue and one sale", "normal"),
 ]
 
 
@@ -342,7 +349,7 @@ def run_self_test() -> int:
     # running in CI while every step stays green. This repository has already had
     # suites that no job ran; pinning the name is what makes that visible.
     declared_names = {script for script, _what, _cost in ADVISORY}
-    for required in ("ops/find_margin_products.py",):
+    for required in ("ops/find_margin_products.py", "ops/first_sale_path.py"):
         if required not in declared_names:
             print(f"  FAIL  {required} is no longer declared advisory, so no CI job "
                   "runs it - a tool that no longer runs is a tool that no longer counts")

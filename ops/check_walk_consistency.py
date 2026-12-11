@@ -137,6 +137,10 @@ NON_WALKERS = {
     # built from whatever happened to be on disk would rank products nobody asked
     # about, and the point of the file is to refuse to rank what has no cost.
     "find_margin_products.py",
+    # Reads one evidence record by glob, and the owner's decisions by name. It has no
+    # tree walk to declare: the path it reports is about a named product, and a tool
+    # that decided which product by walking would be answering a question nobody asked.
+    "first_sale_path.py",
 }
 
 # Loading the shared walk, not merely naming it. The first version of `classify`

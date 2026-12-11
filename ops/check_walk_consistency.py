@@ -93,6 +93,10 @@ NON_WALKERS = {
     # so there is nothing for it to walk consistently. Listed rather than inferred,
     # as the rule above asks: a new non-walking guard is a decision.
     "supabase_security_watch.py",
+    # Reads the merge ledger and the paths it names; it never walks the tree itself,
+    # and asking it to would hide the fact that a component is judged by a named
+    # record rather than by whatever happens to be on disk.
+    "check_merged_components.py",
 }
 
 # Loading the shared walk, not merely naming it. The first version of `classify`

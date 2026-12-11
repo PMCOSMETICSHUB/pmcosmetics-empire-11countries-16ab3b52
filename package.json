@@ -37,6 +37,7 @@
     "check:supabase": "python3 ops/supabase_security_watch.py --self-test && python3 ops/supabase_security_watch.py",
     "check:rls": "python3 ops/check_supabase_rls.py --self-test && python3 ops/check_supabase_rls.py",
     "check:routing": "python3 ops/check_live_routing_flags.py --self-test && python3 ops/check_live_routing_flags.py",
+    "check:merged": "python3 ops/check_merged_components.py --self-test && python3 ops/check_merged_components.py",
     "check:surfaces-live": "python3 ops/check_live_surfaces_provable.py --self-test && python3 ops/check_live_surfaces_provable.py",
     "check:discoverable": "python3 ops/check_storefront_discoverable.py --self-test && python3 ops/check_storefront_discoverable.py",
     "check:robots": "python3 ops/check_storefront_robots.py --self-test && python3 ops/check_storefront_robots.py",

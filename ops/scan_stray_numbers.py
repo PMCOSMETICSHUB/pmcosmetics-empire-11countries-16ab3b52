@@ -117,6 +117,10 @@ EXEMPT = {
     "ESTATE-INVENTORY-AR.md": "census of every property; quotes the retired numbers only to name the files that used to route to them",
     "check_wa_links.py": "is the wa.me link guard; its docstring quotes the defect it exists for",
     "test_wa_guard.py": "negative tests: each retired-number string is a case that must fail, never a route",
+    "pii-declared-third-party.json": "declares numbers that are somebody else's, each "
+        "with the basis it rests on, so ops/check_merchant_pii.py can name them THIRD-PARTY "
+        "instead of silently clearing them. They are not PM routes; the guard that reads "
+        "the file refuses any entry with no basis and reports every use on every run.",
     "SUPPLIER-LETTER-AR.md": "the supplier's own published contact number, quoted from their public contact page so the letter can actually be sent. It belongs to Dermaelle, not to PM Cosmetics Hub, and is never a PM route. Exempt as a third party's number, not as a PM number.",
 }
 

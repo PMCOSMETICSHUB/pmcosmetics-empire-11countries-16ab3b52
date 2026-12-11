@@ -102,7 +102,12 @@ def check_master() -> dict:
 
 
 def check_json_numbers() -> None:
-    skip = {Path("config/brand-identity.json"), Path("config/catalog.schema.json")}
+    # The declaration file records OTHER PEOPLE'S numbers with the basis each one
+    # rests on. It is not a phone book of this estate, so a master-controller
+    # question does not apply to it; ops/check_merchant_pii.py reads it, refuses
+    # any entry with no basis, and reports every use.
+    skip = {Path("config/brand-identity.json"), Path("config/catalog.schema.json"),
+            Path("config/pii-declared-third-party.json")}
     for file in sorted(ROOT.glob("config/*.json")):
         relative = file.relative_to(ROOT)
         if relative in skip:

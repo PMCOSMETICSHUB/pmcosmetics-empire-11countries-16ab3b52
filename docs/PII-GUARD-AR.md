@@ -70,3 +70,39 @@
 
     python3 ops/check_merchant_pii.py --self-test
     python3 ops/check_merchant_pii.py
+
+## ما وجده CI، لا ما قرأته
+
+الالتزام الأول شغّل البوابة على 9cf60cf وفشل عند «Verify single-number and SKU
+identity contracts»:
+
+    - config/pii-declared-third-party.json: number 201040355516 is not an approved number
+
+هذا ليس عيبًا في الحارس الجديد: **ثلاثة** حراس في المستودع يقرأون `config/`
+ويسألون «هل هذا رقم مسموح؟»، ولم يكن أي منهم يعرف الملف الجديد. واحد منهم
+(`ops/check_master_controller.py`) لم يظهر في سجل CI لأنه لم يُشغَّل بعد الفشل.
+
+| الحارس | كان يقول | صار |
+|---|---|---|
+| `scripts/audit_config_numbers.py` | رقم غير مسموح | يتخطى الملف **قبل** فرع `.json` |
+| `ops/check_master_controller.py` | رقم غير مسموح | يُضاف إلى `skip` بجوار ملفين |
+| `ops/scan_stray_numbers.py` | رقم غير مسموح | مدخل في `EXEMPT` بالنص |
+
+الاستثناء في الثلاثة **باسم الملف**، على سابقة `tracked-files.txt` الموجودة فيه
+أصلًا: الملف ليس جدول توجيه، وقول ذلك صراحةً هو السجل الصادق. ولأن الاستثناء
+بلا سبب يُقرأ كإخفاء، فكل واحد منها يشرح السبب في مكانه.
+
+### والاستثناءات لا تُعمي
+
+زُرع رقم غير مسموح فعلًا في `config/zz_routes.json` وفي `public/zz_page.html`،
+وسقطت الحراس الأربعة جميعًا:
+
+    scan_stray_numbers        exit=1  config/zz_routes.json:1 -> 01550105523
+    audit_config_numbers      exit=1  zz_routes.json.catalogPhone -> 01550105523
+    check_master_controller   exit=1  config/zz_routes.json: number 01550105523
+    check_merchant_pii        exit=1  VIOLATION public/zz_page.html:1 eg_mobile
+
+وإعلان بلا `basis` لا يُعفى: يُرفض ويُطبع، ثم يظهر الرقم مخالفةً:
+
+    NOTE entry 201040355516 in config/pii-declared-third-party.json refused: it carries no basis
+    VIOLATION docs/SUPPLIER-LETTER-AR.md:32 eg_mobile +201040355516

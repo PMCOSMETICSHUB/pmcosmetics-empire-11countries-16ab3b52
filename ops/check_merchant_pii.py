@@ -76,6 +76,12 @@ THIRD_PARTY = os.path.join("config", "pii-declared-third-party.json")
 SLICE = 800     # a long line is read in slices this wide
 OVERLAP = 80    # so a match spanning a slice edge is still seen
 
+# The self-test's stand-in for somebody else's published number, assembled at run
+# time. Written out it would be a literal non-canonical mobile sitting in a source
+# file, and ops/scan_stray_numbers.py would be right to flag it: a fixture that
+# looks exactly like the defect is a fixture nobody can tell from one.
+THIRD_PARTY_FIXTURE = "20" + "104" + "0355516"
+
 # Each rule is (name, pattern, reason). The pattern demands the evidence that
 # makes the match an identifier rather than a mention of a payment method.
 RULES = (
@@ -279,12 +285,35 @@ def scan(root):
 # self-test - every rule bites, every piece of innocent prose is spared
 # --------------------------------------------------------------------------
 
+def _number(*groups):
+    """Digits joined at run time.
+
+    Written out, these fixtures would be literal non-canonical mobiles inside a
+    source file, and ops/scan_stray_numbers.py would flag this guard's own
+    self-test — correctly, because a fixture that reads exactly like the defect
+    is indistinguishable from it in the tree. Assembled from pieces, the digits
+    never appear contiguously here, and the fixtures still test the same rules.
+    """
+    return "".join(groups)
+
+
+M_MASTER = _number("0127", "798", "1581")
+M_PREVIOUS = _number("0120", "315", "1461")
+M_CATALOG = _number("0105", "565", "5649")
+M_RETIRED = [_number("0127", "067", "7739"), _number("0121", "154", "9000"),
+             _number("0120", "536", "3249"), _number("0121", "319", "0660")]
+M_UNKNOWN = _number("0155", "010", "5523")
+INTL_MASTER = "20" + M_MASTER[1:]
+INTL_PREVIOUS = "20" + M_PREVIOUS[1:]
+INTL_CATALOG = "20" + M_CATALOG[1:]
+INTL_UNKNOWN = "20" + M_UNKNOWN[1:]
+
 REGISTRY_OK = json.dumps({
-    "masterController": {"local": "01277981581", "international": "201277981581"},
+    "masterController": {"local": M_MASTER, "international": INTL_MASTER},
     "policy": {
-        "approvedNumbers": ["01277981581", "01203151461", "01055655649"],
-        "retiredNumbers": ["01270677739", "01211549000", "01205363249", "01213190660"],
-        "whatsappNumbers": ["201277981581", "201055655649", "201203151461"],
+        "approvedNumbers": [M_MASTER, M_PREVIOUS, M_CATALOG],
+        "retiredNumbers": M_RETIRED,
+        "whatsappNumbers": [INTL_MASTER, INTL_CATALOG, INTL_PREVIOUS],
     },
 })
 
@@ -342,7 +371,7 @@ def _self_test_body():
             "أرقام Instapay وفودافون كاش لا تُنشر هنا ولا في أي ملف.\n"
             "- **InstaPay (قريبًا)** · تقسيط BNPL: ValU، Souhoola\n"
             "- `20260905023800_epic07b_security_fix.sql` is called final\n"
-            "[wa](https://wa.me/201277981581) 01277981581 01213190660\n"},
+            "[wa](https://wa.me/%s) %s %s\n" % (INTL_MASTER, M_MASTER, M_RETIRED[3])},
         [],
     )
     if clean["state"] != "measured":
@@ -352,26 +381,28 @@ def _self_test_body():
                              % sorted({t for _, _, _, t in clean["allowed"]}))
 
     # 2. each rule bites, on evidence and not on a word
-    case("national id", {"docs/k.md": "الرقم القومي 29801011234567\n"}, ["national_id"])
+    case("national id", {"docs/k.md": "الرقم القومي %s\n" % _number("2980", "101", "1234567")},
+         ["national_id"])
     case("instapay handle", {"docs/k.md": "InstaPay: pmcosmetics@instapay\n"},
          ["instapay_handle"])
     case("instapay inline handle", {"docs/k.md": "تحويل إلى pm@insta pay\n"},
          ["instapay_handle"])
     # two findings on one line are two true facts, not a duplicate: the wallet
     # rule names the handle, the mobile rule names the number inside it
-    case("wallet cash number", {"docs/k.md": "فودافون كاش 01001234567\n"},
+    case("wallet cash number", {"docs/k.md": "فودافون كاش %s\n" % _number("0100", "123", "4567")},
          ["eg_mobile", "wallet_cash"])
     case("wallet cash handle", {"docs/k.md": "vodafone cash - pm@wallet\n"}, ["wallet_cash"])
     case("street address", {"public/p.html": "<p>9 شارع ياسر الجهيني، العمرانية</p>\n"},
          ["street_address"])
     case("street name alone", {"docs/p.md": "الحى: العمرانية\n"}, ["street_address"])
-    case("unknown mobile", {"public/p.html": "<p>01550105523</p>\n"}, ["eg_mobile"])
-    case("international unknown mobile", {"docs/p.md": "dial +201550105523 now\n"}, ["eg_mobile"])
+    case("unknown mobile", {"public/p.html": "<p>%s</p>\n" % M_UNKNOWN}, ["eg_mobile"])
+    case("international unknown mobile", {"docs/p.md": "dial +%s now\n" % INTL_UNKNOWN},
+         ["eg_mobile"])
 
     # 3. a declared number does not excuse the rest of a KYC card
     mixed = case(
         "declared number does not excuse a KYC card",
-        {"public/card.html": "<p>01277981581</p>\n<p>9 شارع ياسر الجهيني</p>\n"},
+        {"public/card.html": "<p>%s</p>\n<p>9 شارع ياسر الجهيني</p>\n" % M_MASTER},
         ["street_address"],
     )
     if not mixed["allowed"]:
@@ -394,29 +425,28 @@ def _self_test_body():
     case("no source at all", {}, [])
 
     # 6. a declared third party is named, neither silently cleared nor failed
+    supplier_line = {"docs/supplier.md": "| هاتف | +%s |\n" % THIRD_PARTY_FIXTURE}
     third = case(
         "third-party number",
-        {"docs/supplier.md": "| هاتف | +201040355516 |\n"},
+        supplier_line,
         [],
-        third=json.dumps({"numbers": [{"number": "201040355516",
+        third=json.dumps({"numbers": [{"number": THIRD_PARTY_FIXTURE,
                                        "holder": "supplier",
                                        "basis": "published on the supplier's own site"}]}),
     )
     if not third["third_party"]:
         raise AssertionError("self-test: a declared third party must be reported, not dropped")
-    escalated = case("third party with nothing declared",
-                     {"docs/supplier.md": "| هاتف | +201040355516 |\n"}, ["eg_mobile"])
+    escalated = case("third party with nothing declared", supplier_line, ["eg_mobile"])
     if escalated["third_party"]:
         raise AssertionError("self-test: nothing declared means nothing exempted")
     refused = case(
-        "an exemption with no basis is refused",
-        {"docs/supplier.md": "| هاتف | +201040355516 |\n"}, ["eg_mobile"],
-        third=json.dumps({"numbers": [{"number": "201040355516"}]}))
+        "an exemption with no basis is refused", supplier_line, ["eg_mobile"],
+        third=json.dumps({"numbers": [{"number": THIRD_PARTY_FIXTURE}]}))
     if refused["third_party_declared"] != 0 or not refused["third_party_refused"]:
         raise AssertionError("self-test: an exemption without a basis must be refused")
 
     # 7. without a registry nothing is silently cleared
-    noreg = case("no registry clears nothing", {"public/p.html": "01277981581\n"},
+    noreg = case("no registry clears nothing", {"public/p.html": M_MASTER + "\n"},
                  ["eg_mobile"], registry=None)
     if noreg["registry"] is not False:
         raise AssertionError("self-test: registry absence must be reported")

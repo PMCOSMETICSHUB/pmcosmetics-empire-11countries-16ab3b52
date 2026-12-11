@@ -59,6 +59,13 @@ ALLOWED_FILES = {"account-review-2026-10-14.md"}
 # here rather than the identifier being renamed out of the way.
 PATH_LISTS = {"tracked-files.txt"}
 
+# Declares other people's numbers, each with the basis it rests on, so
+# ops/check_merchant_pii.py can name them THIRD-PARTY rather than silently
+# clearing them. It is not a routing table: this audit asks whether a ROUTE is
+# unapproved, and the guard that reads the file refuses any entry with no basis
+# and reports every use on every run.
+THIRD_PARTY_DECLARATIONS = {"pii-declared-third-party.json"}
+
 # A wa.me short link carries no digits, so the only way to record where it goes
 # is to write the number it actually resolves to. brand-identity.json keeps those
 # under policy.whatsappShortLinks; that block is a defect record, not a route.
@@ -88,6 +95,11 @@ def main() -> int:
         if not file.is_file():
             continue
         relative = file.relative_to(CONFIG).as_posix()
+        # Checked before the suffix branches, because this file is .json and an
+        # elif under the JSON branch would never be reached for it. The first
+        # version of this exemption sat there and changed nothing at all.
+        if relative in THIRD_PARTY_DECLARATIONS:
+            continue
         text = file.read_text(encoding="utf-8", errors="ignore")
         if file.suffix == ".json":
             try:

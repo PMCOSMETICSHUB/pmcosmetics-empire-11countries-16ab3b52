@@ -116,6 +116,10 @@ NON_WALKERS = {
     # different question, and a test that widened its own inputs would stop being
     # a test of the file it names.
     "test_evidence_record.py",
+    # Builds its inputs as Python dicts and YAML text in a temporary file, then
+    # hands them to validate_record. It reads the schema and the real record by
+    # name and never enumerates anything, so it has no walk to declare.
+    "test_evidence_negative.py",
 }
 
 # Loading the shared walk, not merely naming it. The first version of `classify`

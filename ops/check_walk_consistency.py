@@ -111,6 +111,11 @@ NON_WALKERS = {
     # its own, so it performs no walk to declare — and its subject is the verdict on
     # a record, which a wider search would change rather than widen.
     "test_cost_guard.py",
+    # Names one record, one schema, one validator and one orphan suite path. Its
+    # subject is whether that record still validates; a walk would answer a
+    # different question, and a test that widened its own inputs would stop being
+    # a test of the file it names.
+    "test_evidence_record.py",
 }
 
 # Loading the shared walk, not merely naming it. The first version of `classify`

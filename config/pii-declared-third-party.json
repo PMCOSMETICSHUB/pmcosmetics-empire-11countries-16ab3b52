@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "declaredAt": "2026-12-11",
+  "purpose": "Numbers that may appear in this repository because they are somebody else's already-public number, not the owner's. Each entry needs a basis. An entry without one is refused and reported by ops/check_merchant_pii.py; it is never honoured. This file records a fact about a supplier, not a permission.",
+  "numbers": [
+    {
+      "number": "201040355516",
+      "holder": "the supplier whose product DERMAELLE007 comes from",
+      "basis": "Published by the supplier itself for ordering. docs/SUPPLIER-LETTER-AR.md line 146 already records that the number is public on the supplier's own site and is not one of ours.",
+      "appearsIn": [
+        "docs/SUPPLIER-LETTER-AR.md"
+      ],
+      "decision": "exempt from the mobile rule, reported as THIRD-PARTY on every run"
+    }
+  ]
+}

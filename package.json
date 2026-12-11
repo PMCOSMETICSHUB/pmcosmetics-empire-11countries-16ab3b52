@@ -40,6 +40,7 @@
     "check:merged": "python3 ops/check_merged_components.py --self-test && python3 ops/check_merged_components.py",
     "check:surfaces-live": "python3 ops/check_live_surfaces_provable.py --self-test && python3 ops/check_live_surfaces_provable.py",
     "check:discoverable": "python3 ops/check_storefront_discoverable.py --self-test && python3 ops/check_storefront_discoverable.py",
+    "check:pii": "python3 ops/check_merchant_pii.py --self-test && python3 ops/check_merchant_pii.py",
     "check:robots": "python3 ops/check_storefront_robots.py --self-test && python3 ops/check_storefront_robots.py",
     "check:siri": "python3 ops/check_siri_gateway.py",
     "check:identity": "python3 ops/check_approved_numbers.py && npm run check:numbers",
@@ -61,7 +62,7 @@
     "all": "python3 ops/unified_run.py",
     "all:fast": "python3 ops/unified_run.py --fast --allow-incomplete",
     "test:all": "python3 ops/unified_run.py --self-test",
-    "verify": "npm run check:fast && npm run build && npm run validate && npm test && npm run check:sku && npm run check:identity && npm run check:config && npm run check:secrets && npm run check:claims && npm run check:network && npm run check:mirror && npm run check:supabase && npm run check:rls && npm run check:routing && npm run check:surfaces-live && npm run check:siri && npm run check:discoverable && npm run check:robots && npm run check:session && npm run check:surfaces && npm run check:brand && npm run check:inventory && npm run check:price && npm run check:estate && npm run check:merge && npm run check:plans && npm run check:scan && npm run test:all && npm run test:preflight && npm run all:fast"
+    "verify": "npm run check:fast && npm run build && npm run validate && npm test && npm run check:sku && npm run check:identity && npm run check:config && npm run check:secrets && npm run check:pii && npm run check:claims && npm run check:network && npm run check:mirror && npm run check:supabase && npm run check:rls && npm run check:routing && npm run check:surfaces-live && npm run check:siri && npm run check:discoverable && npm run check:robots && npm run check:session && npm run check:surfaces && npm run check:brand && npm run check:inventory && npm run check:price && npm run check:estate && npm run check:merge && npm run check:plans && npm run check:scan && npm run test:all && npm run test:preflight && npm run all:fast"
   },
   "dependencies": {
     "axios": "^1.6.0",

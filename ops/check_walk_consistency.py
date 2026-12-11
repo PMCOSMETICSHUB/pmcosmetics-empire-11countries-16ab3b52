@@ -141,6 +141,12 @@ NON_WALKERS = {
     # tree walk to declare: the path it reports is about a named product, and a tool
     # that decided which product by walking would be answering a question nobody asked.
     "first_sale_path.py",
+    # Scans public/ and docs/ for merchant KYC and payment identifiers, and asks
+    # config/brand-identity.json whether a number it finds is one of ours. It names
+    # its two directories and its config files, so it performs no tree walk: a
+    # guard that chose its own scope by walking the tree could miss the one page
+    # it exists for. Listed rather than inferred, as the rule above asks.
+    "check_merchant_pii.py",
 }
 
 # Loading the shared walk, not merely naming it. The first version of `classify`

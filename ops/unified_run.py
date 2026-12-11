@@ -111,6 +111,13 @@ ADVISORY = [
     ("ops/first_sale_path.py",
      "whether the evidence record contradicts itself, and what actually stands "
      "between this catalogue and one sale", "normal"),
+    # Advisory because its honest verdict on this checkout is a fact about published
+    # pages, not a launch condition: the site currently holds no merchant KYC. A gate
+    # stage would have to fail on a repository that is clean, which is not a measurement.
+    # It is still run, and a violation in public/ is still named line by line.
+    ("ops/check_merchant_pii.py",
+     "whether a national ID, a payment handle or a street address reached a "
+     "published page, and which declared number cleared each mobile number found", "normal"),
 ]
 
 
@@ -349,7 +356,8 @@ def run_self_test() -> int:
     # running in CI while every step stays green. This repository has already had
     # suites that no job ran; pinning the name is what makes that visible.
     declared_names = {script for script, _what, _cost in ADVISORY}
-    for required in ("ops/find_margin_products.py", "ops/first_sale_path.py"):
+    for required in ("ops/find_margin_products.py", "ops/first_sale_path.py",
+                     "ops/check_merchant_pii.py"):
         if required not in declared_names:
             print(f"  FAIL  {required} is no longer declared advisory, so no CI job "
                   "runs it - a tool that no longer runs is a tool that no longer counts")

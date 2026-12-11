@@ -63,6 +63,9 @@ DECLARED_FULL_WALK = {
         "repo_scan.py is not handed to the process; it prints which source it used, "
         "because a secret scan that read a different tree must not look like one that "
         "read this tree.",
+    "check_verified_claims.py":
+        "Reads the claim files named in config/verified-claims.json and no other, so "
+        "a file added to config/ is never silently treated as covered.",
 }
 
 # Guard files that are not walks at all, so their absence from the table is not
@@ -85,6 +88,8 @@ NON_WALKERS = {
     "check_live_identity_honesty.py", "check_config_consistency.py",
     "audit_name_logo.py", "check_walk_consistency.py", "test_repo_scan.py",
     "build_siri_report_test.py",
+    "check_public_links.py",
+    "check_network_paths.py",
 }
 
 SHARED_MARKERS = ("repo_scan", "read_cached", "SKIP_DIRS")

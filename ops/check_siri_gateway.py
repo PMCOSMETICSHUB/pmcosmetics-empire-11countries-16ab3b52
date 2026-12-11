@@ -244,7 +244,9 @@ def self_test() -> int:
         ("an unset token fails closed",
          lambda f: f.__setitem__("index.mjs", f["index.mjs"].replace("status(503)", "status(200)"))),
         ("token compared in constant time",
-         lambda f: f.__setitem__("index.mjs", f["index.mjs"].replace("timingSafeEqual(a, b)", "a === b"))),
+         lambda f: f.__setitem__("index.mjs",
+                                 f["index.mjs"].replace("timingSafeEqual(a, b)", "a === b")
+                                              .replace("timingSafeEqual", "shallowEqual"))),
         ("every request is audited",
          lambda f: f.__setitem__("audit.mjs",
                                  f["audit.mjs"].replace('"email",', "").replace('"phone",', ""))),
@@ -253,7 +255,7 @@ def self_test() -> int:
                                                                  "/api/siri/orders-v2"))),
         ("the gateway is mounted",
          lambda f: f.__setitem__("__server__", f["__server__"].replace("/api/siri",
-                                                                       "/api/siri-moved"))),
+                                                                       "/api/voice"))),
     ]
 
     failures = 0

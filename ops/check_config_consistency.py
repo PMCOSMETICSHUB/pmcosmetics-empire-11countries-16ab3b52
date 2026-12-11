@@ -414,7 +414,24 @@ def check_platforms(files: dict[str, dict]) -> None:
     ):
         settle(f"platform-identity.identityStandard.{key}", standard.get(key), expected)
     settle("platform-identity.canonicalBrand", document.get("canonicalBrand"), BRAND)
+
+    # The field that names a retired master must agree with the record of
+    # which master was retired, and must never name the CURRENT one. This
+    # exact defect was live: the owner moved the master to 01277981581 on
+    # 2026-12-11, every file followed, and this one still read
+    # "previousMasterRetainedAsAlias": "01277981581" - the active number
+    # demoted to a footnote in the document that declares the single-number
+    # standard. Its neighbours agreed with each other, which is why nobody
+    # looked, and nothing compared this key to anything at all.
     previous = (files.get("brand-identity.json") or {}).get("masterController", {}).get("previousMaster")
+    retained = standard.get("previousMasterRetainedAsAlias")
+    if "previousMasterRetainedAsAlias" in standard and previous:
+        settle("platform-identity.identityStandard.previousMasterRetainedAsAlias",
+               retained, previous)
+        if retained == LOCAL:
+            note("platform-identity.identityStandard.previousMasterRetainedAsAlias",
+                 f"names the CURRENT master {LOCAL} as the previous one - "
+                 "a reader is told the active number is superseded")
     if previous:
         # A superseded master may survive only as an alias and a contact. If a
         # platform entry still publishes it as its number, two masters are

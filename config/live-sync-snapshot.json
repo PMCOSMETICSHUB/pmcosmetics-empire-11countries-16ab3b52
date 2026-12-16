@@ -1,0 +1,301 @@
+{
+  "schemaVersion": 1,
+  "verifiedAt": "2026-10-09",
+  "verifiedBy": "ops/check_live_surface_registry.py",
+  "canonicalBrand": "PM COSMETICS HUB",
+  "goal": "Synchronize useful verified supporting integrations without opening commercial publication",
+  "infrastructure": {
+    "github": {
+      "repository": "PMCOSMETICSHUB/pmcosmetics-empire-11countries-16ab3b52",
+      "branch": "main",
+      "headCommit": "3d7a96d905afa9949a903088a3a13a03b167dbce",
+      "permissions": "pull/push/triage"
+    },
+    "railway": {
+      "deploymentId": "327aa59d-231f-43f3-adfe-cbadcc2f50a5",
+      "status": "DOWN_APPLICATION_NOT_FOUND",
+      "commit": null,
+      "region": "sfo",
+      "gate": "UNVERIFIED",
+      "runtime": "NOT_REACHABLE",
+      "lastProbe": {
+        "at": "2026-11-19",
+        "urls": [
+          "https://pmcosmetics-empire-11countries-production.up.railway.app/",
+          "https://pmcosmetics-empire-11countries-production.up.railway.app/api/health"
+        ],
+        "httpStatus": 404,
+        "edgeMessage": "Application not found",
+        "conclusion": "Railway's edge has no such application. The Empire currently has no reachable production runtime."
+      },
+      "metrics": {
+        "cpuCurrent": 0.00000775,
+        "cpuAverage": 0.00048212277777777787,
+        "memoryCurrentGb": 0.012128256,
+        "memoryAverageGb": 0.029904110933333335
+      }
+    },
+    "supabase": {
+      "projectRef": "rhozehqlpnmzmknlpmvf",
+      "statusObserved": "ACTIVE_HEALTHY",
+      "sqlAccessible": true,
+      "database": "Postgres 17.11.0.002",
+      "securityAdvisors": [
+        {
+          "level": "WARN",
+          "name": "auth_allow_anonymous_sign_ins",
+          "count": 3
+        },
+        {
+          "level": "WARN",
+          "name": "auth_leaked_password_protection",
+          "count": 1
+        }
+      ],
+      "performanceAdvisors": [
+        {
+          "level": "INFO",
+          "name": "unused_index",
+          "count": 20
+        }
+      ]
+    }
+  },
+  "dataGate": {
+    "productsTotal": 2,
+    "productsActive": 1,
+    "productMasterRecords": 73,
+    "blockedProducts": 73,
+    "blockedByGate": {
+      "Blocked — Identity": 52,
+      "Blocked — Image/Stock": 20,
+      "Blocked — Cost": 1
+    },
+    "physicalInventoryRows": 1,
+    "publishReadyProducts": 0,
+    "commercialPublishGate": "CLOSED",
+    "publishReadySkus": [],
+    "currentCanonicalPublishReady": {
+      "sku": "DERMAELLE007",
+      "gtin": "6223007905060",
+      "pmStock": 48,
+      "costEGP": 260,
+      "evidenceStatus": "BLOCKED_COST",
+      "authorization": "PENDING_AUTHORIZATION_DOCUMENT",
+      "exactImageEvidence": "image_file_verified_sha256_7936edc4 (official store CDN); commercial-use rights pending"
+    }
+  },
+  "channels": {
+    "supabaseCommerceChannels": 26,
+    "supabaseActiveChannels": 3,
+    "channelEvents": 0,
+    "channelOrders": 0,
+    "internalOrders": 0,
+    "verifiedSupportingAccounts": {
+      "windsorFacebook": 3,
+      "windsorGoogleAds": 1,
+      "windsorGoogleBusinessProfile": 1,
+      "shopifyStore": true
+    },
+    "requestedMarketplaceReferenceStaged": 12
+  },
+  "shopify": {
+    "store": "Pmcosmetics",
+    "domain": "pmcosmetics-lgdc2mrf.myshopify.com",
+    "email": "shukrypeter79@gmail.com",
+    "totalProductsObserved": 2612,
+    "commercialPublication": "blocked_by_Evidence_Gate",
+    "draftProductsObserved": 2572,
+    "referenceStaging": "active",
+    "archivedProductsObserved": 40,
+    "activeProductsObserved": 0,
+    "lastDirectAdminRecheck": "2026-11-01",
+    "enumeratedRowsReturned": 1869,
+    "paginationDiscrepancyRows": null,
+    "fullSkuLevelReconciliation": "NOT_CERTIFIED",
+    "countStatus": "MOVING_TARGET — drafts keep being created and no SKU-level reconciliation has ever been certified. Always quote a count with its date.",
+    "shopifyCountHistory": [
+      {
+        "totalProducts": 215,
+        "draft": 140,
+        "archived": 75,
+        "active": 1,
+        "source": "config/operational-run-status-2026-10-03.json",
+        "verifiedAt": "2026-10-04",
+        "verifiedBy": "ops/check_live_surface_registry.py"
+      },
+      {
+        "totalProducts": 1877,
+        "draft": 1847,
+        "archived": 30,
+        "active": 0,
+        "enumeratedRowsReturned": 1869,
+        "paginationDiscrepancyRows": 8,
+        "source": "direct Shopify Admin recheck",
+        "verifiedAt": "2026-10-09",
+        "verifiedBy": "ops/check_live_surfaces_provable.py"
+      },
+      {
+        "totalProducts": 2612,
+        "draft": 2572,
+        "archived": 40,
+        "active": 0,
+        "source": "docs/operations/UNIFIED-AUDIT-2026-11-01.md — newest measurement, supersedes the two above",
+        "verifiedAt": "2026-11-01",
+        "verifiedAt": "2026-11-01",
+        "verifiedBy": "ops/check_live_surface_registry.py"
+      }
+    ],
+    "priceConflict": {
+      "status": "UNRESOLVED",
+      "sku": "DERMAELLE007",
+      "supabaseBasePriceEGP": 239,
+      "shopifyDraftPriceEGP": 138,
+      "recordedCostEGP": 260,
+      "rule": "Do not publish or overwrite either price until the SKU is reconciled against PM cost evidence. Note 239 EGP is already below the 260 EGP cost (−21 EGP/unit before channel, payment, shipping and returns costs), so the 239 figure cannot be approved as-is either."
+    }
+  },
+  "identity": {
+    "provider": "Google/Gmail",
+    "allowedEmails": [
+      "shukrypeter79@gmail.com",
+      "shukrypeter102@gmail.com"
+    ],
+    "portal": "/auth",
+    "googleProviderStatus": "READY_FOR_GOOGLE_CLOUD_CLIENT_CREDENTIALS",
+    "canonicalBrand": "PM COSMETICS HUB",
+    "primaryCommerceDesignEmail": "shukrypeter79@gmail.com",
+    "secondaryEngineeringOperationsEmail": "shukrypeter102@gmail.com",
+    "policy": "Keep primary/secondary roles; do not expand auth allowlist automatically."
+  },
+  "referenceCatalog": {
+    "uniqueProducts": 3218,
+    "categoryRows": 3479,
+    "referenceOnly": true,
+    "source": "AlFouad Pharmacies"
+  },
+  "supportingTools": {
+    "Airtable": "connected",
+    "Notion": "connected_but_free_block_limit_reached_for_new_blocks",
+    "Figma": "active_verified",
+    "Canva": "active_verified",
+    "Monday": "active_verified",
+    "Linear": "active_verified"
+  },
+  "actionPolicy": {
+    "synchronizeOnlyVerifiedSupport": true,
+    "noBulkPublish": true,
+    "noInferredProductData": true,
+    "preserveCommercialGate": true
+  },
+  "canva": {
+    "status": "unverified_no_public_surface",
+    "folderId": "FAHW7imEhgU",
+    "folderUrl": "https://www.canva.com/folder/FAHW7imEhgU",
+    "officialLogoAssetId": "MAHW7s3NYE4",
+    "officialLogoName": "PM COSMETICS HUB — Official Logo",
+    "source": "GitHub public/pmcosmetics-logo.svg"
+  },
+  "notes": [
+    "2026-10-04 identity sync: canonical brand, email roles, and logo asset references unified across GitHub, Airtable, Notion, and Shopify Files. Shopify administrative store label remains Pmcosmetics because the connected Admin API surface exposes no safe shop-name write.",
+    "Reference catalog: 3218 unique products / 3479 category rows.",
+    "Facebook was synchronized in Supabase to verified_windsor and active=true after live Windsor verification.",
+    "Security warning remains: leaked password protection is disabled; no password or secret was stored in GitHub.",
+    "Performance findings are informational unused indexes and were not removed because there is no demonstrated runtime need.",
+    "Requested marketplace set is now centrally staged as 3218 reference products in the Empire registry; external seller publication remains credential/authorization/evidence gated.",
+    "Kenz and Knooz are not yet verified as standalone seller marketplaces; Kenz is publicly observed as a brand on Jumia and Knooz has ambiguous public identity.",
+    "Live sync reconciled 2026-10-04: GitHub main and Railway production both run commit 8de0bd6169a9a283914c547391c4d2408c294cad; Product Evidence Gate has 1 Publish-Ready SKU (DERMAELLE007) and global Commercial Publish Gate remains CLOSED.",
+    "2026-10-07 reconciliation correction: GitHub main is 1b868449956ef34836e6419ebb24b9dd2bb35d4a. Prior recorded runtime SHA 376d50a305204e9a2db8186da64e8e8672a3c348 does not exist in this repository and is therefore not accepted as current runtime evidence.",
+    "2026-10-07 final pre-Pilot recheck: current canonical GitHub main is 3d7a96d905afa9949a903088a3a13a03b167dbce. Railway remains NOT CERTIFIED because no current running SHA and /api/health were independently observed.",
+    "2026-10-09 direct Shopify Admin recheck: exact product count 1,877; 1,847 DRAFT, 30 ARCHIVED, 0 ACTIVE. DERMAELLE007 is DRAFT at 239 EGP with SKU, Shopify image, and recorded inventory 48; do not activate while the Commercial Publish Gate is CLOSED.",
+    "2026-10-09 catalog enumeration control: title-sorted pagination returned 1,869 product rows against exact productsCount 1,877 (8-row discrepancy). Do not certify complete deduplication or readiness until the enumeration gap is resolved; reference catalog 3,218 unique products / 3,479 category rows remains separate from Shopify ingestion."
+  ],
+  "marketplaceReferenceStaging": {
+    "updatedAt": "2026-10-03",
+    "uniqueProducts": 3218,
+    "categoryRows": 3479,
+    "requestedChannels": [
+      "salla",
+      "noon",
+      "amazon_sp",
+      "talabat",
+      "jumia",
+      "temu",
+      "olx_dubizzle_egypt",
+      "take_app",
+      "etsy",
+      "kenz",
+      "knooz",
+      "instashop"
+    ],
+    "liveInsertionPolicy": "reference-staged-until-auth-and-commercial-evidence-pass",
+    "commercialPublishGate": "CLOSED",
+    "manifest": "config/marketplace-insertion-2026-10-03.json",
+    "requestedChannelCount": 12
+  },
+  "windsorHub": {
+    "provider": "Windsor.ai",
+    "workspaceEmail": "shukrypeter79@gmail.com",
+    "connectedVerified": [
+      "facebook",
+      "google_ads",
+      "google_business_profile"
+    ],
+    "authorizationPending": [
+      "shopify",
+      "instagram",
+      "tiktok",
+      "tiktok_shop",
+      "amazon_sp",
+      "google_merchant",
+      "woocommerce",
+      "snapchat"
+    ],
+    "noWindsorConnector": [
+      "salla",
+      "etsy",
+      "temu",
+      "jumia",
+      "talabat",
+      "instashop"
+    ],
+    "supabaseDestinationCredential": "oauth:2481",
+    "dashboard": "https://onboard.windsor.ai/app"
+  },
+  "runtimeVerification": {
+    "historical": {
+      "railwayLatestSuccessDeploymentId": "9c0c72fe-2cb1-4e01-b4c9-71cb68a16f9a",
+      "railwayRuntimeCommit": "376d50a305204e9a2db8186da64e8e8672a3c348",
+      "githubHeadCommit": "376d50a305204e9a2db8186da64e8e8672a3c348",
+      "healthHttp": 200,
+      "commercialGate": "CLOSED",
+      "verifiedAt": "2026-10-05T04:33:53Z",
+      "verifiedBy": "ops/check_live_surfaces_provable.py",
+      "note": "SUPERSEDED: the same Railway host returns edge 404 'Application not found' since 2026-11-19, so this 200 is history, not current state"
+    },
+    "currentSession": {
+      "githubHeadCommit": "3d7a96d905afa9949a903088a3a13a03b167dbce",
+      "railwayRuntimeCommit": null,
+      "healthHttp": 404,
+      "commercialGate": "UNVERIFIED",
+      "verificationStatus": "NOT_REACHABLE_APPLICATION_NOT_FOUND",
+      "checkedAt": "2026-11-19T19:15:00Z",
+      "evidence": "Railway edge returned 404 {code:404, message:'Application not found'} for / and /api/health. Not an application 404: the application is not attached to this domain."
+    },
+    "rule": "A Railway runtime is certified only when its running commit SHA and /api/health response are independently observed."
+  },
+  "salesSurfaces": {
+    "shopify_pos": {
+      "status": "pending_pos_channel_verification",
+      "publicationGate": "CLOSED",
+      "connectedStore": "pmcosmetics-lgdc2mrf.myshopify.com",
+      "liveCatalogProducts": 1877,
+      "note": "Registered for POS planning; no POS-specific app installation detected in Shopify Admin API connection."
+    }
+  },
+  "brandAssets": {
+    "github": "https://github.com/PMCOSMETICSHUB/pmcosmetics-empire-11countries-16ab3b52/blob/main/public/pmcosmetics-logo.svg",
+    "shopify": "https://cdn.shopify.com/s/files/1/1008/2861/0873/files/upload-1791109238239.svg?v=1791109240",
+    "canva": "MAHW7s3NYE4"
+  }
+}

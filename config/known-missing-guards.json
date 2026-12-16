@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "generatedBy": "written by hand on 2026-12-11, enforced by ops/run_brand_guards.py",
+  "whatThisFileIs": "A record of guards that `npm run check:brand` expects but that do not exist anywhere in this repository. It exists so that a missing guard stops being invisible: a guard that cannot run has never checked anything, and a check that is skipped silently is worse than one that fails.",
+  "howItIsEnforced": [
+    "Every guard check:brand names must either run and pass, or be listed here.",
+    "A guard that is absent and NOT listed here fails the build — absence can never be silent.",
+    "A guard that is listed here but is actually present also fails — a stale gap record is its own lie.",
+    "Every gap record must carry declaredOn, reason and fixedBy, so nobody has to guess what it is or what closes it."
+  ],
+  "gaps": [],
+  "gapsRemoved": [
+    {
+      "removedOn": "2026-12-11",
+      "paths": ["ops/sync_logo_hash.py", "ops/check_public_links.py"],
+      "whatTheRecordClaimed": "That both guards were absent from every branch and from the working tree, and that each had to be restored from a byte-identical copy of 3921 and 4095 bytes.",
+      "whyItWasWrong": "Both files are tracked and present at HEAD in this repository. `git show HEAD:ops/sync_logo_hash.py` and `git show HEAD:ops/check_public_links.py` return their full source, and running each directly passes: sync_logo_hash --check prints 'recorded : every logo hash equals the file — in sync', check_public_links prints 'PASS: every link on a public page is recorded and answering, or is not shown'. The sizes in the record (3921 and 4095) also disagree with the tracked files here (3915 and 4091), so the 'verified copy' was not this file. The absence was a reading of a working tree that had not been handed every file, not a fact about the repository.",
+      "whyRemovedRatherThanKept": "A gap record does not merely document a missing guard: it tells the runner to skip that path. A false record therefore guarantees the guard never runs, which is the exact silent skip this file exists to prevent. With the list empty, any guard the runner cannot find or cannot run fails the build."
+    }
+  ],
+  "stillCannotRunOnThisDevice": {
+    "note": "Not a repository gap and so not recorded as one. Tester's Python has no process support ('[Errno 138] emscripten does not support processes'), so ops/run_brand_guards.py cannot start the guards here even though all three exist and pass when run one by one. On a normal runner the same file passes. This is a limit of the device, not of the repository, and it must not be written down as a missing guard."
+  }
+}

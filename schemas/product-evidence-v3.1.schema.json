@@ -1,0 +1,448 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pmcosmetics.com/schemas/product-evidence-v3.1.json",
+  "title": "PMCOSMETICS Product Evidence",
+  "description": "Core structural contract. Cross-field and policy-dependent rules are enforced by validate_product_evidence.py.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "product",
+    "classification",
+    "gate_decision",
+    "governance"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "3.1"
+    },
+    "package_type": {
+      "type": "string",
+      "const": "PMCOSMETICS_PRODUCT_EVIDENCE"
+    },
+    "metadata": {
+      "type": "object"
+    },
+    "product": {
+      "type": "object",
+      "required": [
+        "product_name",
+        "sku"
+      ],
+      "properties": {
+        "product_name": {
+          "type": "string",
+          "minLength": 3
+        },
+        "sku": {
+          "type": "string",
+          "pattern": "^[A-Z0-9_-]{3,50}$"
+        },
+        "gtin": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^(?:[0-9]{8}|[0-9]{12}|[0-9]{13}|[0-9]{14})$"
+        },
+        "brand": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "manufacturer": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "category": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "subcategory": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "status": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": true
+    },
+    "identity_evidence": {
+      "type": "object"
+    },
+    "gtin_policy": {
+      "type": "object",
+      "properties": {
+        "mandatory_by_default": {
+          "type": "boolean"
+        },
+        "required_for_target_platform": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "target_platform": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": true
+    },
+    "images": {
+      "type": "object",
+      "properties": {
+        "images_verified": {
+          "type": "boolean"
+        },
+        "primary_image": {
+          "type": "object",
+          "properties": {
+            "reference_found": {
+              "type": "boolean"
+            },
+            "reference_path": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^(?:[a-fA-F0-9]{64})?$"
+            },
+            "width": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1
+            },
+            "height": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1
+            },
+            "verification": {
+              "$ref": "#/$defs/verificationStatus"
+            }
+          },
+          "required": [
+            "verification"
+          ],
+          "additionalProperties": true
+        }
+      },
+      "additionalProperties": true
+    },
+    "gtin_verification": {
+      "type": "object",
+      "properties": {
+        "gtin_value": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^(?:[0-9]{8}|[0-9]{12}|[0-9]{13}|[0-9]{14})?$"
+        },
+        "verification_level": {
+          "type": "string",
+          "enum": [
+            "UNVERIFIED",
+            "FORMAT_ONLY",
+            "CHECKSUM_VALID",
+            "BARCODE_SCANNED",
+            "SOURCE_VERIFIED",
+            "FULLY_VERIFIED"
+          ]
+        },
+        "format": {
+          "type": "object",
+          "properties": {
+            "detected_length": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "length_valid": {
+              "type": "boolean"
+            },
+            "numeric_only": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": true
+        },
+        "checksum": {
+          "type": "object",
+          "properties": {
+            "algorithm": {
+              "const": "GS1_MOD10"
+            },
+            "calculated_check_digit": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9]?$"
+            },
+            "actual_check_digit": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9]?$"
+            },
+            "checksum_valid": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": true
+        },
+        "final_verification": {
+          "type": "object",
+          "properties": {
+            "status": {
+              "$ref": "#/$defs/verificationState"
+            },
+            "verified": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "status",
+            "verified"
+          ],
+          "additionalProperties": true
+        }
+      },
+      "additionalProperties": true
+    },
+    "inventory": {
+      "type": "object",
+      "properties": {
+        "available_quantity": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "reserved_quantity": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "damaged_quantity": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "stock_state": {
+          "type": "string",
+          "enum": [
+            "UNKNOWN",
+            "OUT_OF_STOCK",
+            "IN_STOCK",
+            "RESERVED"
+          ]
+        }
+      },
+      "additionalProperties": true
+    },
+    "classification": {
+      "type": "object",
+      "required": [
+        "primary_status",
+        "blockers"
+      ],
+      "properties": {
+        "primary_status": {
+          "type": "string",
+          "enum": [
+            "BLOCKED_IDENTITY",
+            "BLOCKED_IMAGE_STOCK",
+            "BLOCKED_SUPPLIER",
+            "BLOCKED_COST",
+            "READY_FOR_REVIEW",
+            "PUBLISH_READY"
+          ]
+        },
+        "blockers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "secondary_statuses": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "gate_decision": {
+      "type": "object",
+      "required": [
+        "publishable",
+        "gate_status"
+      ],
+      "properties": {
+        "publishable": {
+          "type": "boolean"
+        },
+        "gate_status": {
+          "type": "string",
+          "enum": [
+            "BLOCKED_PENDING_EVIDENCE",
+            "READY_FOR_REVIEW",
+            "PUBLISH_READY"
+          ]
+        }
+      },
+      "additionalProperties": true
+    },
+    "governance": {
+      "type": "object",
+      "required": [
+        "principles"
+      ],
+      "properties": {
+        "principles": {
+          "type": "object",
+          "required": [
+            "evidence_must_reflect_observed_state",
+            "unknown_values_must_be_null",
+            "inferred_values_prohibited",
+            "synthetic_values_prohibited"
+          ],
+          "properties": {
+            "evidence_must_reflect_observed_state": {
+              "const": true
+            },
+            "unknown_values_must_be_null": {
+              "const": true
+            },
+            "inferred_values_prohibited": {
+              "const": true
+            },
+            "synthetic_values_prohibited": {
+              "const": true
+            }
+          },
+          "additionalProperties": true
+        }
+      },
+      "additionalProperties": true
+    },
+    "supplier": {
+      "type": "object"
+    },
+    "cost": {
+      "type": "object"
+    },
+    "ci_validation": {
+      "type": "object"
+    },
+    "audit": {
+      "type": "object"
+    },
+    "verification_summary": {
+      "type": "object"
+    },
+    "score": {
+      "type": "object"
+    },
+    "publishing": {
+      "type": "object"
+    },
+    "required_actions": {
+      "type": "object"
+    },
+    "approval": {
+      "type": "object"
+    }
+  },
+  "$defs": {
+    "verificationState": {
+      "type": "string",
+      "enum": [
+        "NOT_FOUND",
+        "REFERENCE_FOUND",
+        "HASH_VERIFIED",
+        "SOURCE_VERIFIED",
+        "FULLY_VERIFIED"
+      ]
+    },
+    "verificationStatus": {
+      "type": "object",
+      "required": [
+        "status",
+        "verified"
+      ],
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/verificationState"
+        },
+        "verified": {
+          "type": "boolean"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "verified": {
+                "const": true
+              }
+            },
+            "required": [
+              "verified"
+            ]
+          },
+          "then": {
+            "properties": {
+              "status": {
+                "const": "FULLY_VERIFIED"
+              }
+            }
+          }
+        }
+      ],
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": true
+}

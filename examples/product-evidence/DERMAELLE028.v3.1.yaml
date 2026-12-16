@@ -1,0 +1,170 @@
+schema_version: "3.1"
+package_type: "PMCOSMETICS_PRODUCT_EVIDENCE"
+metadata:
+  record_id: "reclIZoMx9pq6pR3W"
+  created_at: "2026-10-05"
+  updated_at: "2026-10-05"
+  source_system: "Product Master"
+  evidence_status: "UNDER_REVIEW"
+product:
+  product_name: "Dermaelle Advanced Retinol Multi-Peptides Serum 30ml"
+  brand: "Dermaelle"
+  manufacturer: null
+  sku: "DERMAELLE028"
+  gtin: null
+  category: "Skincare"
+  subcategory: "Serum"
+  status: "Archived"
+identity_evidence:
+  sku:
+    value: "DERMAELLE028"
+    verification: { status: "REFERENCE_FOUND", verified: false }
+  gtin:
+    value: null
+    verification: { status: "NOT_FOUND", verified: false }
+  brand:
+    value: "Dermaelle"
+    verification: { status: "REFERENCE_FOUND", verified: false }
+  manufacturer:
+    value: null
+    verification: { status: "NOT_FOUND", verified: false }
+gtin_policy:
+  mandatory_by_default: false
+  required_for_target_platform: null
+  target_platform: null
+gtin_verification:
+  gtin_value: null
+  verification_level: "UNVERIFIED"
+  format:
+    detected_length: null
+    length_valid: false
+    numeric_only: false
+  checksum:
+    algorithm: "GS1_MOD10"
+    calculated_check_digit: null
+    actual_check_digit: null
+    checksum_valid: false
+  barcode:
+    barcode_type: null
+    scan_performed: false
+    barcode_scan_result: null
+    barcode_scan_verified: false
+  evidence:
+    source_type: null
+    source_document: null
+    package_photo: null
+    barcode_photo: null
+  final_verification:
+    status: "NOT_FOUND"
+    verified: false
+images:
+  images_verified: false
+  evidence_confidence: { score: 25, level: "REFERENCE_ONLY" }
+  primary_image:
+    reference_found: true
+    reference_path: "drive://1eTlPxA3hBxnNO7aR6qFo70qqRKCjpriY/retiserum box.png"
+    sha256: null
+    width: null
+    height: null
+    verification: { status: "REFERENCE_FOUND", verified: false }
+  gallery:
+    - reference_found: true
+      reference_path: "drive://1eTlPxA3hBxnNO7aR6qFo70qqRKCjpriY/retiserum 45deg.png"
+      sha256: null
+      verification: { status: "REFERENCE_FOUND", verified: false }
+  barcode_image:
+    reference_found: false
+    reference_path: null
+    verification: { status: "NOT_FOUND", verified: false }
+supplier:
+  supplier_name: null
+  supplier_verified: false
+  invoice:
+    invoice_number: null
+    invoice_date: null
+    invoice_file: null
+    verification: { status: "NOT_FOUND", verified: false }
+cost:
+  currency: "EGP"
+  unit_cost: null
+  cost_verified: false
+  verification: { status: "NOT_FOUND", verified: false }
+inventory:
+  stock_state: "UNKNOWN"
+  available_quantity: null
+  reserved_quantity: null
+  damaged_quantity: null
+  stock_verified: false
+  stock_report:
+    file: null
+    verification: { status: "NOT_FOUND", verified: false }
+ci_validation:
+  status: "NOT_EXECUTED"
+  workflow_run_id: null
+  workflow_name: null
+  repository: null
+  completed_at: null
+  passed: false
+audit:
+  no_synthetic_sku: true
+  no_synthetic_gtin: true
+  no_guessed_stock: true
+  no_guessed_cost: true
+  evidence_integrity:
+    sha256_verified: false
+    files_complete: false
+    links_valid: false
+governance:
+  principles:
+    evidence_must_reflect_observed_state: true
+    unknown_values_must_be_null: true
+    inferred_values_prohibited: true
+    synthetic_values_prohibited: true
+    score_cannot_override_blockers: true
+    gate_cannot_open_if_critical_blockers_exist: true
+    verification_requires_traceable_source: true
+verification_summary:
+  sku: { status: "REFERENCE_FOUND" }
+  gtin: { status: "NOT_FOUND" }
+  images: { status: "REFERENCE_FOUND" }
+  supplier: { status: "NOT_FOUND" }
+  inventory: { status: "NOT_FOUND" }
+  cost: { status: "NOT_FOUND" }
+classification:
+  primary_status: "BLOCKED_IMAGE_STOCK"
+  blockers:
+    - "UNVERIFIED_IMAGE_INTEGRITY"
+    - "MISSING_SUPPLIER_INVOICE"
+    - "NO_STOCK_EVIDENCE"
+    - "NO_COST_EVIDENCE"
+  warnings:
+    - "GTIN_NOT_PROVIDED; GTIN is optional until a target platform/category policy requires it."
+  secondary_statuses:
+    - "BLOCKED_SUPPLIER"
+    - "BLOCKED_COST"
+score:
+  calculated_by_engine: true
+  advisory_only: true
+  value: null
+  last_calculated_at: null
+gate_decision:
+  publishable: false
+  gate_status: "BLOCKED_PENDING_EVIDENCE"
+  critical_blockers_present: true
+publishing:
+  gate: "CLOSED"
+  production_access: "READ_ONLY"
+  publication_authorized: false
+required_actions:
+  priority_1:
+    - "Verify the referenced product images and calculate SHA-256 from the actual files."
+  priority_2:
+    - "Upload and verify supplier invoice evidence."
+  priority_3:
+    - "Provide a complete, dated inventory evidence snapshot."
+  priority_4:
+    - "Provide verified unit cost evidence."
+approval:
+  approved_by: null
+  approved_date: null
+  approval_reference: null

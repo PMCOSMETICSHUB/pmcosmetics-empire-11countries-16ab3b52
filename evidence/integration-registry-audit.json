@@ -1,0 +1,36 @@
+{
+  "declared_record_count": 602,
+  "actual_row_count": 602,
+  "count_matches": true,
+  "status_counts_declared": {
+    "MANUS_CATALOG_ONLY": 369,
+    "ZAPIER_DIRECTORY_ONLY": 188,
+    "CATALOG_AND_DIRECTORY_ONLY": 45
+  },
+  "status_counts_actual": {
+    "MANUS_CATALOG_ONLY": 369,
+    "ZAPIER_DIRECTORY_ONLY": 188,
+    "CATALOG_AND_DIRECTORY_ONLY": 45
+  },
+  "connected_rows": 0,
+  "authorization_required_rows": 602,
+  "unique_apps": 602,
+  "rows_with_retired_phone": 0,
+  "rows_with_approved_phone": 602,
+  "unique_phone_numbers": [
+    "201203151461"
+  ],
+  "sample_store_urls": [
+    "https://pmcosmetics-empire-11countries-production.up.railway.app/"
+  ],
+  "sources": [
+    "Zapier App Directory",
+    "Zapier Help Apps Directory",
+    "PM Cosmetics Empire production store",
+    "PM Cosmetics Empire GitHub repository"
+  ],
+  "verdict": "NOT_AN_INTEGRATION_INVENTORY — a discovery catalogue of app names. Nothing in it is authorised, connected, or verified.",
+  "problems": [
+    "0 of 602 rows are marked connected — this is a directory of app names, not an inventory of integrations the business actually has."
+  ]
+}

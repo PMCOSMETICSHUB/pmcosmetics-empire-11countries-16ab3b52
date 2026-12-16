@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 1,
+  "createdAt": "2026-11-29",
+  "purpose": "One ledger for every project outside the canonical repository: where it goes, whether it actually got there, and what still needs a decision. The owner asked to merge everything into one operation; a merge that is claimed but not made is worse than no merge, so every 'merged' row names real paths and ops/check_merge_ledger.py fails when one is missing.",
+  "statuses": {
+    "merged": "The code now lives in the canonical repository at targetPaths. All of them must exist.",
+    "superseded": "The canonical repository already implements this better; the original is kept only as history.",
+    "pending-owner-decision": "A real code merge, not a copy. Needs a choice only the owner can make.",
+    "blocked-readonly": "The source folder cannot be read in this app, so nothing inside it is known.",
+    "unrelated": "Not part of the commerce estate; it stays where it is."
+  },
+  "components": [
+    {
+      "id": "b2b-distribution-pack",
+      "source": "04P2G4_M1E-_W6Keu-BLS (PMCOSMETICS Merchant Distribution)",
+      "what": "Standard-library-only generator of per-distributor wholesale packs; fail-closed on the same evidence gates.",
+      "status": "merged",
+      "targetPaths": [
+        "ops/b2b/README.md",
+        "ops/b2b/src/pmcosmetics_distribution.py",
+        "ops/b2b/src/run_all.py",
+        "ops/b2b/src/preflight.py",
+        "ops/b2b/data/commercial-rules.json",
+        "ops/b2b/data/catalog-groups.json",
+        "ops/b2b/tests/test_gate.py"
+      ],
+      "verifiedBy": "ops/b2b/tests/test_gate.py — run in the source repository (7 ready / 5 blocked, checksum and GTIN assertions hold). The merged copy is byte-identical; the app's run sandbox cannot see ops/b2b/src because of its file limit, so the merged copy is exercised by CI, not by hand.",
+      "caveat": "ops/b2b/data/products.csv is declared fixture data, not the real catalog. Its preflight says REAL_CATALOG_NOT_IMPORTED until a real Odoo/Shopify export replaces it."
+    },
+    {
+      "id": "airtable-contract-checks",
+      "source": "xJmOQOvz8WzTP3VuD8Nwj (Review Checks)",
+      "what": "Pure-Python Airtable mapping contract: pagination, 403 handling, price coercion, image-link rejection.",
+      "status": "merged",
+      "targetPaths": [
+        "tests/airtable/checks/airtable_contract.py",
+        "tests/airtable/checks/run_airtable.py"
+      ],
+      "verifiedBy": "tests/airtable/checks/run_airtable.py — 7/7 sync checks pass as merged. The two async checks need a running event loop and are run by `python checks/run_airtable.py` on a full checkout.",
+      "caveat": "The async half (pagination, 403) is not exercised by the app entry point."
+    },
+    {
+      "id": "siri-gateway-candidate-1.0.2",
+      "source": "c8uWWCpKCPZviAm5d841q and 1 other readable copy",
+      "sourceCount": {
+        "readableVerified": 2,
+        "unreadableSameName": 8,
+        "measuredBy": "config/estate-observation-2026-12-08.json — 2 readable entries carry this fingerprint; 8 more folders share the display name 'File Provider Storage' but returned the bookmark error, so nothing inside them was ever read",
+        "earlierClaim": "This row said 'and 8 identical copies'. It was wrong twice over: only 2 copies were readable, and the other 8 were never opened, so 'identical' was an assumption from a folder name. ops/check_merge_ledger.py now refuses a sourceCount whose parts do not add up to the folders on record."
+      },
+      "what": "Standalone Express read-only gateway for Apple Shortcuts.",
+      "status": "superseded",
+      "targetPaths": [
+        "server/siri/index.mjs",
+        "server/siri/shopify-readonly.mjs",
+        "server/siri/audit.mjs",
+        "server/siri/report.mjs"
+      ],
+      "reason": "The canonical server already mounts the same contract as server/siri/*: GET-only, 403 APPROVAL_REQUIRED on every mutating verb, constant-time bearer compare, 503 when unconfigured, rate limited. Its guard ops/check_siri_gateway.py passes. Copying the standalone app in would create a second gateway with its own dependency set, which is the opposite of one operation.",
+      "action": "Do not merge. Delete the 8 duplicate imports when the owner wants the folder clutter gone."
+    },
+    {
+      "id": "pm-ai-swift-starter",
+      "source": "R5C-L4bNlqFNC5jp83CgS and 4 other readable copies",
+      "sourceCount": {
+        "readableVerified": 5,
+        "unreadableSameName": 9,
+        "measuredBy": "config/estate-observation-2026-12-08.json — 5 readable entries carry this fingerprint; 9 more folders share the display name 'Documents' but never resolved",
+        "earlierClaim": "This row said 'and 7 identical copies', implying 8 readable. Five were measured. Identical contents across the rest is unproven because the rest cannot be opened."
+      },
+      "what": "PM_COSMETICS_HUB_PM_AI_Starter Swift package (PMAICore, Segmenter, Siri intents, asset downloader, audit policy).",
+      "status": "pending-owner-decision",
+      "targetPaths": [
+        "ios/PMBeautyAssistantCoreAI",
+        "ios/PMBeautyAssistantFoundationModels"
+      ],
+      "reason": "The canonical repository already holds two Swift packages with overlapping names and no shared Package.swift product. Merging them is a real code merge that changes the app target, not a file copy, and the starter's Siri intents would have to be reconciled with server/siri. Guessing here would produce a package that compiles nowhere.",
+      "action": "Owner picks which package survives, then one Swift package is assembled and built on a Mac."
+    },
+    {
+      "id": "pm-cosmetics-monorepo",
+      "source": "RR0hEJtqHBva8J_TrGplw (PM Cosmetics)",
+      "what": "An earlier monorepo with its own PLAN/PLAN_STATUS/REVIEW and Airtable import.",
+      "status": "superseded",
+      "targetPaths": [],
+      "reason": "Its open items are exactly the ones the canonical gates now enforce (publish gate, evidence, SKU contract, single number). Keeping it as a second source of truth is how the estate accumulated duplicates — five of them measured on 2026-12-08, not the nineteen this line used to claim.",
+      "duplicatesMeasured": {
+        "count": 5,
+        "measuredBy": "config/estate-census-2026-12-08.json — entries with role duplicate-import, each carrying a fingerprint a readable non-duplicate entry also holds",
+        "earlierClaim": "This said 19 duplicates. The 2026-11-29 snapshot did list 19 duplicate-import rows, but 14 of those entries were folders that never opened: they were classified as duplicates from a display name matching a readable folder. A name is not a fingerprint. Unknown is not a duplicate."
+      },
+      "action": "Reference only. Read it for history; never cite it as evidence."
+    },
+    {
+      "id": "pm-cosmetics-hub-exercise",
+      "source": "tAbTs92o84fY_bxIe-Rgx (PM-COSMETICS-HUB)",
+      "what": "GitHub's 'Introduction to GitHub' exercise template.",
+      "status": "unrelated",
+      "targetPaths": [],
+      "reason": "The repository name is the brand but the contents are a tutorial. Nothing to merge."
+    },
+    {
+      "id": "orchestrator-rust-framework",
+      "source": "Kny7VuoDkEnbyxdxK4gS6 (orchestrator)",
+      "what": "A Rust/Android declarative resource-management framework.",
+      "status": "unrelated",
+      "targetPaths": [],
+      "reason": "Third-party framework with PMCosmetics branding patched into its README. Not a commerce asset."
+    },
+    {
+      "id": "unreadable-imports",
+      "source": "26 imported folders the app cannot open",
+      "sourceCount": {
+        "unreadable": 26,
+        "measuredBy": "config/estate-observation-2026-12-08.json — list_items() called by id on all 46 entries, 26 returned the bookmark error",
+        "earlierClaim": "This row said 12. Twelve was the count of entries that failed on first measurement; the other fourteen were never re-asked until 2026-12-08."
+      },
+      "what": "unknown",
+      "status": "blocked-readonly",
+      "targetPaths": [],
+      "reason": "Failed to resolve the bookmark — permission denied. Unknown is not empty, and unknown is also not identical to a folder that happens to share its name. Nothing may be merged from, counted as a copy of, or deleted on the strength of a folder nobody can read.",
+      "action": "Re-import the folders from Files, then re-run ops/rebuild_estate_census.py --write and ops/check_estate_inventory.py."
+    }
+  ],
+  "mergeRule": "A component reaches the canonical repository by being copied to a named target path and then exercised by a check that runs in CI. A component that is only described is not merged. A component whose target paths do not exist is not merged, whatever the ledger says."
+}

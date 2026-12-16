@@ -1,0 +1,109 @@
+{
+  "generatedBy": "ops/unify_brand_surface.py",
+  "schemaVersion": 1,
+  "brandName": "PM COSMETICS HUB",
+  "logo": {
+    "asset": "/pmcosmetics-logo.svg",
+    "favicon": "/favicon.svg",
+    "faviconIdenticalToLogo": true,
+    "icons": [
+      "/pm-icon-180.png",
+      "/pm-icon-192.png",
+      "/pm-icon-512.png"
+    ]
+  },
+  "colors": {
+    "gold": "#D4AF37",
+    "black": "#0A0A0A"
+  },
+  "manifest": "public/site.webmanifest",
+  "pages": [
+    {
+      "page": "public/ai-beauty-assistant.html",
+      "icon": true,
+      "apple": true,
+      "manifest": true,
+      "logo": true,
+      "canonicalName": true
+    },
+    {
+      "page": "public/auth.html",
+      "icon": true,
+      "apple": true,
+      "manifest": true,
+      "logo": true,
+      "canonicalName": true
+    },
+    {
+      "page": "public/business-profile.html",
+      "icon": true,
+      "apple": true,
+      "manifest": true,
+      "logo": true,
+      "canonicalName": true
+    },
+    {
+      "page": "public/catalog.html",
+      "icon": true,
+      "apple": true,
+      "manifest": true,
+      "logo": true,
+      "canonicalName": true
+    },
+    {
+      "page": "public/index.html",
+      "icon": true,
+      "apple": true,
+      "manifest": true,
+      "logo": true,
+      "canonicalName": true
+    },
+    {
+      "page": "public/ops/connections.html",
+      "icon": true,
+      "apple": true,
+      "manifest": true,
+      "logo": true,
+      "canonicalName": true
+    },
+    {
+      "page": "public/ops/dashboard.html",
+      "icon": true,
+      "apple": true,
+      "manifest": true,
+      "logo": true,
+      "canonicalName": true
+    },
+    {
+      "page": "public/ops/master-control.html",
+      "icon": true,
+      "apple": true,
+      "manifest": true,
+      "logo": true,
+      "canonicalName": true
+    },
+    {
+      "page": "public/reference-catalog.html",
+      "icon": true,
+      "apple": true,
+      "manifest": true,
+      "logo": true,
+      "canonicalName": true
+    }
+  ],
+  "pagesTotal": 9,
+  "pagesMissingWiring": [],
+  "filesRewrittenForName": [],
+  "filesRewrittenForIcons": [
+    "public/ai-beauty-assistant.html",
+    "public/auth.html",
+    "public/business-profile.html",
+    "public/catalog.html",
+    "public/index.html",
+    "public/ops/connections.html",
+    "public/ops/dashboard.html",
+    "public/ops/master-control.html",
+    "public/reference-catalog.html"
+  ],
+  "unified": true
+}

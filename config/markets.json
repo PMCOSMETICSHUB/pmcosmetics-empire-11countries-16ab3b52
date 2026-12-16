@@ -1,5 +1,5 @@
 {
-  "brand": "PM Cosmetics Hub",
+  "brand": "PM COSMETICS HUB",
   "version": "1.0.0",
   "markets": [
     {
@@ -14,7 +14,12 @@
       "status": "active",
       "population": 104000000,
       "ecommercePotential": "high",
-      "channels": ["instagram", "whatsapp", "shopify", "local"]
+      "channels": [
+        "instagram",
+        "whatsapp",
+        "shopify",
+        "local"
+      ]
     },
     {
       "id": "SA",
@@ -28,7 +33,12 @@
       "status": "active",
       "population": 36000000,
       "ecommercePotential": "very_high",
-      "channels": ["instagram", "whatsapp", "shopify", "local"]
+      "channels": [
+        "instagram",
+        "whatsapp",
+        "shopify",
+        "local"
+      ]
     },
     {
       "id": "AE",
@@ -42,7 +52,13 @@
       "status": "active",
       "population": 9890000,
       "ecommercePotential": "very_high",
-      "channels": ["instagram", "whatsapp", "shopify", "amazon", "local"]
+      "channels": [
+        "instagram",
+        "whatsapp",
+        "shopify",
+        "amazon",
+        "local"
+      ]
     },
     {
       "id": "KW",
@@ -56,7 +72,12 @@
       "status": "active",
       "population": 4270000,
       "ecommercePotential": "high",
-      "channels": ["instagram", "whatsapp", "shopify", "local"]
+      "channels": [
+        "instagram",
+        "whatsapp",
+        "shopify",
+        "local"
+      ]
     },
     {
       "id": "QA",
@@ -70,7 +91,12 @@
       "status": "active",
       "population": 2881000,
       "ecommercePotential": "high",
-      "channels": ["instagram", "whatsapp", "shopify", "local"]
+      "channels": [
+        "instagram",
+        "whatsapp",
+        "shopify",
+        "local"
+      ]
     },
     {
       "id": "BH",
@@ -84,7 +110,12 @@
       "status": "active",
       "population": 1701000,
       "ecommercePotential": "medium",
-      "channels": ["instagram", "whatsapp", "shopify", "local"]
+      "channels": [
+        "instagram",
+        "whatsapp",
+        "shopify",
+        "local"
+      ]
     },
     {
       "id": "OM",
@@ -98,7 +129,12 @@
       "status": "active",
       "population": 5107000,
       "ecommercePotential": "medium",
-      "channels": ["instagram", "whatsapp", "shopify", "local"]
+      "channels": [
+        "instagram",
+        "whatsapp",
+        "shopify",
+        "local"
+      ]
     },
     {
       "id": "JO",
@@ -112,7 +148,12 @@
       "status": "active",
       "population": 10203000,
       "ecommercePotential": "medium",
-      "channels": ["instagram", "whatsapp", "shopify", "local"]
+      "channels": [
+        "instagram",
+        "whatsapp",
+        "shopify",
+        "local"
+      ]
     },
     {
       "id": "PS",
@@ -126,7 +167,11 @@
       "status": "active",
       "population": 5176000,
       "ecommercePotential": "medium",
-      "channels": ["instagram", "whatsapp", "local"]
+      "channels": [
+        "instagram",
+        "whatsapp",
+        "local"
+      ]
     },
     {
       "id": "LB",
@@ -140,7 +185,12 @@
       "status": "active",
       "population": 6825000,
       "ecommercePotential": "medium",
-      "channels": ["instagram", "whatsapp", "shopify", "local"]
+      "channels": [
+        "instagram",
+        "whatsapp",
+        "shopify",
+        "local"
+      ]
     },
     {
       "id": "IR",
@@ -154,7 +204,10 @@
       "status": "active",
       "population": 88550000,
       "ecommercePotential": "high",
-      "channels": ["instagram", "local"]
+      "channels": [
+        "instagram",
+        "local"
+      ]
     }
   ],
   "rules": {
@@ -163,6 +216,7 @@
     "inventory_requires_validation": true,
     "prices_require_verification": true
   },
-  "canonical_name": "PM Cosmetics Hub",
-  "homepage": "https://pmcosmetics.github.io/pmcosmetics-empire-11countries"
+  "canonical_name": "PM COSMETICS HUB",
+  "homepage": null,
+  "homepageNote": "No live public homepage exists. GitHub Pages https://pmcosmetics.github.io/pmcosmetics-empire-11countries returns 404 (verified 2026-11-21) and the Railway host returns Railway-edge 404. Do not publish a homepage URL until one resolves."
 }

@@ -1,0 +1,13 @@
+sku,name,category,gtin,pm_stock,pm_cost_egp,image_evidence_url,source_type,authorization_status,status,publish_gate
+PM-SK01,سيروم فيتامين سي 30 مل,سيروم,6221039412341,480,95,https://cdn.pmcosmetics.example/img/PM-SK01.jpg,PM Owned Brand,Required:Verified,Active,Publish-Ready
+PM-SK02,كريم مرطب ليلي 50 مل,كريم,6221039412358,600,110,https://cdn.pmcosmetics.example/img/PM-SK02.jpg,PM Owned Brand,Required:Verified,Active,Publish-Ready
+PM-SK03,غسول وجه بالنياسيناميد 200 مل,غسول,6221039412365,240,70,https://cdn.pmcosmetics.example/img/PM-SK03.jpg,PM Owned Brand,Required:Verified,Active,Publish-Ready
+PM-HR01,شامبو تغذية بالكيراتين 400 مل,شامبو,6221039412372,720,85,https://cdn.pmcosmetics.example/img/PM-HR01.jpg,PM Owned Brand,Required:Verified,Active,Publish-Ready
+PM-HR02,بلسم ترطيب 350 مل,بلسم,6221039412389,360,90,https://cdn.pmcosmetics.example/img/PM-HR02.jpg,PM Owned Brand,Required:Verified,Active,Publish-Ready
+PM-MK01,ماسكارا حجم فوري,ماسكارا,6221039412396,300,60,https://cdn.pmcosmetics.example/img/PM-MK01.jpg,PM Owned Brand,Verified,Active,Publish-Ready
+PM-MK02,أحمر شفاه مطفي,أحمر شفاه,6221039412402,144,45,,Distributor Import,Required,Active,Evidence-Pending
+PM-PR01,عطر أوود,عطر,6221039412419,120,320,https://cdn.pmcosmetics.example/img/PM-PR01.jpg,PM Owned Brand,Required:Verified,Active,Publish-Ready
+PM-SK04,لوشن جسم 250 مل,لوشن,6221039412426,200,55,https://cdn.pmcosmetics.example/img/PM-SK04.jpg,PM Owned Brand,Required:Verified,Active,Publish-Ready
+PM-SK05,تونر حمضي 150 مل,تونر,6221039412433,0,80,https://cdn.pmcosmetics.example/img/PM-SK05.jpg,PM Owned Brand,Required:Verified,Active,Publish-Ready
+PM-SK06,سيروم ليلي 30 مل,سيروم,6221039412440,150,88,https://cdn.pmcosmetics.example/img/PM-SK06.jpg,,Required:Verified,Active,Publish-Ready
+PM-HR03,شامبو ضد القشرة 400 مل,شامبو,6221039412457,90,78,https://cdn.pmcosmetics.example/img/PM-HR03.jpg,PM Owned Brand,Required:Verified,Archived,Publish-Ready

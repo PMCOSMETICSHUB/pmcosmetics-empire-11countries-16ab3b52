@@ -1,0 +1,40 @@
+{
+  "sku": "DERMAELLE007",
+  "channel": "take.app",
+  "market": "EG",
+  "title": "Dermaelle Hyalubalance Sebum Control Cleansing Gel 200ml",
+  "description": null,
+  "image_urls": [
+    "https://cdn.shopify.com/s/files/1/0886/0191/9795/files/hyalubalance_cleanser.png?v=1786540324"
+  ],
+  "price": 239.0,
+  "currency": "EGP",
+  "source_product_id": "reclIZoMx9pq6pR3W",
+  "evidence_status": "IMPLAUSIBLE_COST",
+  "target_currency_explicit": true,
+  "quantity_available": 48,
+  "identity": {
+    "barcode": "6223007905060",
+    "brand": "Dermaelle",
+    "size_or_variant": "200ml"
+  },
+  "publication_blocked": true,
+  "publication_blocked_because": "The price is decided by the owner, but the recorded unit cost is still not a plausible per-unit buy price and the commercial image rights are still unauthorized. Two blockers remain; a price answers neither. This is a draft for owner review, not an approved listing.",
+  "price_is_not_set_on_purpose": null,
+  "proposed_recovery_price_egp": 239.0,
+  "competitive_ceiling_egp": 239.0,
+  "cheapest_observed_egp": 120.0,
+  "observed_market": {
+    "Dermaelle official brand store": 239.0,
+    "Noon Egypt": 219.0,
+    "AlFouad Pharmacies": 145.0,
+    "Dr Dawood Store": 120.0,
+    "Aziz Online wholesale": 145.0
+  },
+  "price_source": {
+    "kind": "OWNER_DECISION",
+    "decidedOn": "2026-12-07",
+    "reason": "Sold at the brand's own published retail, which is also the highest observed market price and therefore the maximum a buyer has any reason to pay a reseller. Chosen because it recovers 11,472 of the 12,480 EGP already spent, versus 0 if the stock is held. It is not a margin decision: at the recorded cost of 260 it still loses 1,008 EGP.",
+    "document": "config/owner-pricing-decisions.json"
+  }
+}

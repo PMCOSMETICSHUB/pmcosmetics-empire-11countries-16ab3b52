@@ -1,0 +1,233 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-11-20",
+  "canonicalBrand": "PM COSMETICS HUB",
+  "purpose": "One registry for every platform the owner named, so that the single-logo / single-number / single-email standard is applied in one place instead of per document.",
+  "identityStandard": {
+    "logoAsset": "public/pmcosmetics-logo.svg",
+    "logoGitBlobSha": "2925616e8a7a6f3e26a39f8e1ee0dd97180765e9",
+    "numberLocal": "01203151461",
+    "numberInternational": "201203151461",
+    "whatsapp": "https://wa.me/201203151461",
+    "email": "shukrypeter79@gmail.com",
+    "rule": "Every platform profile, business listing, developer account, support channel and public storefront shows this logo, this number and this email, and nothing else. Where a platform cannot be changed by API, the change is an explicit task, never an assumption.",
+    "openGateForPublishing": false
+  },
+  "honestStatusKey": {
+    "unified_verified": "The platform already shows the canonical logo/number/email and it was observed, not assumed.",
+    "unified_pending": "The platform should show it and a write surface exists, but the change has not been made.",
+    "declared_only": "The platform is a personal tool account with no Empire profile to brand; the standard applies to the person, not the platform.",
+    "no_write_surface": "No API or admin surface is available from this environment to change the profile.",
+    "not_an_asset": "Not a platform: this is a menu label or an internal function."
+  },
+  "platforms": [
+    {
+      "id": "claude",
+      "label": "Claude (Anthropic)",
+      "category": "ai-assistant",
+      "role": "engineering and document drafting",
+      "connectionStatus": "declared_only",
+      "canApplyAutomatically": false,
+      "identitySurfaces": ["account profile", "workspace name"],
+      "action": "Set the workspace name to PM COSMETICS HUB and the account email to the master Gmail where the plan allows it. No API here changes an Anthropic profile, so this is a manual task.",
+      "note": "This document was produced in a Tester session, not by Claude. The platform is listed because the owner named it; no Claude subscription, seat or entitlement is claimed."
+    },
+    {
+      "id": "openai",
+      "label": "GPT / OpenAI",
+      "category": "ai-assistant",
+      "role": "reasoning, content and API access",
+      "connectionStatus": "no_write_surface",
+      "canApplyAutomatically": false,
+      "identitySurfaces": ["organisation name", "billing email", "API project name"],
+      "action": "Organisation name to PM COSMETICS HUB, billing and owner email to the master Gmail, API project renamed and its key kept server-side only.",
+      "note": "A key probe request exists in the Default collection but the key value is empty; no OpenAI usage, balance or entitlement was verified."
+    },
+    {
+      "id": "grok",
+      "label": "Grok (xAI)",
+      "category": "ai-assistant",
+      "role": "assistant and social listening",
+      "connectionStatus": "declared_only",
+      "canApplyAutomatically": false,
+      "identitySurfaces": ["account profile"],
+      "action": "Profile name and handle aligned to the brand; no Empire connector exists, so this is manual.",
+      "note": "No xAI account, key or entitlement is recorded in this repository."
+    },
+    {
+      "id": "liner",
+      "label": "Liner",
+      "category": "ai-assistant",
+      "role": "research and evidence support",
+      "connectionStatus": "no_write_surface",
+      "canApplyAutomatically": false,
+      "identitySurfaces": ["account profile"],
+      "action": "Evidence-support only. Never a commercial gate. Align the profile name if it is ever used for public output.",
+      "note": "docs/EMPIRE-INTEGRATION-CONTROL-2026-10-08.md records Liner as NOT VERIFIED."
+    },
+    {
+      "id": "manus",
+      "label": "Manus",
+      "category": "ai-agent",
+      "role": "app building and catalog staging",
+      "connectionStatus": "unified_pending",
+      "canApplyAutomatically": false,
+      "identitySurfaces": ["workspace/store https://pmcosmetics-jn8vylmg.manus.space/", "catalog import"],
+      "action": "Storefront and any public output must carry the canonical logo and wa.me/201203151461. Intake is staging only via /api/manus/import.",
+      "note": "The 2,000+ product count is an owner report and has never been machine-verified."
+    },
+    {
+      "id": "meta",
+      "label": "Meta (Facebook / Instagram / WhatsApp)",
+      "category": "social-and-messaging",
+      "role": "paid social, commerce and customer messaging",
+      "connectionStatus": "unified_pending",
+      "canApplyAutomatically": false,
+      "verifiedSurfaces": ["Facebook: 3 ad accounts via Windsor.ai", "Google Ads: 1", "Google Business Profile: 1"],
+      "pendingSurfaces": ["Instagram OAuth", "WhatsApp Business Cloud API credentials", "Meta Business portfolio ownership"],
+      "action": "Facebook Page and Instagram profile must use the canonical logo and the single wa.me number. WhatsApp Business must register 201203151461 as its display number before any template is sent.",
+      "note": "Ad account names observed are 'Peter Shukry' and 'WhatsApp Ad Account', not the brand — those are the real unification gaps."
+    },
+    {
+      "id": "airtable",
+      "label": "Airtable",
+      "category": "data",
+      "role": "Product Master and evidence base",
+      "connectionStatus": "unified_pending",
+      "canApplyAutomatically": false,
+      "identitySurfaces": ["base name", "workspace name", "shared views"],
+      "action": "Base is already 'PM Cosmetics Hub'. Align capitalisation to PM COSMETICS HUB and confirm no public share view leaks evidence.",
+      "note": "73 records; 1 publish-ready. A similarly named Copy base exists and must not be merged blindly."
+    },
+    {
+      "id": "notion",
+      "label": "Notion",
+      "category": "data",
+      "role": "command centre and documentation",
+      "connectionStatus": "unified_pending",
+      "canApplyAutomatically": false,
+      "identitySurfaces": ["workspace name", "workspace icon", "page covers"],
+      "action": "Set the workspace icon to the canonical logo and the workspace name to PM COSMETICS HUB.",
+      "note": "New page creation is blocked by the free block limit on the current plan."
+    },
+    {
+      "id": "apple",
+      "label": "Apple (iCloud / Developer)",
+      "category": "device-and-platform",
+      "role": "device ecosystem, Developer programme, app distribution",
+      "connectionStatus": "no_write_surface",
+      "canApplyAutomatically": false,
+      "identitySurfaces": ["Apple Developer organisation name", "app name and icon", "iCloud shared assets"],
+      "action": "Organisation name in App Store Connect, app icon from the canonical logo, and the master Gmail as the developer contact.",
+      "note": "The iOS packages in this repo cannot be built here (no Xcode). Apple Developer enrolment status was not verified."
+    },
+    {
+      "id": "microsoft",
+      "label": "Microsoft (Outlook / Azure / 365)",
+      "category": "productivity-and-cloud",
+      "role": "operations email and cloud hosting",
+      "connectionStatus": "no_write_surface",
+      "canApplyAutomatically": false,
+      "identitySurfaces": ["tenant display name", "sender display name", "signature"],
+      "action": "Tenant and sender display name to PM COSMETICS HUB, signature carries the single number and the master Gmail.",
+      "note": "An Outlook profile lookup in the 2026-11-01 audit returned a Gmail address; mailbox identity is unresolved and must be clarified before any outbound campaign."
+    },
+    {
+      "id": "orgasoft",
+      "label": "Orgasoft",
+      "category": "unverified",
+      "role": "unknown",
+      "connectionStatus": "no_write_surface",
+      "canApplyAutomatically": false,
+      "identitySurfaces": [],
+      "action": "Identify what this is before it is given any credential or brand asset. No Orgasoft reference exists anywhere in this repository, so nothing is assumed about it.",
+      "note": "Named by the owner on 2026-11-20. Zero prior mention in config/, docs/ or the archive. Not guessed, not invented, not branded."
+    },
+    {
+      "id": "workspace-hub",
+      "label": "Workspace hub",
+      "category": "internal",
+      "role": "internal Empire aggregation surface",
+      "connectionStatus": "not_an_asset",
+      "canApplyAutomatically": true,
+      "identitySurfaces": ["/api/workspace/hub"],
+      "action": "Already serves the canonical brand from config. No separate branding is needed.",
+      "note": "This is a route in this repository, not an external platform."
+    },
+    {
+      "id": "files",
+      "label": "Files",
+      "category": "internal",
+      "role": "repository file store",
+      "connectionStatus": "not_an_asset",
+      "canApplyAutomatically": true,
+      "identitySurfaces": [],
+      "action": "Governed by the logo and asset rules already applied in public/.",
+      "note": "A function, not a platform account."
+    },
+    {
+      "id": "data",
+      "label": "Data",
+      "category": "internal",
+      "role": "catalog, evidence and reference data",
+      "connectionStatus": "not_an_asset",
+      "canApplyAutomatically": true,
+      "identitySurfaces": [],
+      "action": "Governed by the evidence gate.",
+      "note": "A function, not a platform account."
+    },
+    {
+      "id": "backup",
+      "label": "Backup",
+      "category": "internal",
+      "role": "continuity: iCloud sync plus repository history",
+      "connectionStatus": "unified_verified",
+      "canApplyAutomatically": true,
+      "identitySurfaces": ["iCloud sync", "git history"],
+      "action": "Nothing to brand. Tester data syncs through iCloud across the owner's devices; the repository is the durable copy.",
+      "note": "Backup identities shukrypeter72@gmail.com and petershukry67@gmail.com are Notion members only and hold no admin rights."
+    },
+    {
+      "id": "developer",
+      "label": "Developer",
+      "category": "internal",
+      "role": "engineering accounts and CI",
+      "connectionStatus": "unified_pending",
+      "canApplyAutomatically": false,
+      "identitySurfaces": ["GitHub organisation", "GitHub App name", "Railway project"],
+      "action": "GitHub org is PMCOSMETICSHUB and the remote now matches. Remaining: confirm the owning human is shukrypeter79@gmail.com and rename the Railway project to the brand.",
+      "note": "Owner identity for GitHub and Railway is still unconfirmed in every config file."
+    },
+    {
+      "id": "start-now",
+      "label": "Start now",
+      "category": "internal",
+      "role": "launch action",
+      "connectionStatus": "not_an_asset",
+      "canApplyAutomatically": false,
+      "identitySurfaces": [],
+      "action": "Cannot be honoured yet: there is no live production runtime (Railway edge 404) and the commercial gate is CLOSED.",
+      "note": "Launch is blocked by facts, not by branding."
+    },
+    {
+      "id": "after-check",
+      "label": "After check",
+      "category": "internal",
+      "role": "post-change verification",
+      "connectionStatus": "unified_verified",
+      "canApplyAutomatically": true,
+      "identitySurfaces": [],
+      "action": "Implemented as ops/preflight.py plus ops/check_config_consistency.py: the check that runs after every change.",
+      "note": "10/10 checks pass as of 2026-11-20."
+    }
+  ],
+  "summary": {
+    "platformsNamed": 18,
+    "realExternalPlatforms": 11,
+    "unifiedVerified": 1,
+    "unifiedPending": 5,
+    "noWriteSurface": 6,
+    "declaredOnly": 2,
+    "unknownRequiringIdentification": 1
+  }
+}

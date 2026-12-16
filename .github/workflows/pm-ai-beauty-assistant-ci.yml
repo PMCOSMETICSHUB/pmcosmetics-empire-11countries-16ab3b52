@@ -1,0 +1,38 @@
+name: PM AI Beauty Assistant — isolated CI
+
+on:
+  push:
+    branches:
+      - "hackathon/**"
+
+permissions:
+  contents: read
+
+jobs:
+  assistant-build-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Setup Node.js 20
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 20
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Build
+        run: npm run build
+      - name: Validate
+        run: npm run validate
+      - name: Test
+        run: npm test
+      - name: Verify production safeguards remain closed
+        shell: bash
+        run: |
+          test -s dist/build-manifest.json
+          node -e 'const fs=require("fs"); const m=JSON.parse(fs.readFileSync("dist/build-manifest.json","utf8")); if (m.gate !== "CLOSED") throw new Error("Commercial gate must remain CLOSED"); if (m.productsApi !== "503 DATA_INTAKE_LOCKED") throw new Error("Product intake lock evidence is missing"); console.log("Isolated assistant CI verified:", JSON.stringify(m));'

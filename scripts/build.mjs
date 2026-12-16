@@ -5,6 +5,20 @@ const required = [
   "config/markets.json",
   "config/catalog.schema.json",
   "server/index.mjs",
+  "server/siri/index.mjs",
+  "server/siri/shopify-readonly.mjs",
+  "server/siri/report.mjs",
+  "server/siri/audit.mjs",
+  "config/storefront-cosmetics.json",
+  "config/brand-identity.json",
+  "config/reference-catalog.json",
+  "config/auth-identity.json",
+  "config/empire-unified-registry.json",
+  "public/auth.html",
+  "public/reference-catalog.html",
+  "public/pmcosmetics-logo.svg",
+  "public/index.html",
+  "public/catalog-search.mjs",
 ];
 
 for (const file of required) {
@@ -22,6 +36,9 @@ if (!server.includes('app.get("/api/products"')) {
 }
 if (!server.includes("DATA_INTAKE_LOCKED")) {
   throw new Error("Active products API lock is missing");
+}
+if (!server.includes('app.use("/api/siri", siriGateway)')) {
+  throw new Error("Read-only Siri gateway is not mounted");
 }
 
 await mkdir("dist", { recursive: true });

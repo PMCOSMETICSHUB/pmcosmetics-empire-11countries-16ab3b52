@@ -1,0 +1,109 @@
+{
+  "observedAt": "2026-12-10T22:52:39Z",
+  "requiredAnswered": 8,
+  "requiredTotal": 8,
+  "requiredFlaky": [],
+  "attemptsPerHost": 3,
+  "results": [
+    {
+      "url": "https://api.github.com/",
+      "tier": "required",
+      "why": "the canonical repository and every Actions run",
+      "status": 200,
+      "finalUrl": "https://api.github.com/",
+      "ms": 3.0,
+      "attempts": 1,
+      "verdict": "REACHABLE"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/",
+      "tier": "required",
+      "why": "mirror parity and evidence reads",
+      "status": 200,
+      "finalUrl": "https://raw.githubusercontent.com/",
+      "ms": 1259.0,
+      "attempts": 1,
+      "verdict": "REACHABLE"
+    },
+    {
+      "url": "https://pmcosmetics-lgdc2mrf.myshopify.com/",
+      "tier": "required",
+      "why": "the storefront customers reach",
+      "status": 200,
+      "finalUrl": "https://pmcosmetics-lgdc2mrf.myshopify.com/",
+      "ms": 1059.0,
+      "attempts": 1,
+      "verdict": "REACHABLE"
+    },
+    {
+      "url": "https://pmcosmetics-empire-11countries.vercel.app/",
+      "tier": "required",
+      "why": "the one live surface enforcing the gate",
+      "status": 200,
+      "finalUrl": "https://pmcosmetics-empire-11countries.vercel.app/",
+      "ms": 1122.0,
+      "attempts": 1,
+      "verdict": "REACHABLE"
+    },
+    {
+      "url": "https://take.app/pmcosmetics",
+      "tier": "required",
+      "why": "the live ordering store",
+      "status": 200,
+      "finalUrl": "https://take.app/pmcosmetics",
+      "ms": 1032.0,
+      "attempts": 1,
+      "verdict": "REACHABLE"
+    },
+    {
+      "url": "https://rhozehqlpnmzmknlpmvf.supabase.co/auth/v1/settings",
+      "tier": "required",
+      "why": "the primary database and auth",
+      "status": 401,
+      "finalUrl": "https://rhozehqlpnmzmknlpmvf.supabase.co/auth/v1/settings",
+      "ms": 572.0,
+      "attempts": 1,
+      "verdict": "REACHABLE_AUTH_REQUIRED"
+    },
+    {
+      "url": "https://otqhrpbxhxkrhrnjqbba.supabase.co/auth/v1/settings",
+      "tier": "required",
+      "why": "the second live Supabase project, role unknown",
+      "status": 401,
+      "finalUrl": "https://otqhrpbxhxkrhrnjqbba.supabase.co/auth/v1/settings",
+      "ms": 521.0,
+      "attempts": 1,
+      "verdict": "REACHABLE_AUTH_REQUIRED"
+    },
+    {
+      "url": "https://pmcosmetics-jn8vylmg.manus.space/",
+      "tier": "required",
+      "why": "the Manus storefront",
+      "status": 200,
+      "finalUrl": "https://pmcosmetics-jn8vylmg.manus.space/",
+      "ms": 2026.0,
+      "attempts": 1,
+      "verdict": "REACHABLE"
+    },
+    {
+      "url": "https://pmcosmetics-empire-11countries-production.up.railway.app/",
+      "tier": "informational",
+      "why": "recorded 404 — absence already known and expected",
+      "status": 404,
+      "finalUrl": "https://pmcosmetics-empire-11countries-production.up.railway.app/",
+      "ms": 798.0,
+      "attempts": 1,
+      "verdict": "REACHABLE_ABSENT"
+    },
+    {
+      "url": "https://sellercenter.jumia.com.eg/",
+      "tier": "informational",
+      "why": "a marketplace channel",
+      "status": null,
+      "error": "XHRNetworkError",
+      "ms": 256.0,
+      "attempts": 3,
+      "verdict": "UNREACHABLE"
+    }
+  ]
+}

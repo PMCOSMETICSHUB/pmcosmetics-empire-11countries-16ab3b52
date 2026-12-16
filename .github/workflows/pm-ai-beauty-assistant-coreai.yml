@@ -1,0 +1,42 @@
+name: PM AI Beauty Assistant — Core AI package
+
+on:
+  push:
+    branches:
+      - "hackathon/**"
+    paths:
+      - "ios/PMBeautyAssistantCoreAI/**"
+      - "ios/PMBeautyAssistantFoundationModels/**"
+      - ".github/workflows/pm-ai-beauty-assistant-coreai.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "ios/PMBeautyAssistantCoreAI/**"
+      - "ios/PMBeautyAssistantFoundationModels/**"
+      - ".github/workflows/pm-ai-beauty-assistant-coreai.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  coreai-build-test:
+    runs-on: xcode-27
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Show Apple toolchain
+        run: |
+          xcodebuild -version
+          swift --version
+      - name: Build isolated Core AI package
+        working-directory: ios/PMBeautyAssistantCoreAI
+        run: swift build
+      - name: Test isolated Core AI package
+        working-directory: ios/PMBeautyAssistantCoreAI
+        run: swift test

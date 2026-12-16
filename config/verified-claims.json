@@ -1,0 +1,23 @@
+{
+  "claimCount": 74,
+  "tally": {
+    "UNRUNNABLE": 66,
+    "NEGATIVE": 8
+  },
+  "filesRead": [
+    "config/account-integration-matrix.json",
+    "config/canonical-state.json",
+    "config/empire-unified-registry.json",
+    "config/gmail-registration-hub-2026-10-03.json",
+    "config/integration-control-plane-2026-10-03.json",
+    "config/live-marketplace-connection-status-2026-10-03.json",
+    "config/live-sync-snapshot.json",
+    "config/operational-run-status-2026-10-03.json",
+    "config/public-links-verified.json",
+    "config/release-batch-01-2026-10-05.json",
+    "config/store-platform-account-registry.json",
+    "config/unified-publication-manifest.json",
+    "config/universal-listing-register-2026-10-05.json"
+  ],
+  "bare": []
+}

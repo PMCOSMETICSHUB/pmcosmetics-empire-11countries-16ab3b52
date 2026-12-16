@@ -1,0 +1,693 @@
+{
+  "scannedFiles": 589,
+  "brand": {
+    "pmcosmetics": {
+      "count": 154,
+      "files": [
+        ".env.example",
+        ".github/workflows/ci.yml",
+        "Copilot  copilot-instructions.md",
+        "Copilot Agent – copilot-agent.json",
+        "README.md",
+        "archive/consolidation/ui-legacy-reference/Footer.reference.tsx",
+        "archive/legacy-Pm/.github/workflows/github",
+        "archive/legacy-Pm/config/catalog.schema.json",
+        "archive/legacy-Pm/services/whatsapp-webhook/package.json",
+        "archive/legacy-Pm/services/whatsapp-webhook/server.js",
+        "archive/legacy-Pmcosmetics-Hub/.env.example",
+        "archive/legacy-Pmcosmetics-Hub/.github/workflows/.github/workflows/pmcosmetics-merge.yml",
+        "archive/legacy-Pmcosmetics-Hub/CONTRIBUTING.md",
+        "archive/legacy-Pmcosmetics-Hub/_rescued/.github/workflows/github",
+        "archive/legacy-Pmcosmetics-Hub/_rescued/README.md",
+        "archive/legacy-Pmcosmetics-Hub/_rescued/package.json",
+        "archive/legacy-Pmcosmetics-Hub/apps/mobile/package.json",
+        "archive/legacy-Pmcosmetics-Hub/apps/web/components/Footer.tsx",
+        "archive/legacy-Pmcosmetics-Hub/apps/web/next.config.js",
+        "archive/legacy-Pmcosmetics-Hub/bash",
+        "archive/legacy-Pmcosmetics-Hub/docker-compose.yml",
+        "archive/legacy-Pmcosmetics-Hub/docs/ARCHITECTURE.md",
+        "archive/legacy-Pmcosmetics-Hub/docs/SETUP.md",
+        "archive/legacy-pmcosmetics-hub-11-countries/README.md",
+        "archive/legacy-pmcosmetics-hub-11-countries/apply_to_pmcosmetics_hub.sh",
+        "archive/legacy-pmcosmetics-hub-11-countries/github",
+        "config/account-integration-matrix.json",
+        "config/account-review-2026-10-14.md",
+        "config/applied-price-corrections.json",
+        "config/auth-identity.json",
+        "config/brand-identity.json",
+        "config/brand-surface-audit.json",
+        "config/brand-surface-state.json",
+        "config/canonical-state.json",
+        "config/catalog.schema.json",
+        "config/company-profile-draft-2026-10-14.md",
+        "config/directory-listing.txt",
+        "config/empire-unified-registry.json",
+        "config/estate-census-2026-12-08.json",
+        "config/estate-census-derived-2026-12-08.json"
+      ]
+    },
+    "PM COSMETICS": {
+      "count": 117,
+      "files": [
+        "README.md",
+        "archive/legacy-Pm/index.html",
+        "archive/legacy-Pmcosmetics-Hub/index.html",
+        "archive/legacy-pmcosmetics-hub-11-countries/index.html",
+        "config/account-integration-matrix.json",
+        "config/brand-identity.json",
+        "config/brand-surface-audit.json",
+        "config/brand-surface-state.json",
+        "config/canonical-state.json",
+        "config/catalog.schema.json",
+        "config/empire-unified-registry.json",
+        "config/estate-census-2026-12-08.json",
+        "config/estate-snapshot-2026-11-29.json",
+        "config/gmail-registration-hub-2026-10-03.json",
+        "config/gtin-verification-v3.2.yaml",
+        "config/instagram-shop-setup-2026-10-05.json",
+        "config/integration-control-plane-2026-10-03.json",
+        "config/live-marketplace-connection-status-2026-10-03.json",
+        "config/live-sync-snapshot.json",
+        "config/live-windsor-status-2026-10-05.json",
+        "config/manus-300-app-integration-plan.json",
+        "config/marketplace-insertion-2026-10-03.json",
+        "config/marketplace-messaging-setup-2026-10-05.json",
+        "config/markets.json",
+        "config/operational-run-status-2026-10-03.json",
+        "config/operations-map.md",
+        "config/platform-identity.json",
+        "config/product-evidence-gate-2026-10-04.json",
+        "config/product-evidence-gate-2026-10-05.json",
+        "config/reference-catalog.json",
+        "config/reference-marketplace-rollout-2026-10-03.json",
+        "config/special-events-2026-10-03.json",
+        "config/store-platform-account-registry.json",
+        "config/storefront-cosmetics.json",
+        "config/template-system.json",
+        "config/unified-publication-manifest.json",
+        "data/catalog/reference-3479/README.md",
+        "data/references/alfouad-cosmetics-catalog/index.json",
+        "data/references/alfouad-store-reference.json",
+        "deployment/04-LAUNCH-CHECKLIST.md"
+      ]
+    },
+    "PM COSMETICS HUB": {
+      "count": 113,
+      "files": [
+        "README.md",
+        "archive/legacy-Pm/index.html",
+        "archive/legacy-Pmcosmetics-Hub/index.html",
+        "archive/legacy-pmcosmetics-hub-11-countries/index.html",
+        "config/account-integration-matrix.json",
+        "config/brand-identity.json",
+        "config/brand-surface-audit.json",
+        "config/brand-surface-state.json",
+        "config/canonical-state.json",
+        "config/catalog.schema.json",
+        "config/empire-unified-registry.json",
+        "config/estate-census-2026-12-08.json",
+        "config/estate-snapshot-2026-11-29.json",
+        "config/gmail-registration-hub-2026-10-03.json",
+        "config/gtin-verification-v3.2.yaml",
+        "config/instagram-shop-setup-2026-10-05.json",
+        "config/integration-control-plane-2026-10-03.json",
+        "config/live-marketplace-connection-status-2026-10-03.json",
+        "config/live-sync-snapshot.json",
+        "config/live-windsor-status-2026-10-05.json",
+        "config/manus-300-app-integration-plan.json",
+        "config/marketplace-insertion-2026-10-03.json",
+        "config/marketplace-messaging-setup-2026-10-05.json",
+        "config/markets.json",
+        "config/operational-run-status-2026-10-03.json",
+        "config/operations-map.md",
+        "config/platform-identity.json",
+        "config/product-evidence-gate-2026-10-04.json",
+        "config/product-evidence-gate-2026-10-05.json",
+        "config/reference-catalog.json",
+        "config/reference-marketplace-rollout-2026-10-03.json",
+        "config/special-events-2026-10-03.json",
+        "config/store-platform-account-registry.json",
+        "config/storefront-cosmetics.json",
+        "config/template-system.json",
+        "config/unified-publication-manifest.json",
+        "data/catalog/reference-3479/README.md",
+        "data/references/alfouad-cosmetics-catalog/index.json",
+        "data/references/alfouad-store-reference.json",
+        "deployment/04-LAUNCH-CHECKLIST.md"
+      ]
+    },
+    "PM Cosmetics": {
+      "count": 103,
+      "files": [
+        ".env.example",
+        ".github/CI-NOTIFICATIONS.md",
+        ".github/copilot-instructions.md",
+        ".github/workflows/actions-smoke-main.yml",
+        ".github/workflows/actions-smoke.yml",
+        ".github/workflows/alibabacloud.yml",
+        ".github/workflows/ci.yml",
+        ".github/workflows/deno.yml",
+        ".github/workflows/docker-image.yml",
+        ".github/workflows/notify-ci-failure.yml",
+        ".github/workflows/python-package-conda.yml",
+        "archive/legacy-Pm/.github/workflows/deploy-pages.yml",
+        "archive/legacy-Pm/.github/workflows/validate.yml",
+        "archive/legacy-Pm/README.md",
+        "archive/legacy-Pm/app/index.html",
+        "archive/legacy-Pm/config/catalog.schema.json",
+        "archive/legacy-Pm/config/markets.json",
+        "archive/legacy-Pm/docs/ADMIN-README.md",
+        "archive/legacy-Pm/docs/DEPLOYMENT-CHECKLIST.md",
+        "archive/legacy-Pm/docs/EMPIRE-OPERATING-SYSTEM.md",
+        "archive/legacy-Pm/docs/ORDERS-SOP.md",
+        "archive/legacy-Pm/docs/WEBHOOK-DEPLOY.md",
+        "archive/legacy-Pm/docs/adapter-contract.md",
+        "archive/legacy-Pm/docs/data-ingestion-status.md",
+        "archive/legacy-Pm/docs/integration-architecture.md",
+        "archive/legacy-Pm/docs/integration-baseline.md",
+        "archive/legacy-Pm/docs/master-source-of-truth.md",
+        "archive/legacy-Pm/docs/openapi/product-master.yaml",
+        "archive/legacy-Pm/docs/operations.md",
+        "archive/legacy-Pm/docs/pm-cosmetics-hub-master-registry.md",
+        "archive/legacy-Pm/feeds/catalog-starter.json",
+        "archive/legacy-Pm/index.html",
+        "archive/legacy-Pm/package.json",
+        "archive/legacy-Pm/pages/admin/config.js",
+        "archive/legacy-Pm/pages/admin/index.html",
+        "archive/legacy-Pm/pages/index.html",
+        "archive/legacy-Pm/scripts/validate.mjs",
+        "archive/legacy-Pm/scripts/validate_catalog.sh",
+        "archive/legacy-Pm/services/adapters/shopify-skeleton/fixtures/product.example.json",
+        "archive/legacy-Pm/services/whatsapp-webhook/server.js"
+      ]
+    },
+    "PM Cosmetics Hub": {
+      "count": 69,
+      "files": [
+        ".env.example",
+        ".github/copilot-instructions.md",
+        ".github/workflows/actions-smoke-main.yml",
+        ".github/workflows/actions-smoke.yml",
+        ".github/workflows/alibabacloud.yml",
+        ".github/workflows/ci.yml",
+        ".github/workflows/deno.yml",
+        ".github/workflows/docker-image.yml",
+        ".github/workflows/notify-ci-failure.yml",
+        ".github/workflows/python-package-conda.yml",
+        "archive/legacy-Pm/.github/workflows/deploy-pages.yml",
+        "archive/legacy-Pm/.github/workflows/validate.yml",
+        "archive/legacy-Pm/README.md",
+        "archive/legacy-Pm/app/index.html",
+        "archive/legacy-Pm/config/catalog.schema.json",
+        "archive/legacy-Pm/config/markets.json",
+        "archive/legacy-Pm/docs/EMPIRE-OPERATING-SYSTEM.md",
+        "archive/legacy-Pm/docs/data-ingestion-status.md",
+        "archive/legacy-Pm/docs/integration-architecture.md",
+        "archive/legacy-Pm/docs/integration-baseline.md",
+        "archive/legacy-Pm/docs/operations.md",
+        "archive/legacy-Pm/index.html",
+        "archive/legacy-Pm/package.json",
+        "archive/legacy-Pm/scripts/validate.mjs",
+        "archive/legacy-Pm/supabase/migrations/006_product_master.README.md",
+        "archive/legacy-Pmcosmetics-Hub/index.html",
+        "archive/legacy-nextjs-boilerplate/app/layout.tsx",
+        "archive/legacy-nextjs-boilerplate/app/page.tsx",
+        "archive/legacy-pmcosmetics-hub-11-countries/README.md",
+        "archive/legacy-pmcosmetics-hub-11-countries/index.html",
+        "config/brand-identity.json",
+        "config/brand-surface-audit.json",
+        "config/catalog.schema.json",
+        "config/company-profile-draft-2026-10-14.md",
+        "config/operations-map.md",
+        "config/owner-pricing-decisions.json",
+        "config/platform-identity.json",
+        "config/store-platform-account-registry.json",
+        "data/products/staging-evidence.json",
+        "deployment/04-LAUNCH-CHECKLIST.md"
+      ]
+    },
+    "Pmcosmetics": {
+      "count": 64,
+      "files": [
+        "README.md",
+        "archive/consolidation/ui-legacy-reference/README.md",
+        "archive/legacy-Pm/docs/ADMIN-README.md",
+        "archive/legacy-Pm/docs/integration-architecture.md",
+        "archive/legacy-Pm/docs/integration-baseline.md",
+        "archive/legacy-Pm/docs/master-source-of-truth.md",
+        "archive/legacy-Pm/docs/pm-cosmetics-hub-master-registry.md",
+        "archive/legacy-Pmcosmetics-Hub/.github/steps/1-create-a-branch.md",
+        "archive/legacy-Pmcosmetics-Hub/.github/steps/2-commit-a-file.md",
+        "archive/legacy-Pmcosmetics-Hub/.github/steps/3-open-a-pull-request.md",
+        "archive/legacy-Pmcosmetics-Hub/.github/steps/4-merge-your-pull-request.md",
+        "archive/legacy-Pmcosmetics-Hub/README.md",
+        "archive/legacy-pmcosmetics-hub-11-countries/apply_to_pmcosmetics_hub.sh",
+        "config/account-review-2026-10-14.md",
+        "config/empire-unified-registry.json",
+        "config/instagram-shop-setup-2026-10-05.json",
+        "config/integration-control-plane-2026-10-03.json",
+        "config/live-sync-snapshot.json",
+        "config/mirror-parity.json",
+        "config/store-platform-account-registry.json",
+        "config/tracked-files.txt",
+        "data/catalog/reference-3479/README.md",
+        "data/channels/amazon/amazon-eg-listing-batch-01-2026-10-09.json",
+        "deployment/SOURCE-SYNC-MARKER.md",
+        "docs/AMAZON-EG-LISTING-EXECUTION-2026-10-09.md",
+        "docs/ARCHITECTURE.md",
+        "docs/AUDIT-500PLUS-INTAKE-2026-11-21.md",
+        "docs/COMMERCIAL-PUBLISHING-LEDGER.md",
+        "docs/CONTACT-IDENTITY-AR.md",
+        "docs/DEPLOYMENT.md",
+        "docs/DISCOVERABILITY-MEASURED-AR.md",
+        "docs/EMPIRE-MASTER-PLAN-2026-10-07.md",
+        "docs/EMPIRE-SYNC-AUDIT-2026-10-02.md",
+        "docs/ESTATE-INVENTORY-AR.md",
+        "docs/FINAL-REPORT-AR.md",
+        "docs/GITHUB-IDENTITIES-AND-THE-PUSH-AR.md",
+        "docs/INTEGRATIONS.md",
+        "docs/INVENTORY-AR.md",
+        "docs/INVENTORY-IS-NOW-MEASURED-AR.md",
+        "docs/LIVE-SYNC-STATUS-2026-10-05.md"
+      ]
+    },
+    "PMCOSMETICS": {
+      "count": 48,
+      "files": [
+        "config/canonical-state.json",
+        "config/company-profile-draft-2026-10-14.md",
+        "config/empire-unified-registry.json",
+        "config/estate-census-2026-12-08.json",
+        "config/estate-census-derived-2026-12-08.json",
+        "config/estate-observation-2026-12-08.json",
+        "config/estate-snapshot-2026-11-29.json",
+        "config/gtin-verification-v3.2.yaml",
+        "config/live-marketplace-connection-status-2026-10-03.json",
+        "config/live-sync-snapshot.json",
+        "config/merge-ledger.json",
+        "config/operations-map.md",
+        "config/plans-devices-memory.json",
+        "config/platform-identity.json",
+        "config/public-links-verified.json",
+        "config/reference-catalog.json",
+        "config/store-platform-account-registry.json",
+        "docs/APPLE-BUSINESS-AND-THE-FIVE-EMAILS-AR.md",
+        "docs/AUDIT-500PLUS-INTAKE-2026-11-21.md",
+        "docs/CONTACT-IDENTITY-AR.md",
+        "docs/ESTATE-CENSUS-2026-12-08-AR.md",
+        "docs/ESTATE-INVENTORY-AR.md",
+        "docs/ESTATE-REPORT-AR.md",
+        "docs/FINAL-REPORT-AR.md",
+        "docs/GITHUB-IDENTITIES-AND-THE-PUSH-AR.md",
+        "docs/INVENTORY-AR.md",
+        "docs/MIRROR-AUDIT-AR.md",
+        "docs/PUSH-DIAGNOSIS-AR.md",
+        "docs/REPOSITORY-LINKAGE.md",
+        "docs/SESSION-REPAIRS-2026-11-22.md",
+        "docs/UNDISCOVERED-SURFACE-AR.md",
+        "evidence/DERMAELLE007/evidence-record.yaml",
+        "evidence/duplicate-audit.json",
+        "evidence/intake/pmcosmetics-empire-500plus-integration-manifest.json",
+        "evidence/pmcosmetics-empire-500plus-integration-manifest.json",
+        "evidence/session-repairs-2026-11-20.json",
+        "examples/product-evidence/DERMAELLE028.v3.1.yaml",
+        "ops/audit_name_logo.py",
+        "ops/b2b/README.md",
+        "ops/build_inventory_ar.py"
+      ]
+    },
+    "PMCOSMETICSHUB": {
+      "count": 41,
+      "files": [
+        "config/canonical-state.json",
+        "config/company-profile-draft-2026-10-14.md",
+        "config/empire-unified-registry.json",
+        "config/estate-census-2026-12-08.json",
+        "config/estate-observation-2026-12-08.json",
+        "config/estate-snapshot-2026-11-29.json",
+        "config/live-marketplace-connection-status-2026-10-03.json",
+        "config/live-sync-snapshot.json",
+        "config/operations-map.md",
+        "config/plans-devices-memory.json",
+        "config/platform-identity.json",
+        "config/public-links-verified.json",
+        "config/reference-catalog.json",
+        "config/store-platform-account-registry.json",
+        "docs/APPLE-BUSINESS-AND-THE-FIVE-EMAILS-AR.md",
+        "docs/AUDIT-500PLUS-INTAKE-2026-11-21.md",
+        "docs/CONTACT-IDENTITY-AR.md",
+        "docs/ESTATE-CENSUS-2026-12-08-AR.md",
+        "docs/ESTATE-INVENTORY-AR.md",
+        "docs/ESTATE-REPORT-AR.md",
+        "docs/FINAL-REPORT-AR.md",
+        "docs/GITHUB-IDENTITIES-AND-THE-PUSH-AR.md",
+        "docs/INVENTORY-AR.md",
+        "docs/MIRROR-AUDIT-AR.md",
+        "docs/PUSH-DIAGNOSIS-AR.md",
+        "docs/REPOSITORY-LINKAGE.md",
+        "docs/SESSION-REPAIRS-2026-11-22.md",
+        "docs/UNDISCOVERED-SURFACE-AR.md",
+        "evidence/duplicate-audit.json",
+        "evidence/intake/pmcosmetics-empire-500plus-integration-manifest.json",
+        "evidence/pmcosmetics-empire-500plus-integration-manifest.json",
+        "evidence/session-repairs-2026-11-20.json",
+        "ops/audit_name_logo.py",
+        "ops/build_inventory_ar.py",
+        "ops/check_config_consistency.py",
+        "ops/check_estate_inventory.py",
+        "ops/duplicate_audit.py",
+        "public/business-profile.html",
+        "public/catalog.html",
+        "public/reference-catalog.html"
+      ]
+    },
+    "PM-COSMETICS": {
+      "count": 15,
+      "files": [
+        "config/estate-census-2026-12-08.json",
+        "config/estate-census-derived-2026-12-08.json",
+        "config/estate-observation-2026-12-08.json",
+        "config/estate-snapshot-2026-11-29.json",
+        "config/merge-ledger.json",
+        "config/mirror-parity.json",
+        "docs/ESTATE-INVENTORY-AR.md",
+        "docs/ESTATE-REPORT-AR.md",
+        "docs/FINAL-REPORT-AR.md",
+        "docs/GITHUB-IDENTITIES-AND-THE-PUSH-AR.md",
+        "docs/MERGE-AND-CONSOLE-AR.md",
+        "docs/MIRROR-AUDIT-AR.md",
+        "docs/UNDISCOVERED-SURFACE-AR.md",
+        "evidence/duplicate-audit.json",
+        "ops/duplicate_audit.py"
+      ]
+    },
+    "P&M Cosmetics": {
+      "count": 2,
+      "files": [
+        "evidence/duplicate-audit.json",
+        "ops/duplicate_audit.py"
+      ]
+    },
+    "PM Beauty": {
+      "count": 2,
+      "files": [
+        "evidence/duplicate-audit.json",
+        "ops/duplicate_audit.py"
+      ]
+    },
+    "PM Store": {
+      "count": 2,
+      "files": [
+        "evidence/duplicate-audit.json",
+        "ops/duplicate_audit.py"
+      ]
+    }
+  },
+  "emails": {
+    "shukrypeter79@gmail.com": {
+      "count": 120,
+      "files": [
+        ".github/copilot-instructions.md",
+        "README.md",
+        "README.md",
+        "config/account-integration-matrix.json",
+        "config/account-integration-matrix.json",
+        "config/account-review-2026-10-14.md",
+        "config/account-review-2026-10-14.md",
+        "config/account-review-2026-10-14.md",
+        "config/auth-identity.json",
+        "config/auth-identity.json",
+        "config/brand-identity.json",
+        "config/brand-identity.json",
+        "config/brand-identity.json",
+        "config/canonical-state.json",
+        "config/canonical-state.json",
+        "config/company-profile-draft-2026-10-14.md",
+        "config/company-profile-draft-2026-10-14.md",
+        "config/company-profile-draft-2026-10-14.md",
+        "config/empire-unified-registry.json",
+        "config/empire-unified-registry.json"
+      ]
+    },
+    "shukrypeter102@gmail.com": {
+      "count": 41,
+      "files": [
+        "README.md",
+        "config/account-integration-matrix.json",
+        "config/account-integration-matrix.json",
+        "config/account-review-2026-10-14.md",
+        "config/account-review-2026-10-14.md",
+        "config/auth-identity.json",
+        "config/canonical-state.json",
+        "config/company-profile-draft-2026-10-14.md",
+        "config/empire-unified-registry.json",
+        "config/empire-unified-registry.json",
+        "config/empire-unified-registry.json",
+        "config/estate-census-2026-12-08.json",
+        "config/gmail-registration-hub-2026-10-03.json",
+        "config/gmail-registration-hub-2026-10-03.json",
+        "config/live-sync-snapshot.json",
+        "config/live-sync-snapshot.json",
+        "config/marketplace-insertion-2026-10-03.json",
+        "config/operations-map.md",
+        "config/plans-devices-memory.json",
+        "config/plans-devices-memory.json"
+      ]
+    },
+    "git@github.com": {
+      "count": 13,
+      "files": [
+        "archive/legacy-pmcosmetics-hub-11-countries/apply_to_pmcosmetics_hub.sh",
+        "config/estate-census-2026-12-08.json",
+        "config/estate-census-2026-12-08.json",
+        "config/estate-census-2026-12-08.json",
+        "config/estate-census-2026-12-08.json",
+        "config/estate-observation-2026-12-08.json",
+        "config/estate-observation-2026-12-08.json",
+        "config/estate-snapshot-2026-11-29.json",
+        "docs/ESTATE-REPORT-AR.md",
+        "docs/GITHUB-IDENTITIES-AND-THE-PUSH-AR.md",
+        "docs/REPOSITORY-LINKAGE.md",
+        "evidence/duplicate-audit.json",
+        "ops/check_estate_inventory.py"
+      ]
+    },
+    "shukrypeter72@gmail.com": {
+      "count": 13,
+      "files": [
+        "config/account-integration-matrix.json",
+        "config/account-review-2026-10-14.md",
+        "config/company-profile-draft-2026-10-14.md",
+        "config/empire-unified-registry.json",
+        "config/estate-census-2026-12-08.json",
+        "config/operations-map.md",
+        "config/platform-identity.json",
+        "config/store-platform-account-registry.json",
+        "docs/APPLE-BUSINESS-AND-THE-FIVE-EMAILS-AR.md",
+        "docs/CONTACT-IDENTITY-AR.md",
+        "docs/ESTATE-CENSUS-2026-12-08-AR.md",
+        "docs/INVENTORY-AR.md",
+        "evidence/duplicate-audit.json"
+      ]
+    },
+    "petershukry67@gmail.com": {
+      "count": 11,
+      "files": [
+        "config/account-integration-matrix.json",
+        "config/account-review-2026-10-14.md",
+        "config/empire-unified-registry.json",
+        "config/estate-census-2026-12-08.json",
+        "config/operations-map.md",
+        "config/platform-identity.json",
+        "docs/APPLE-BUSINESS-AND-THE-FIVE-EMAILS-AR.md",
+        "docs/CONTACT-IDENTITY-AR.md",
+        "docs/ESTATE-CENSUS-2026-12-08-AR.md",
+        "docs/INVENTORY-AR.md",
+        "evidence/duplicate-audit.json"
+      ]
+    },
+    "vercel-recovery-codes-shukrypeter79@gmail.com.txt": {
+      "count": 9,
+      "files": [
+        "config/estate-census-2026-12-08.json",
+        "config/estate-census-2026-12-08.json",
+        "config/estate-census-2026-12-08.json",
+        "config/estate-snapshot-2026-11-29.json",
+        "config/estate-snapshot-2026-11-29.json",
+        "config/estate-snapshot-2026-11-29.json",
+        "docs/CREDENTIAL-EXPOSURE-2026-12-06.md",
+        "docs/ESTATE-INVENTORY-AR.md",
+        "evidence/duplicate-audit.json"
+      ]
+    },
+    "support@pmcosmetics.com": {
+      "count": 5,
+      "files": [
+        "archive/consolidation/ui-legacy-reference/Footer.reference.tsx",
+        "archive/legacy-Pmcosmetics-Hub/_rescued/README.md",
+        "archive/legacy-Pmcosmetics-Hub/apps/web/components/Footer.tsx",
+        "archive/legacy-Pmcosmetics-Hub/docs/SETUP.md",
+        "evidence/duplicate-audit.json"
+      ]
+    },
+    "bot@pmcosmetics.com": {
+      "count": 5,
+      "files": [
+        "archive/legacy-Pm/.github/workflows/github",
+        "archive/legacy-Pmcosmetics-Hub/.github/workflows/.github/workflows/pmcosmetics-merge.yml",
+        "archive/legacy-Pmcosmetics-Hub/_rescued/.github/workflows/github",
+        "archive/legacy-pmcosmetics-hub-11-countries/github",
+        "evidence/duplicate-audit.json"
+      ]
+    },
+    "example@email.com": {
+      "count": 5,
+      "files": [
+        "archive/legacy-Pmcosmetics-Hub/apps/mobile/screens/LoginScreen.tsx",
+        "archive/legacy-Pmcosmetics-Hub/apps/mobile/screens/RegisterScreen.tsx",
+        "archive/legacy-Pmcosmetics-Hub/apps/web/app/login/page.tsx",
+        "archive/legacy-Pmcosmetics-Hub/apps/web/app/register/page.tsx",
+        "evidence/duplicate-audit.json"
+      ]
+    },
+    "pmcosmeticshub@gmail.com": {
+      "count": 5,
+      "files": [
+        "docs/APPLE-BUSINESS-AND-THE-FIVE-EMAILS-AR.md",
+        "docs/APPLE-BUSINESS-AND-THE-FIVE-EMAILS-AR.md",
+        "docs/APPLE-BUSINESS-AND-THE-FIVE-EMAILS-AR.md",
+        "docs/APPLE-BUSINESS-AND-THE-FIVE-EMAILS-AR.md",
+        "evidence/duplicate-audit.json"
+      ]
+    },
+    "db_cluster-21-09-2026@05-17-54.backup.gz": {
+      "count": 3,
+      "files": [
+        "config/estate-census-2026-12-08.json",
+        "config/estate-snapshot-2026-11-29.json",
+        "evidence/duplicate-audit.json"
+      ]
+    },
+    "petershukry622@gmail.com": {
+      "count": 3,
+      "files": [
+        "docs/APPLE-BUSINESS-AND-THE-FIVE-EMAILS-AR.md",
+        "docs/APPLE-BUSINESS-AND-THE-FIVE-EMAILS-AR.md",
+        "evidence/duplicate-audit.json"
+      ]
+    },
+    "startups@github.com": {
+      "count": 3,
+      "files": [
+        "docs/operations/UNIFIED-AUDIT-2026-11-01.md",
+        "docs/operations/UNIFIED-AUDIT-2026-11-01.md",
+        "evidence/duplicate-audit.json"
+      ]
+    },
+    "strategic-partnerships@canva.com": {
+      "count": 3,
+      "files": [
+        "docs/operations/UNIFIED-AUDIT-2026-11-01.md",
+        "docs/operations/UNIFIED-AUDIT-2026-11-01.md",
+        "evidence/duplicate-audit.json"
+      ]
+    },
+    "cloudstartupsupport@google.com": {
+      "count": 3,
+      "files": [
+        "docs/operations/UNIFIED-AUDIT-2026-11-01.md",
+        "docs/operations/UNIFIED-AUDIT-2026-11-01.md",
+        "evidence/duplicate-audit.json"
+      ]
+    },
+    "team@railway.com": {
+      "count": 3,
+      "files": [
+        "docs/operations/UNIFIED-AUDIT-2026-11-01.md",
+        "docs/operations/UNIFIED-AUDIT-2026-11-01.md",
+        "evidence/duplicate-audit.json"
+      ]
+    },
+    "your_email@gmail.com": {
+      "count": 2,
+      "files": [
+        "archive/legacy-Pmcosmetics-Hub/.env.example",
+        "evidence/duplicate-audit.json"
+      ]
+    },
+    "noreply@pmcosmetics.com": {
+      "count": 2,
+      "files": [
+        "archive/legacy-Pmcosmetics-Hub/.env.example",
+        "evidence/duplicate-audit.json"
+      ]
+    },
+    "root@ssh.railway.app": {
+      "count": 2,
+      "files": [
+        "config/estate-census-2026-12-08.json",
+        "evidence/duplicate-audit.json"
+      ]
+    },
+    "security@pmcosmetics.hub": {
+      "count": 2,
+      "files": [
+        "docs/SECURITY.md",
+        "evidence/duplicate-audit.json"
+      ]
+    },
+    "help-events@supabase.com": {
+      "count": 2,
+      "files": [
+        "docs/operations/UNIFIED-AUDIT-2026-11-01.md",
+        "evidence/duplicate-audit.json"
+      ]
+    },
+    "agent@tester.io": {
+      "count": 2,
+      "files": [
+        "docs/review-2026-10-13-live-catalog.md",
+        "evidence/duplicate-audit.json"
+      ]
+    },
+    "name@example.com": {
+      "count": 2,
+      "files": [
+        "evidence/duplicate-audit.json",
+        "public/auth.html"
+      ]
+    },
+    "i@izs.me": {
+      "count": 2,
+      "files": [
+        "evidence/duplicate-audit.json",
+        "package-lock.json"
+      ]
+    },
+    "example@example.com": {
+      "count": 1,
+      "files": [
+        "evidence/duplicate-audit.json"
+      ]
+    },
+    "tech@pmcosmetics.hub": {
+      "count": 1,
+      "files": [
+        "evidence/duplicate-audit.json"
+      ]
+    }
+  },
+  "logos": {
+    "9e80e9f7388ac82d5f117992b63506dbd5c32d938e47aadf51e47371e6be7c22": [
+      "public/favicon.svg",
+      "public/pmcosmetics-logo.svg"
+    ]
+  },
+  "logoFiles": 25,
+  "duplicateGroups": 6,
+  "duplicateFiles": 8,
+  "wastedBytes": 9609,
+  "caseCollisions": {},
+  "scratchFiles": 0,
+  "scratchSample": []
+}

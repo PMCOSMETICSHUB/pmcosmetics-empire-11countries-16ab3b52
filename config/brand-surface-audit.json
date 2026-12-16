@@ -1,0 +1,156 @@
+{
+  "generatedBy": "ops/audit_name_logo.py",
+  "brandName": "PM COSMETICS HUB",
+  "publicSurface": {
+    "canonicalOccurrences": 59,
+    "deviations": {},
+    "deviationsTotal": 0
+  },
+  "logo": {
+    "lockedArtwork": "public/pmcosmetics-logo.svg",
+    "artwork": [
+      {
+        "file": "public/favicon.svg",
+        "bytes": 1670,
+        "sha": "5dcd34f57ad01d26"
+      },
+      {
+        "file": "public/pm-icon-180.png",
+        "bytes": 23073,
+        "sha": "d7ec7d51a5f83c8c"
+      },
+      {
+        "file": "public/pm-icon-192.png",
+        "bytes": 25178,
+        "sha": "ff6a6f9dc34bba76"
+      },
+      {
+        "file": "public/pm-icon-512.png",
+        "bytes": 106083,
+        "sha": "6d0b9490a6fb48ae"
+      },
+      {
+        "file": "public/pmcosmetics-logo.svg",
+        "bytes": 1670,
+        "sha": "5dcd34f57ad01d26"
+      }
+    ],
+    "pageReferences": {
+      "/favicon.svg": [
+        "public/ai-beauty-assistant.html",
+        "public/auth.html",
+        "public/business-profile.html",
+        "public/catalog.html",
+        "public/index.html",
+        "public/ops/connections.html",
+        "public/ops/dashboard.html",
+        "public/ops/master-control.html",
+        "public/reference-catalog.html"
+      ],
+      "/pm-icon-180.png": [
+        "public/ai-beauty-assistant.html",
+        "public/auth.html",
+        "public/business-profile.html",
+        "public/catalog.html",
+        "public/index.html",
+        "public/ops/connections.html",
+        "public/ops/dashboard.html",
+        "public/ops/master-control.html",
+        "public/reference-catalog.html"
+      ],
+      "/pm-icon-192.png": [
+        "public/ai-beauty-assistant.html",
+        "public/auth.html",
+        "public/business-profile.html",
+        "public/catalog.html",
+        "public/index.html",
+        "public/ops/connections.html",
+        "public/ops/dashboard.html",
+        "public/ops/master-control.html",
+        "public/reference-catalog.html"
+      ],
+      "/pmcosmetics-logo.svg": [
+        "public/auth.html",
+        "public/business-profile.html",
+        "public/catalog.html",
+        "public/index.html",
+        "public/ops/dashboard.html",
+        "public/ops/master-control.html",
+        "public/reference-catalog.html"
+      ]
+    },
+    "vectorEmblems": [
+      "/favicon.svg",
+      "/pmcosmetics-logo.svg"
+    ],
+    "vectorMismatch": []
+  },
+  "pages": [
+    {
+      "page": "public/ai-beauty-assistant.html",
+      "icon": true,
+      "apple": true,
+      "manifest": true
+    },
+    {
+      "page": "public/auth.html",
+      "icon": true,
+      "apple": true,
+      "manifest": true
+    },
+    {
+      "page": "public/business-profile.html",
+      "icon": true,
+      "apple": true,
+      "manifest": true
+    },
+    {
+      "page": "public/catalog.html",
+      "icon": true,
+      "apple": true,
+      "manifest": true
+    },
+    {
+      "page": "public/index.html",
+      "icon": true,
+      "apple": true,
+      "manifest": true
+    },
+    {
+      "page": "public/ops/connections.html",
+      "icon": true,
+      "apple": true,
+      "manifest": true
+    },
+    {
+      "page": "public/ops/dashboard.html",
+      "icon": true,
+      "apple": true,
+      "manifest": true
+    },
+    {
+      "page": "public/ops/master-control.html",
+      "icon": true,
+      "apple": true,
+      "manifest": true
+    },
+    {
+      "page": "public/reference-catalog.html",
+      "icon": true,
+      "apple": true,
+      "manifest": true
+    }
+  ],
+  "unwiredPages": [],
+  "lockedArtworkNotes": [
+    "public/favicon.svg: byte-locked copy of public/pmcosmetics-logo.svg, desc says 'PM Cosmetics Hub'",
+    "public/pmcosmetics-logo.svg: byte-locked copy of public/pmcosmetics-logo.svg, desc says 'PM Cosmetics Hub'"
+  ],
+  "workingFileNotes": {
+    "PM Cosmetics Hub": 17,
+    "PM Cosmetics": 35,
+    "P.M Cosmetics": 3
+  },
+  "unified": true,
+  "failures": []
+}

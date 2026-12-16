@@ -1,0 +1,136 @@
+{
+  "brandName": "PM COSMETICS HUB",
+  "logo": {
+    "asset": "/pmcosmetics-logo.svg",
+    "alt": "PM COSMETICS HUB",
+    "concept": "Golden PM monogram + circle on transparent background"
+  },
+  "phones": {
+    "primary": {
+      "local": "01203151461",
+      "international": "201203151461",
+      "wa": "https://wa.me/201203151461",
+      "roles": ["calls", "whatsapp"]
+    },
+    "catalog": {
+      "local": "01055655649",
+      "international": "201055655649",
+      "wa": "https://wa.me/201055655649",
+      "roles": ["whatsapp"],
+      "notCalls": true,
+      "note": "Owner decision 2026-12-07: the catalog WhatsApp line. WhatsApp only — it never takes voice calls, and it is not the master controller. It was retired on 2026-11-18 and un-retired here, so the retirement was wrong, not this entry."
+    }
+  },
+  "additionalContacts": [
+    {
+      "local": "01277981581",
+      "international": "201277981581",
+      "wa": "https://wa.me/201277981581",
+      "roles": ["calls", "whatsapp"],
+      "role": "additional phone contact — calls and enquiries",
+      "notWhatsApp": false,
+      "isSecondaryWhatsApp": true,
+      "notOrdersOrInvoices": true,
+      "note": "Owner decision 2026-12-10: this number is now a contact for BOTH calls and WhatsApp, replacing the 2026-12-07 calls-only entry. What did not change: it is not the master controller and never carries an order, invoice or packaging route — those stay on 01203151461. It is a second way to reach the owner, not a second storefront number, so no public order CTA, no catalog link and no Google/Meta business phone is moved to it."
+    }
+  ],
+  "singleNumberPolicy": {
+    "enforcedAt": "2026-11-18",
+    "source": "owner",
+    "masterController": true,
+    "note": "Every PM Cosmetics Hub property, store, marketplace and domain uses one number only: 01203151461 / 201203151461."
+  },
+  "masterController": {
+    "number": "01203151461",
+    "international": "201203151461",
+    "waLink": "https://wa.me/201203151461",
+    "callLink": "tel:+201203151461",
+    "catalogLink": "https://wa.me/201203151461",
+    "email": "shukrypeter79@gmail.com",
+    "role": "single controlling number: all calls, WhatsApp, catalog, orders, enquiries, marketplaces, storefronts, invoices and packaging",
+    "controlsSurfaces": [
+      "calls",
+      "whatsapp",
+      "whatsapp_catalog",
+      "orders",
+      "enquiries",
+      "returns",
+      "marketplaces",
+      "storefronts",
+      "social_profiles",
+      "google_business_profile",
+      "paid_ads",
+      "invoices",
+      "packaging"
+    ],
+    "aliasesFoldInto": "01203151461",
+    "everyConsumerDerivesFrom": "config/brand-identity.json",
+    "verifiedBy": ["ops/check_approved_numbers.py", "scripts/audit_config_numbers.py"]
+  },
+  "numberAliases": {
+    "_comment": "Every legacy number folds into the single approved number 01203151461. 01277981581 and 01055655649 are approved contacts in their own right and are therefore not aliases.",
+    "01211549000": "01203151461",
+    "01205363249": "01203151461",
+    "01213190660": "01203151461",
+    "01270677739": "01203151461"
+  },
+  "whatsappCatalog": "https://wa.me/201055655649",
+  "policy": {
+    "sameLogoEverywhere": true,
+    "sameBrandNameEverywhere": true,
+    "sameColorsEverywhere": true,
+    "publicWhatsAppCtaNumber": "01203151461",
+    "primaryRole": "owner-confirmed canonical public WhatsApp for orders and enquiries",
+    "retiredNumbers": ["01270677739", "01211549000", "01205363249", "01213190660"],
+    "unRetiredNumbers": ["01055655649"],
+    "unRetiredNote": "01055655649 was recorded as retired on 2026-11-18. The owner stated on 2026-12-07 that it is live for WhatsApp, so it is restored as the catalog WhatsApp line and removed from retiredNumbers. The earlier retirement was wrong.",
+    "masterControllerPointer": "masterController",
+    "approvedNumberRoles": {
+      "01203151461": "master controller — calls and WhatsApp, and the only number for orders, invoices and packaging",
+      "01055655649": "catalog WhatsApp only — never voice calls, never the master controller",
+      "01277981581": "additional contact — calls and WhatsApp enquiries; never the master controller, never an order, invoice or packaging route"
+    },
+    "whatsappNumbers": ["201203151461", "201055655649", "201277981581"],
+    "callNumbers": ["201203151461", "201277981581"],
+    "additionalContactsAreNotRoutes": true,
+    "secondaryWhatsApp": {
+      "numbers": ["201277981581"],
+      "since": "2026-12-10",
+      "source": "owner",
+      "whatItMayDo": "receive WhatsApp enquiries and take calls; be displayed as a second contact",
+      "whatItMayNeverDo": "replace the master on any order, invoice, packaging, catalog or public storefront CTA; be the single-number policy's routing number; appear in a paid ad or business profile as THE number"
+    },
+    "approvedNumbers": ["01203151461", "01055655649", "01277981581"],
+    "approvedBy": "owner",
+    "singleNumberEnforced": true,
+    "samePrimaryWhatsAppEverywhere": true,
+    "primaryEmail": "shukrypeter79@gmail.com",
+    "whatsappShortLinks": {
+      "HJWL7W6ODZFGP1": {
+        "resolvesTo": "201055655649",
+        "status": "VALID_NUMBER_PREFILL_BROKEN",
+        "observedAt": "2026-11-24",
+        "reclassifiedAt": "2026-12-07",
+        "observedFrom": "https://wa.me/message/HJWL7W6ODZFGP1",
+        "note": "When observed on 2026-11-24 this link routed to 01055655649, which the repository then held as retired. The owner has since stated that number is live for WhatsApp, so the number itself is no longer a defect; the link is still broken because it prefills a Railway URL that returns 404. ops/check_wa_links.py forbids shipping it until the prefill is fixed.",
+        "fix": "Regenerate the short link in WhatsApp Business so its prefill is not a 404 URL, then update this record."
+      }
+    },
+    "routingPolicy": "Every phone, WhatsApp, catalog, order and enquiry CTA on every PM property routes to 01203151461 / https://wa.me/201203151461. Every email, form and platform account uses shukrypeter79@gmail.com."
+  },
+  "commercialName": "PM Cosmetics Hub",
+  "tagline": "Empowering Beauty Across 11 Countries",
+  "colors": {
+    "gold": "#D4AF37",
+    "black": "#0A0A0A"
+  },
+  "commerce": {
+    "primaryStore": {
+      "platform": "Shopify",
+      "domain": "pmcosmetics-lgdc2mrf.myshopify.com",
+      "url": "https://pmcosmetics-lgdc2mrf.myshopify.com",
+      "role": "canonical_primary_store"
+    },
+    "policy": "One canonical PM storefront; connected sales channels reuse the approved PM Cosmetics Hub identity and evidence-gated catalog."
+  }
+}

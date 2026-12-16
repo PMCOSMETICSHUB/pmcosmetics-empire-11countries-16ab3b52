@@ -1,0 +1,53 @@
+{
+  "whatThisIs": "The one definition of how a check that did not pass is classified. Read by ops/failure_ledger.py and ops/unified_run.py. It lives here, not in either Python module, because two runners that each carry their own copy of a rule is exactly how the same fact gets two answers — which already happened once in this repository, when one runner called a missing module a failure and the other called it unverified for three checks at the same time.",
+  "whatThisIsNot": "Not a list of checks. The checks are in config/preflight-gate.json. This file only says what a reason MEANS.",
+  "twoKinds": {
+    "ENVIRONMENT": "the check exists and is correct; this runtime could not run it. Nothing is proven and nothing is broken. A full checkout closes it and no edit can.",
+    "DEFECT": "the check ran and a property did not hold. This is the real work, and it is the owner's or the code's to fix."
+  },
+  "whyTheDistinctionMatters": "Merging the two makes a healthy project read as dead. A guard that cannot run is not a guard that failed.",
+  "firstMatchWins": true,
+  "unmatchedBecomes": {
+    "id": "UNEXPLAINED",
+    "kind": "DEFECT",
+    "what": "a failure whose reason no rule recognises",
+    "action": "read the check and state what it is. An unexplained failure is never allowed to be called a pass, and is never folded into a known cause.",
+    "closesWhen": "the reason maps to a declared root"
+  },
+  "emptyReasonBecomes": {
+    "id": "UNEXPLAINED",
+    "kind": "DEFECT",
+    "what": "a check failed with no reason recorded",
+    "action": "make the runner state why, then re-run",
+    "closesWhen": "the reason is known"
+  },
+  "roots": [
+    {
+      "id": "RUNTIME_FILE_OVERLAY",
+      "pattern": "not readable in this runtime",
+      "kind": "ENVIRONMENT",
+      "what": "the Python runtime's file view is partial, so the script exists in the repository but cannot be opened from here",
+      "action": "run the gate on a full checkout (CI or a local clone). No code change is needed or possible.",
+      "actionAr": "شغّل البوابة على مستودع كامل (CI أو نسخة محلية). لا تعديل كود يلزم أو يفيد.",
+      "closesWhen": "one green run of the gate where these checks execute"
+    },
+    {
+      "id": "RUNTIME_MODULE_IMPORT",
+      "pattern": "could not import",
+      "kind": "ENVIRONMENT",
+      "what": "a module of this repository was not handed to the process, so an import fails even though the file exists",
+      "action": "same as the file overlay: run on a full checkout. If it still fails there it is a real import defect, and it moves to DEFECT.",
+      "actionAr": "مثل عمى الملفات: تشغيل على مستودع كامل. لو تكرّر هناك فهو عيب استيراد حقيقي وينتقل إلى DEFECT.",
+      "closesWhen": "one green run where the importing check executes"
+    },
+    {
+      "id": "ASSERTION",
+      "pattern": "",
+      "kind": "DEFECT",
+      "what": "the check ran and a property did not hold",
+      "action": "fix the configuration or the data the check judges — never weaken the check",
+      "actionAr": "أصلح الإعداد أو البيانات التي يحكم عليها الفحص — ولا تُضعف الفحص أبداً.",
+      "closesWhen": "the check runs and passes without being weakened"
+    }
+  ]
+}

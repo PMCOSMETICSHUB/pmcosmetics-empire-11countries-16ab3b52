@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/pm-icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="/pm-icon-180.png">
+<link rel="manifest" href="/site.webmanifest">
+  
+<meta name="theme-color" content="#0a0a0a">
+<meta name="description" content="PM AI Beauty Assistant — مساعد تجميل ذكي متعدد اللغات يعتمد على كتالوج PM الموثق.">
+<title>PM AI Beauty Assistant | PM COSMETICS HUB</title>
+<style>
+:root{color-scheme:dark;--bg:#090909;--panel:#141414;--line:#342d1c;--gold:#d4af37;--cream:#f7f1df;--muted:#b7b0a0}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0%,#3a2e112b,transparent 38%),var(--bg);color:var(--cream);font:16px/1.7 Arial,"Segoe UI",sans-serif}.wrap{width:min(980px,calc(100% - 28px));margin:auto}.top{display:flex;align-items:center;justify-content:space-between;padding:20px 0;border-bottom:1px solid var(--line)}.brand{font-weight:800;letter-spacing:1px;color:var(--gold)}.tag{font-size:12px;color:var(--muted)}.hero{padding:42px 0 25px}.eyebrow{color:var(--gold);font-size:12px;letter-spacing:1px}.hero h1{font-size:clamp(30px,6vw,48px);line-height:1.2;margin:9px 0}.hero p{max-width:700px;color:var(--muted)}.layout{display:grid;grid-template-columns:1fr 300px;gap:18px;align-items:start}.panel{background:linear-gradient(145deg,#191919,#101010);border:1px solid var(--line);border-radius:20px;padding:20px}.messages{min-height:240px;max-height:440px;overflow:auto;display:flex;flex-direction:column;gap:12px}.msg{padding:12px 15px;border-radius:15px;max-width:90%;white-space:pre-wrap}.bot{background:#242116;border:1px solid #51421d;align-self:flex-start}.user{background:#263b33;align-self:flex-end}.consent{margin:12px 0;color:var(--muted);font-size:12px}.consent label{display:flex;gap:8px;align-items:flex-start}.consent input{margin-top:5px;accent-color:var(--gold)}.composer{display:flex;gap:8px;margin-top:15px}.composer input{min-width:0;flex:1;background:#090909;color:white;border:1px solid #49412e;border-radius:12px;padding:13px}.btn{border:0;border-radius:12px;padding:12px 17px;background:var(--gold);color:#111;font-weight:800;cursor:pointer}.btn:disabled{opacity:.5;cursor:wait}.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.chip{background:#111;color:var(--gold);border:1px solid var(--line);border-radius:999px;padding:7px 11px;cursor:pointer;font-size:12px}.side h2{font-size:16px;color:var(--gold);margin-top:0}.side p,.side li{font-size:13px;color:var(--muted)}.status{font-size:12px;color:var(--muted);padding:10px 0;border-top:1px solid var(--line);margin-top:15px}.products{display:grid;gap:9px;margin-top:12px}.product{border:1px solid var(--line);border-radius:12px;padding:12px}.product strong{display:block}.product small{color:var(--muted)}.disclaimer{margin:18px 0 35px;color:#c7bea8;font-size:12px;border-right:3px solid var(--gold);padding:10px 14px;background:#d4af370b}@media(max-width:720px){.layout{grid-template-columns:1fr}.side{order:2}.composer{flex-wrap:wrap}.composer input{flex-basis:100%}}
+</style>
+</head>
+<body><main class="wrap">
+<header class="top"><div class="brand">PM COSMETICS HUB</div><div class="tag">INDIE HACKATHON BUILD · PREVIEW</div></header>
+<section class="hero"><div class="eyebrow">PM AI BEAUTY ASSISTANT</div><h1>اكتشف روتين جمالك بثقة</h1><p>مساعد تجميل عربي/إنجليزي يبحث في المنتجات النشطة الموجودة في كتالوج PM COSMETICS HUB فقط. لا يخمّن الأسعار أو المخزون ولا ينشئ طلبات.</p></section>
+<section class="layout">
+<div class="panel"><div id="messages" class="messages" aria-live="polite"><div class="msg bot">أهلاً بك! أخبرني بما تبحث عنه — مثل مرطب للبشرة الجافة أو واقي شمس. سأبحث في الكتالوج النشط المتاح.</div></div>
+<div class="consent"><label for="model-consent"><input id="model-consent" type="checkbox"> أوافق على إرسال نص سؤالي إلى Meta Model API للحصول على إجابة ذكية. لا تكتب بيانات شخصية أو معلومات صحية حساسة. / I agree to send my question to Meta Model API. Do not include personal or sensitive health information.</label></div>
+<form id="chat" class="composer"><input id="question" maxlength="180" autocomplete="off" placeholder="اكتب سؤالك بالعربية أو الإنجليزية…" aria-label="سؤالك"><button class="btn" id="send">بحث</button></form>
+<div class="chips"><button class="chip" data-q="مرطب">مرطب</button><button class="chip" data-q="واقي شمس">واقي شمس</button><button class="chip" data-q="skincare">Skincare</button><button class="chip" data-q="haircare">Haircare</button></div>
+<div id="products" class="products"></div><div id="status" class="status">جاهز للبحث · وضع القراءة فقط</div></div>
+<aside class="panel side"><h2>كيف يعمل؟</h2><ol><li>يستقبل سؤالك بالعربية أو الإنجليزية.</li><li>يبحث في المنتجات النشطة عبر واجهة القراءة الحالية.</li><li>يعرض النتائج كما وردت من الكتالوج دون اختراع بيانات.</li><li>يترك إتمام الشراء لتدفق المتجر الحالي وتأكيد العميل.</li></ol><h2>حدود النسخة التجريبية</h2><p>واجهة الهاكاثون الحالية هي نموذج أولي للبحث الحواري. يمكن تفعيل Meta Model API في بيئة معاينة منفصلة عبر إعداد MODEL_API_KEY على الخادم فقط. عند غياب المفتاح، يعود المساعد إلى البحث المباشر للقراءة فقط.</p><p>لا توجد كتابة إلى Odoo أو Supabase أو Shopify، ولا تعديل للمخزون أو الأسعار أو الطلبات.</p></aside>
+</section>
+<p class="disclaimer">تنبيه: هذه الأداة للمساعدة في اكتشاف مستحضرات التجميل فقط، وليست تشخيصاً طبياً أو بديلاً عن استشارة طبيب الجلدية. راجع مكونات المنتج وتحذيراته قبل الاستخدام.</p>
+</main>
+<script src="/ai-beauty-assistant.js" defer></script>
+</body></html>

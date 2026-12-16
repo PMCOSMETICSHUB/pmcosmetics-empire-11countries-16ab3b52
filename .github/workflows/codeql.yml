@@ -14,7 +14,6 @@ jobs:
     name: Analyze (${{ matrix.language }})
     runs-on: ${{ (matrix.language == 'swift' && 'macos-latest') || 'ubuntu-latest' }}
     permissions:
-      security-events: write
       packages: read
       actions: read
       contents: read
@@ -38,7 +37,22 @@ jobs:
         languages: ${{ matrix.language }}
         build-mode: ${{ matrix.build-mode }}
 
+    # GitHub Code Security is not enabled for this private repository yet.
+    # Keep analysis active and retain SARIF as a workflow artifact without
+    # attempting an upload that GitHub rejects for this repository.
     - name: Perform CodeQL Analysis
+      id: analyze
       uses: github/codeql-action/analyze@2892aa5e19bbd11bc0cff5427e3b750a04d9e3c2
       with:
         category: "/language:${{matrix.language}}"
+        output: ${{ runner.temp }}/codeql-results
+        upload: never
+
+    - name: Archive CodeQL SARIF results
+      if: success()
+      uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+      with:
+        name: codeql-sarif-${{ matrix.language }}
+        path: ${{ runner.temp }}/codeql-results
+        if-no-files-found: error
+        retention-days: 14

@@ -1,0 +1,67 @@
+{
+  "generated": "2026-11-20",
+  "repository": "PMCOSMETICSHUB/pmcosmetics-empire-11countries",
+  "branch": "fix/ci-verify-evidence",
+  "purpose": "Record of every repair made in this session, so the next session starts from facts instead of suspicions.",
+  "defectsFound": [
+    {
+      "id": "DEF-01",
+      "severity": "critical",
+      "file": "server/index.mjs",
+      "line": 349,
+      "defect": "GET /api/reference/catalog/:category fetched the AlFouad reference pack from raw.githubusercontent.com/Pmcosmetics/pmcosmetics-empire-11countries. That repository is private, so raw.githubusercontent.com always answers 404 (verified twice: owner Pmcosmetics and owner PMCOSMETICSHUB, both HTTP 404). Every category therefore returned 502 REFERENCE_CATALOG_FETCH_FAILED.",
+      "impact": "The whole reference catalog — 3,479 products across 6 categories — was unreachable in the running app.",
+      "fix": "Read the committed JSON from data/references/alfouad-cosmetics-catalog/categories instead of the network. Added the missing node:fs/promises, node:path and node:url imports plus __dirname for ESM. Added a path-escape guard on the requested file name.",
+      "verifiedBy": "ops/verify_reference_catalog_route.py — 6/6 categories resolve, 3,479 products served"
+    },
+    {
+      "id": "DEF-02",
+      "severity": "high",
+      "file": "ops/verify_logo_hash.py",
+      "defect": "The verifier hardcoded the retired hash 54b5af26e1eef35391b702ac266b4ffcae5b45b2 and compared it to the file. Config had already been corrected to 2925616e8a7a6f3e26a39f8e1ee0dd97180765e9, so the verifier reported MISMATCH forever while the repository was actually correct.",
+      "impact": "A guard that can never pass is worse than no guard: it trains the operator to ignore red output.",
+      "fix": "Read the recorded hash from config/account-integration-matrix.json (canonicalLogoSha) and config/platform-identity.json (logoGitBlobSha); fail loudly if no recorded hash exists. A verifier must never carry its own copy of the truth.",
+      "verifiedBy": "ops/verify_logo_hash.py — MATCH across 2 config sources"
+    },
+    {
+      "id": "DEF-03",
+      "severity": "medium",
+      "file": "package.json",
+      "defect": "check:surfaces ran three guards but neither verify_reference_catalog_route.py nor verify_logo_hash.py, so DEF-01 and DEF-02 could regress silently.",
+      "fix": "Both wired into check:surfaces, which is itself part of npm run verify and of the CI job."
+    }
+  ],
+  "notChanged": [
+    {
+      "item": "Commercial publication gate",
+      "state": "CLOSED",
+      "reason": "Closing the gate is the repository's own design control. 'Fix all problems before launch' means removing real defects, not disabling the safety gate. Gate stays CLOSED until the publish-readiness evidence exists."
+    },
+    {
+      "item": "Catalog duplicate removal",
+      "reason": "ops/unify_duplicates.py printed 'APPLIED: removed 13 redundant item(s), 10.6 MB reclaimed', but git status proves the files are still on disk — this sandbox did not persist the deletions. The content findings behind that plan are real and stored in evidence/dedup-plan.json; the deletion itself has NOT happened and must be executed with delete_item after an explicit go-ahead."
+    }
+  ],
+  "guardResults": {
+    "tmpcheck/port_full_validate.py": "0 failed checks across validate -> validate-catalog -> validate-inventory -> template-gate -> verify-evidence",
+    "ops/check_config_consistency.py": "PASS — PM COSMETICS HUB, 01203151461, 73 records (1 ready / 72 blocked), gate CLOSED",
+    "ops/scan_stray_numbers.py": "PASS — 249 files scanned, 14 retirement records exempt, no non-canonical number",
+    "ops/check_live_surface_registry.py": "PASS — 4 surfaces, 2 live, 0 compliant, 2 non-conformant",
+    "ops/check_control_panel_fresh.py": "PASS — 4 surfaces, 23 channels, 9 blockers, gate CLOSED",
+    "ops/verify_reference_catalog_route.py": "PASS — 6 categories, 3,479 products",
+    "ops/verify_logo_hash.py": "PASS — MATCH",
+    "ops/check_edited_syntax.py": "PASS — package.json valid, server imports/route/delimiters sound",
+    "scripts/test_sku_contract.py": "PASS",
+    "scripts/test_integration_rules.py": "PASS",
+    "scripts/sku_integration_contract_check.py": "PASS",
+    "scripts/test_supabase_product_visibility.py": "PASS"
+  },
+  "stillBlockingGoLive": [
+    "Publish-Ready SKUs: 1 (DERMAELLE007, GTIN 6223007905060, 48 units, cost 260 EGP). 72 of 73 records remain blocked on identity or image/stock evidence.",
+    "Shopify: 1,877 products = 1,847 DRAFT, 30 ARCHIVED, 0 ACTIVE. Full SKU reconciliation not certified (8-row enumeration discrepancy).",
+    "OAuth/credentials pending: Instagram, TikTok, TikTok Shop, Amazon SP, Google Merchant, WooCommerce, Snapchat, WhatsApp Business.",
+    "No Windsor connector: Salla, Etsy, Temu, Jumia, Talabat, InstaShop — staged as reference only.",
+    "Production runtime on Railway was unreachable at last check (edge 404); runtimeVerification.currentSession is null.",
+    "Supabase advisories: anonymous sign-ins enabled, leaked-password protection disabled."
+  ]
+}

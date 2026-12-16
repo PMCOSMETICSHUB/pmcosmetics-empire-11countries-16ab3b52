@@ -1,0 +1,123 @@
+{
+  "schemaVersion": 1,
+  "observedAt": "2026-11-29",
+  "observationMethod": "list_repositories() for every repository in the app, then list_items() at the root of each one. Read-only. No file was written on any platform, no network request left the device, nothing was renamed, moved or deleted.",
+  "whatThisIsNot": "This is an observation record, not a claim of ownership verification. A repository appearing here means it is visible in this app under this account. It does not mean the platform-side owner, billing, or access policy was verified.",
+  "counts": {
+    "repositoriesObserved": 46,
+    "readableEntries": 34,
+    "collections": 3,
+    "readableProjects": 31,
+    "unreadable": 12,
+    "canonical": 1,
+    "distinctFingerprints": 10,
+    "note": "46 = 34 readable entries (31 projects + 3 collections) + 12 unreadable folders. The guard recomputes repositoriesObserved from the two lists and fails if it disagrees."
+  },
+  "roleTaxonomy": {
+    "canonical-production": "The one repository that governs production code, CI, deployment and the publish gate.",
+    "duplicate-import": "A second import of a folder that is already represented by another entry. Same root fingerprint. Safe to ignore; never a second source of truth.",
+    "archive-origin": "An imported parent folder (iCloud, Downloads, File Provider) holding mixed personal and project material. Read-only reference.",
+    "component-standalone": "A self-contained component kept outside the canonical repository.",
+    "legacy-or-reference": "Historical or comparison material. Must never override canonical evidence or gates.",
+    "unrelated": "Belongs to a different concern entirely (exercise repo, third-party framework).",
+    "unreadable": "The app could not resolve the folder bookmark, so nothing inside it was observed. Status is unknown, not empty.",
+    "empty": "Observed and genuinely holds nothing.",
+    "collection": "A collection of saved requests/scripts/files, not a filesystem project."
+  },
+  "fingerprints": {
+    "siri-gateway-candidate-1.0.2": {
+      "entries": [".git", "apps", "pm", ".gitignore", "‎⁨العثور على تطبيقات في App Store⁩.shortcut", "‎⁨كل جهات الاتصال⁩.vcf", "catalog-review-all-2612-20261129-c9e4.csv", "Open Fix My Siri.shortcut", "ORGA.GDB", "package 2.json", "package.json", "pm-gateway-merged-1.0.2.zip", "pmcosmetics_odoo_shopify_export_template.csv", "pmcosmetics-mobile-search-files.zip", "pmcosmetics-mobile-search-readonly.patch", "README.md", "tsconfig.json"]
+    },
+    "swift-ai-starter": {
+      "entries": ["App", "LNSResourceManager", "Logs", "PM_COSMETICS_HUB_PM_AI_Starter", "‎⁨جهة اتصال⁩.vcf", "نسخة مضغوطة من Apple_Developer_Program_License_Agreement_7MJ4WNXK5F.pdf", "Additional_Tools_for_Xcode_27.2_Release_Candidate.dmg", "Apple_Developer_Program_License_Agreement_7MJ4WNXK5F.pdf", "cerebro_details.hive", "cerebro_details.lock", "cerebro_iap.hive", "cerebro_iap.lock", "cerebro_waiting_events.hive", "cerebro_waiting_events.lock", "check_app_intents.py", "Command_Line_Tools_27.2.dmg", "contacts.vcf", "default.realm", "Demo_user_script.user.js", "details.hive", "details.lock", "Device Info Report.pdf", "devsnoop_tabs.json", "fix_checks.py", "gpt4_limit_increase_box.hive", "gpt4_limit_increase_box.lock", "gpt4_vision_limits.hive", "gpt4_vision_limits.lock", "Icon_Composer_27.2.dmg", "IntegratingACoreMLModelIntoYourApp.zip", "lint_swift.py", "merge_dupes.py", "message_counts.hive", "message_counts.lock", "mine.imw", "stttimes.hive", "stttimes.lock", "subs_extension.hive", "subs_extension.lock", "syntax_check_siri_swift.py", "TikTokAppEventPersistence.sqlite", "TikTokMonitorEventPersistence.sqlite", "TikTokSKANEventPersistence.sqlite", "VFCoreDataModel.sqlite", "VFCoreDataModel.sqlite-shm", "VFCoreDataModel.sqlite-wal", "ViewingDesktopOrMobileWebContentUsingAWebView.zip", "voice_chat_durations.hive", "voice_chat_durations.lock"]
+    },
+    "pm-hub-two-folder": {
+      "entries": ["pm", "PM COSMETICS HUB-project"]
+    },
+    "canonical-empire": {
+      "entries": [".git", ".devcontainer", ".github", "api", "app", "archive", "build", "config", "data", "deployment", "design-system", "dist", "docs", "evidence", "examples", "hackathon", "ios", "ops", "public", "reports", "schemas", "scripts", "server", "src", "tests", "tmpcheck", "tools", ".env.example", ".gitignore", ".railwayignore", "aduit github", "audit_feed.py", "audit_meds.py", "bash", "Copilot  copilot-instructions.md", "Copilot Agent – copilot-agent.json", "finalize_feed.py", "index.html", "inspect_feed.py", "package-lock.json", "package.json", "README.md", "rebuild_feed.py", "requirements-evidence-validation.txt", "review_excluded.py", "scan_retired_numbers.py", "tsconfig.json", "vercel.json"]
+    },
+    "b2b-distribution-pack": {
+      "entries": [".git", ".github", "data", "docs", "out", "src", "tests", "README.md"]
+    },
+    "github-intro-exercise": {
+      "entries": [".git", ".github", "apps", "docs", ".env.example", ".gitignore", "إنشاء turbo.json", "CONTRIBUTING.md", "docker-compose.yml", "LICENSE", "package.json", "README.md", "scan_retired_numbers.py", "tsconfig.json", "turbo.json"]
+    },
+    "orchestrator-rust-framework": {
+      "entries": [".git", "bpf", "build", "crates", "scripts", "service", "CODE_OF_CONDUCT.md", "CONTRIBUTING.md", "LICENSE", "LICENSE-APACHE", "LICENSE-BSD", "LICENSE-GPL2", "README.md", "SUPPORT.md", "TEST_MAPPING"]
+    },
+    "review-checks": {
+      "entries": [".git", "checks", "IMG_0398.jpg"]
+    },
+    "pm-cosmetics-monorepo": {
+      "entries": [".git", ".github", "apps", "docs", "runs", "scripts", "tools", ".env.example", ".gitignore", "package.json", "PLAN_STATUS.md", "PLAN.md", "README.md", "REVIEW.md"]
+    },
+    "downloads-archive": {
+      "entries": ["OrigamiCraftingADynamicTutorialForAppleIntelligence", "123.xlsx", "931f5eb9-7cf6-4518-803d-3a59012dc4a6%2FExportBlock-61d42bfa-8b6f-450c-82b9-aca9ece4c536.zip", "تصدير سفاري ⁨2026-10-12⁩.zip", "تقرير المعلومات الدقيقة (2026-11-22 إلى 2026-11-28) الإجمالي 2.csv", "تقرير المعلومات الدقيقة (2026-11-22 إلى 2026-11-28) الإجمالي.csv", "عقار تجارى للإيجار في الهرم  دوبيزل مصر (أوليكس).pdf", "‎⁨نسخة دعاية⁩.xlsx", "catalog-review-all-2612-20261129-c9e4.csv", "content_copilot_reference_enterprise-administrators_enterprise-managed-settings_Version2.md", "conversations_2026-09-22_0407.json", "copilot-activity-history.csv", "d934322b-a6a5-4cfd-a367-c809c438a74d.html", "db_cluster-21-09-2026@05-17-54 2.backup.gz", "db_cluster-21-09-2026@05-17-54 3.backup.gz", "db_cluster-21-09-2026@05-17-54.backup.gz", "file.enc.zip", "gh-pr-create-bug.txt", "GitHub-Copilot-darwin-arm64.dmg", "githubcli-archive-keyring.gpg", "Icon_Composer_27.2_beta_2.dmg", "node-v26.7.0-darwin-arm64.tar.gz", "node-v26.7.0.pkg", "openai-api-key 2.txt", "openai-api-key 3.txt", "openai-api-key 4.txt", "openai-api-key.txt", "ORGA.rar", "ORGA.rar 2", "ORGA.rar.zip", "OrigamiCraftingADynamicTutorialForAppleIntelligence.zip", "psku_country_sellerlab_update.xlsx", "rhozehqlpnmzmknlpmvf.storage.zip", "SF-Symbols-27.dmg", "user_import_template.csv", "vercel-recovery-codes-shukrypeter79@gmail.com.txt", "wed_aug_12_2026_إنشاء_منصة_pm_cosmetics_للبيع_الإلكتروني.json", "wed_aug_12_2026_إنشاء_منصة_pm_cosmetics_للبيع_الإلكتروني.md", "windows-apps-copilot-activity-history.csv"]
+    },
+    "clouddocs-archive": {
+      "entries": ["العائلة", "Dataman", "Downloads", "SHAREit", "‎⁨سجل بيتر شكرى 08-2026⁩.pdf", "David Osama.vcf", "vcards_20241029_201349.vcf"]
+    }
+  },
+  "repositories": [
+    {"id": "RThKg63yfhOpQstWxalkW", "name": "pmcosmetics-empire-11countries", "kind": "project", "source": "git remote", "remote": "git@github.com:PMCOSMETICSHUB/pmcosmetics-empire-11countries-16ab3b52.git", "fingerprint": "canonical-empire", "readable": true, "role": "canonical-production", "canonical": true},
+    {"id": "default", "name": "Default", "kind": "collection", "source": "collection", "fingerprint": null, "readable": true, "role": "collection", "canonical": false, "counts": {"requests": 13, "scripts": 28, "ssh": 3, "browsers": 25}, "note": "Holds the accounts surface: brand/auth/store registries mirrored under tools/, the brand asset set, the keyscan record and the DERMAELLE007 evidence image. This mirror is outside every repository guard and had drifted from config/ — see docs/ESTATE-INVENTORY-AR.md."},
+    {"id": "c8uWWCpKCPZviAm5d841q", "name": "File Provider Storage", "kind": "project", "source": "imported folder", "fingerprint": "siri-gateway-candidate-1.0.2", "readable": true, "role": "component-standalone", "canonical": false, "note": "The Siri gateway merged candidate 1.0.2: read-only, mutations rejected, never deployed."},
+    {"id": "WI8gbY_SjyvzJh_AOqT_A", "name": "File Provider Storage", "kind": "project", "source": "imported folder", "fingerprint": "siri-gateway-candidate-1.0.2", "readable": true, "role": "duplicate-import", "canonical": false},
+    {"id": "rbS1623qvjTBlQKiMyjhe", "name": "File Provider Storage", "kind": "project", "source": "imported folder", "fingerprint": "siri-gateway-candidate-1.0.2", "readable": true, "role": "duplicate-import", "canonical": false},
+    {"id": "YjBLgBATj2hQEpkgNGgNC", "name": "File Provider Storage", "kind": "project", "source": "imported folder", "fingerprint": "siri-gateway-candidate-1.0.2", "readable": true, "role": "duplicate-import", "canonical": false},
+    {"id": "DI0bWkv3PN7W3tA_Cs_J5", "name": "File Provider Storage", "kind": "project", "source": "imported folder", "fingerprint": "siri-gateway-candidate-1.0.2", "readable": true, "role": "duplicate-import", "canonical": false},
+    {"id": "rTxA5eyKAKKwhMrjhbGlM", "name": "File Provider Storage", "kind": "project", "source": "imported folder", "fingerprint": "siri-gateway-candidate-1.0.2", "readable": true, "role": "duplicate-import", "canonical": false},
+    {"id": "n6nc-1bqJ-nvVelcE6PdY", "name": "File Provider Storage", "kind": "project", "source": "imported folder", "fingerprint": "siri-gateway-candidate-1.0.2", "readable": true, "role": "duplicate-import", "canonical": false},
+    {"id": "RJ0_JDvOMqC1T-0vcq26l", "name": "File Provider Storage", "kind": "project", "source": "imported folder", "fingerprint": "siri-gateway-candidate-1.0.2", "readable": true, "role": "duplicate-import", "canonical": false},
+    {"id": "ta4uFKnjbH18PS9J0uVNK", "name": "File Provider Storage", "kind": "project", "source": "imported folder", "fingerprint": "siri-gateway-candidate-1.0.2", "readable": true, "role": "duplicate-import", "canonical": false},
+    {"id": "Jk1LkmFhXiYDxeZkX6bd_", "name": "File Provider Storage", "kind": "project", "source": "imported folder", "fingerprint": "siri-gateway-candidate-1.0.2", "readable": true, "role": "duplicate-import", "canonical": false},
+    {"id": "R5C-L4bNlqFNC5jp83CgS", "name": "Documents", "kind": "project", "source": "imported folder", "fingerprint": "swift-ai-starter", "readable": true, "role": "component-standalone", "canonical": false, "note": "PM_COSMETICS_HUB_PM_AI_Starter Swift package plus Apple tooling downloads and local app caches."},
+    {"id": "I7sxc8jGA0ipGUpu39noV", "name": "Documents", "kind": "project", "source": "imported folder", "fingerprint": "swift-ai-starter", "readable": true, "role": "duplicate-import", "canonical": false},
+    {"id": "ZnIBMTd6FLgMMN2-JbtFm", "name": "Documents", "kind": "project", "source": "imported folder", "fingerprint": "swift-ai-starter", "readable": true, "role": "duplicate-import", "canonical": false},
+    {"id": "tUOzc_qL3m4tR-qk8-gLN", "name": "Documents", "kind": "project", "source": "imported folder", "fingerprint": "swift-ai-starter", "readable": true, "role": "duplicate-import", "canonical": false},
+    {"id": "xNgKl4wkPNVJZObjbKS5c", "name": "Documents", "kind": "project", "source": "imported folder", "fingerprint": "swift-ai-starter", "readable": true, "role": "duplicate-import", "canonical": false},
+    {"id": "LMX-83SZVFoTM_IC0S8sy", "name": "Documents", "kind": "project", "source": "imported folder", "fingerprint": "swift-ai-starter", "readable": true, "role": "duplicate-import", "canonical": false},
+    {"id": "dntvYLSx7EbvS1IgZuZP2", "name": "Documents", "kind": "project", "source": "imported folder", "fingerprint": "swift-ai-starter", "readable": true, "role": "duplicate-import", "canonical": false},
+    {"id": "H3c-KmYdJ1a97sAHVqfp4", "name": "Documents", "kind": "project", "source": "imported folder", "fingerprint": "swift-ai-starter", "readable": true, "role": "duplicate-import", "canonical": false},
+    {"id": "0jQcqHheDsSCNlfsk4bx2", "name": "Documents", "kind": "project", "source": "imported folder", "fingerprint": "swift-ai-starter", "readable": true, "role": "duplicate-import", "canonical": false},
+    {"id": "UGiJ97JKl_m0X_eKkA_t2", "name": "Repositories", "kind": "project", "source": "imported folder", "fingerprint": "pm-hub-two-folder", "readable": true, "role": "archive-origin", "canonical": false},
+    {"id": "WrDUHXeItcx-C_zaZa4g3", "name": "Repositories", "kind": "project", "source": "imported folder", "fingerprint": "pm-hub-two-folder", "readable": true, "role": "duplicate-import", "canonical": false},
+    {"id": "yosVqlxjSvOIXnhzJVJ2M", "name": "Repositories", "kind": "project", "source": "imported folder", "fingerprint": "pm-hub-two-folder", "readable": true, "role": "duplicate-import", "canonical": false},
+    {"id": "04P2G4_M1E-_W6Keu-BLS", "name": "PMCOSMETICS Merchant Distribution", "kind": "project", "source": "imported folder", "fingerprint": "b2b-distribution-pack", "readable": true, "role": "component-standalone", "canonical": false, "note": "Standard-library-only B2B wholesale pack generator, fail-closed on the same evidence gates. data/products.csv is declared fixture data, not the real catalog."},
+    {"id": "xJmOQOvz8WzTP3VuD8Nwj", "name": "Review Checks", "kind": "project", "source": "imported folder", "fingerprint": "review-checks", "readable": true, "role": "component-standalone", "canonical": false, "note": "Airtable contract checks used by the PM Cosmetics monorepo review."},
+    {"id": "RR0hEJtqHBva8J_TrGplw", "name": "PM Cosmetics", "kind": "project", "source": "imported folder", "fingerprint": "pm-cosmetics-monorepo", "readable": true, "role": "legacy-or-reference", "canonical": false, "note": "Earlier monorepo with its own PLAN/PLAN_STATUS/REVIEW. Its open items are superseded by the canonical repository's gates; it must not be treated as a second source of truth."},
+    {"id": "Kny7VuoDkEnbyxdxK4gS6", "name": "orchestrator", "kind": "project", "source": "git remote", "remote": "https://github.com/shukrypeter102-arch/orchestrator", "fingerprint": "orchestrator-rust-framework", "readable": true, "role": "unrelated", "canonical": false, "note": "An Android/Rust resource-orchestration framework, not part of the commerce estate. Its README has PMCosmetics branding injected into the 'Branding & Contact' section only. Branding a third-party framework README is not a commerce asset and does not make it one."},
+    {"id": "tAbTs92o84fY_bxIe-Rgx", "name": "PM-COSMETICS-HUB", "kind": "project", "source": "git remote", "remote": "https://github.com/shukrypeter102-arch/PM-COSMETICS-HUB.git", "fingerprint": "github-intro-exercise", "readable": true, "role": "unrelated", "canonical": false, "note": "Despite the name, the contents are GitHub's 'Introduction to GitHub' exercise template. No commerce code. It carries a stray scan_retired_numbers.py at the root."},
+    {"id": "Y3iHqiLhHOOKv2XyNrryR", "name": "Downloads", "kind": "project", "source": "imported folder", "fingerprint": "downloads-archive", "readable": true, "role": "archive-origin", "canonical": false, "note": "Contains four files named openai-api-key*.txt and vercel-recovery-codes-shukrypeter79@gmail.com.txt. See the credential exposure finding."},
+    {"id": "4sf-ipLWKjQa9fpomQlPr", "name": "com~apple~CloudDocs", "kind": "project", "source": "imported folder", "fingerprint": "clouddocs-archive", "readable": true, "role": "archive-origin", "canonical": false},
+    {"id": "FEhT-0Xis27Kku9pwL7yB", "name": "audit-scratch", "kind": "collection", "source": "collection", "fingerprint": null, "readable": true, "role": "collection", "canonical": false, "counts": {"requests": 0, "scripts": 0, "ssh": 0, "browsers": 0}},
+    {"id": "o9VzJs4MI5i9r3Lbx5x15", "name": "SKU Syntax Check", "kind": "collection", "source": "collection", "fingerprint": null, "readable": true, "role": "collection", "canonical": false, "counts": {"requests": 0, "scripts": 0, "ssh": 0, "browsers": 0}},
+    {"id": "6T2SwREn1NoScHB9KRw4U", "name": "Documents", "kind": "project", "source": "imported folder", "fingerprint": null, "readable": true, "role": "empty", "canonical": false}
+  ],
+  "unreadableRepositories": [
+    {"id": "74hhVjrOg603Sgt8dOy09", "name": "com~apple~CloudDocs", "error": "Failed to resolve the bookmark: the file couldn't be opened because you don't have permission to view it."},
+    {"id": "_jSqiFH_1lfvcUE4Ox3Di", "name": "com~apple~CloudDocs", "error": "Failed to resolve the bookmark: the file couldn't be opened because you don't have permission to view it."},
+    {"id": "-YRpB_EOCMTzPnwA9KJZk", "name": "Downloads", "error": "Failed to resolve the bookmark: the file couldn't be opened because you don't have permission to view it."},
+    {"id": "SDZOrhVECZB9vt1OAr7KO", "name": "Downloads", "error": "Failed to resolve the bookmark: the file couldn't be opened because you don't have permission to view it."},
+    {"id": "Alhd850di2hL8Ed2oSZDc", "name": "Documents", "error": "Failed to resolve the bookmark: the file couldn't be opened because you don't have permission to view it."},
+    {"id": "5I8ldQaDZnm6Ll9JsqYLJ", "name": "Documents", "error": "Failed to resolve the bookmark: the file couldn't be opened because you don't have permission to view it."},
+    {"id": "MsTd0clZLQRQnS69DyUvO", "name": "Documents", "error": "Failed to resolve the bookmark: the file couldn't be opened because you don't have permission to view it."},
+    {"id": "ca89Rictovqf33ZRhc6hd", "name": "Downloads", "error": "Failed to resolve the bookmark: the file couldn't be opened because you don't have permission to view it."},
+    {"id": "ldLfi3ZpzTWUxuEYlnNGu", "name": "Documents", "error": "Failed to resolve the bookmark: the file couldn't be opened because you don't have permission to view it."},
+    {"id": "pLzZ00PIvcEx5IelSeb8Z", "name": "Downloads", "error": "Failed to resolve the bookmark: the file couldn't be opened because you don't have permission to view it."},
+    {"id": "JQzsgOEr3u1hH0nkQ0P6g", "name": "Documents", "error": "Failed to resolve the bookmark: the file couldn't be opened because you don't have permission to view it."},
+    {"id": "iIMXsCrZdyCkEX_9eNlr5", "name": "com~apple~CloudDocs", "error": "Failed to resolve the bookmark: the file couldn't be opened because you don't have permission to view it."}
+  ],
+  "duplicatePolicy": {
+    "rule": "A repository with the same fingerprint as another is a duplicate import, not a second copy of the truth. Only the entry marked canonical may be edited, deployed from, or cited as evidence.",
+    "whyNotDeleted": "Deleting an imported folder removes the app's view of it, and several of these are the only readable copy of the Siri gateway and the Swift starter. Merging is a decision for the owner; the guard only refuses to treat duplicates as independent sources."
+  },
+  "credentialExposure": [
+    {"repositoryId": "Y3iHqiLhHOOKv2XyNrryR", "path": "openai-api-key.txt", "status": "present in an imported Downloads folder", "action": "rotate, then remove from the folder"},
+    {"repositoryId": "Y3iHqiLhHOOKv2XyNrryR", "path": "openai-api-key 2.txt", "status": "present", "action": "rotate, then remove"},
+    {"repositoryId": "Y3iHqiLhHOOKv2XyNrryR", "path": "openai-api-key 3.txt", "status": "present", "action": "rotate, then remove"},
+    {"repositoryId": "Y3iHqiLhHOOKv2XyNrryR", "path": "openai-api-key 4.txt", "status": "present", "action": "remove (already rejected 401 by the 2026-11-12 probe)"},
+    {"repositoryId": "Y3iHqiLhHOOKv2XyNrryR", "path": "vercel-recovery-codes-shukrypeter79@gmail.com.txt", "status": "present", "action": "treat as compromised recovery material: regenerate the Vercel recovery codes, then remove"}
+  ]
+}

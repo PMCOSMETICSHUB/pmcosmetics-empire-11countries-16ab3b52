@@ -1,0 +1,197 @@
+{
+  "schemaVersion": 1,
+  "observedAt": "2026-11-29",
+  "purpose": "The owner asked for a census of plans (خطط), devices (أجهزة) and storage/memory (ذاكرة) as well as accounts and numbers. Those three were the only parts of the estate with no record at all. This file records what is known, marks what is not as null, and never guesses.",
+  "honestyRule": "governance.principles require unknown values to stay null and forbid synthetic values. A plan, a price, a seat count or a storage figure that was not read from the provider stays null. ops/check_plans_devices.py fails if a null is replaced by a number nobody observed.",
+  "plans": [
+    {
+      "id": "notion",
+      "provider": "Notion",
+      "account": "shukrypeter102@gmail.com",
+      "planName": null,
+      "planTierObserved": "free-block-limit",
+      "evidence": "Creating a new page is blocked by the workspace free-block limit (config/empire-unified-registry.json → notion-block-limit). The page PM-EMPIRE-Fix-Launch (020f1f96-4c1f-833b-ab01-81e64052d626) was opened in a real browser on 2026-12-06 and read as not public: getPublicPageData returned publicAccessRole=none, isPublicShareLink=false, canRequestAccess=false, and loadPageChunk returned an empty block map. Its content is therefore unknown, not empty — see docs/NOTION-PAGE-ACCESS-2026-12-06.md.",
+      "contentReadable": false,
+      "contentUnknownBecause": "Page is private to workspace 336f1f96-4c1f-8102-bde7-0003e37fb6a5; reading it needs the owner's session or a published link.",
+      "seats": null,
+      "monthlyCost": null,
+      "currency": null,
+      "billingVerified": false,
+      "constraint": "Documentation must be written into existing pages; a new page needs an upgrade the owner has not agreed to.",
+      "nextAction": "Owner decides: upgrade, or keep writing into existing pages."
+    },
+    {
+      "id": "windsor",
+      "provider": "Windsor.ai",
+      "account": "shukrypeter79@gmail.com",
+      "planName": "Trial",
+      "planTierObserved": "trial",
+      "evidence": "config/empire-unified-registry.json → windsorHub.plan = \"Trial\".",
+      "seats": null,
+      "monthlyCost": null,
+      "currency": null,
+      "billingVerified": false,
+      "constraint": "A trial expires. Connectors stop syncing when it does, and nothing in this repository renews it.",
+      "nextAction": "Owner confirms the trial end date before relying on any Windsor connector."
+    },
+    {
+      "id": "railway",
+      "provider": "Railway",
+      "account": "shukrypeter102@gmail.com (owner unconfirmed)",
+      "planName": null,
+      "planTierObserved": null,
+      "evidence": "A Railway API token request exists in the collection but the variable is empty. The service returns HTTP 404 Application not found (verified 2026-11-19).",
+      "seats": null,
+      "monthlyCost": null,
+      "currency": null,
+      "billingVerified": false,
+      "constraint": "There is no running production service. Nothing to deploy to until the project is re-attached.",
+      "nextAction": "Owner reopens railway.com/project and confirms which project the service belongs to."
+    },
+    {
+      "id": "github",
+      "provider": "GitHub",
+      "account": "PMCOSMETICSHUB (organisation), shukrypeter102-arch",
+      "planName": null,
+      "planTierObserved": null,
+      "evidence": "The canonical repository is public (api.github.com → \"private\": false, 2026-11-29). Billing limits pages are open in two saved browser tabs, which means the owner was looking at them; no figure from them is recorded here.",
+      "seats": null,
+      "monthlyCost": null,
+      "currency": null,
+      "billingVerified": false,
+      "constraint": "A public repository means CI minutes and Actions usage are visible and billable; the budget is not recorded.",
+      "nextAction": "Owner reads the spending limit from the open billing tab and it is recorded here as an observed number."
+    },
+    {
+      "id": "supabase",
+      "provider": "Supabase",
+      "account": "org euebczrcjimabqxffzmn",
+      "projectRef": "rhozehqlpnmzmknlpmvf",
+      "planName": null,
+      "planTierObserved": null,
+      "evidence": "The dashboard returns 200 but unauthenticated; the project ref appears in the CSP header. Two security warnings are recorded: leaked-password protection off, anonymous sign-ups on.",
+      "seats": null,
+      "monthlyCost": null,
+      "currency": null,
+      "billingVerified": false,
+      "constraint": "A project with anonymous sign-ups and no leaked-password protection is a data-exposure risk regardless of plan.",
+      "nextAction": "Owner turns on leaked-password protection and disables anonymous sign-ups in the Supabase dashboard. `npm run check:supabase` measures both once SUPABASE_ANON_KEY is set.",
+      "projectRefsObserved": {
+        "rhozehqlpnmzmknlpmvf": "in every config file: auth, storage, registry, plans. Reachable.",
+        "otqhrpbxhxkrhrnjqbba": "seen only in a dashboard CSP header. Reachable, purpose unknown."
+      },
+      "projectRefEvidence": "2026-12-06: both refs answer /auth/v1/settings with 401 'Invalid API key' when given a deliberately wrong key, while a non-existent ref does not answer at all (15 s timeout). Both are therefore live projects, so the second ref is not a typo in config — it is a real project whose role is unknown."
+    },
+    {
+      "id": "vercel",
+      "provider": "Vercel",
+      "account": "personal",
+      "planName": null,
+      "planTierObserved": null,
+      "evidence": "Team access returns 403; four personal projects are visible; no verified team domain.",
+      "seats": null,
+      "monthlyCost": null,
+      "currency": null,
+      "billingVerified": false,
+      "constraint": "No team domain is verified, so no production domain can point at a Vercel project.",
+      "nextAction": "Owner confirms whether Vercel is in use at all; if not, it is removed from the estate."
+    },
+    {
+      "id": "apple-developer",
+      "provider": "Apple Developer Program",
+      "account": null,
+      "planName": "Apple Developer Program",
+      "planTierObserved": null,
+      "evidence": "Apple_Developer_Program_License_Agreement_7MJ4WNXK5F.pdf is present in the Documents imports, which proves the agreement was offered, not that enrolment is active.",
+      "seats": null,
+      "monthlyCost": null,
+      "currency": null,
+      "billingVerified": false,
+      "constraint": "An iOS build cannot ship without an active enrolment; nothing here proves one.",
+      "nextAction": "Owner checks developer.apple.com/account for the membership status."
+    },
+    {
+      "id": "shopify",
+      "provider": "Shopify",
+      "account": "shukrypeter79@gmail.com",
+      "store": "pmcosmetics-lgdc2mrf.myshopify.com",
+      "planName": null,
+      "planTierObserved": null,
+      "evidence": "Counts are not observable from outside: /products.json answers 429 and every storefront path lands on /password, so no product count can be confirmed without an Admin API token. Last recorded Admin API reading (2026-10-09) shows 0 ACTIVE of 1,877; an earlier 2026-10-04 reading of 215 products / 1 ACTIVE is superseded and must not be quoted. The storefront is password-protected (200 on /password). The live-surface guard confirms the wall but cannot count.",
+      "seats": null,
+      "monthlyCost": null,
+      "currency": null,
+      "billingVerified": false,
+      "constraint": "A paid plan may be running with zero sellable products, which is the most expensive kind of idle.",
+      "nextAction": "Owner confirms the Shopify plan and whether it should be paused while 0 SKUs are publishable."
+    }
+  ],
+  "devices": [
+    {
+      "id": "iphone-primary",
+      "what": "The iPhone this app runs on",
+      "model": null,
+      "osVersion": null,
+      "storageTotal": null,
+      "storageFree": null,
+      "evidence": "Device Info Report.pdf is a 6-page scanned PDF with no text layer, so its contents could not be read. Photo IMG_0398.jpg exists in Review Checks but was not interpreted as a device report.",
+      "nextAction": "Share the Device Info Report as pictures (not PDF) so the model, OS and storage can be read and recorded."
+    },
+    {
+      "id": "apple-watch",
+      "what": "Apple Watch (pairing documented in docs and in the owner's saved support links)",
+      "model": null,
+      "osVersion": null,
+      "storageTotal": null,
+      "storageFree": null,
+      "evidence": "A pairing/unpairing troubleshooting page was opened by the owner; no device identity was ever observed.",
+      "nextAction": "Nothing to do until a device is named."
+    },
+    {
+      "id": "mac-or-ipad",
+      "what": "A second Apple device (iCloud sync target)",
+      "model": null,
+      "osVersion": null,
+      "storageTotal": null,
+      "storageFree": null,
+      "evidence": "The app syncs through iCloud across the owner's devices; no individual device was observed from here.",
+      "nextAction": "Name the device if it needs its own record."
+    }
+  ],
+  "memory": [
+    {
+      "id": "icloud-drive",
+      "what": "iCloud Drive (com~apple~CloudDocs)",
+      "quotaTotal": null,
+      "quotaUsed": null,
+      "evidence": "Four com~apple~CloudDocs imports exist as repositories; their contents were listed, their storage was not measured. Three of the four returned a bookmark permission error.",
+      "nextAction": "Owner reads the storage figure from Settings → Apple Account → iCloud, then it is recorded as an observed number."
+    },
+    {
+      "id": "device-storage",
+      "what": "Local device storage",
+      "quotaTotal": null,
+      "quotaUsed": null,
+      "evidence": "Not readable: the device report is a scanned PDF.",
+      "nextAction": "Same as iphone-primary."
+    },
+    {
+      "id": "repository-storage",
+      "what": "Canonical repository size",
+      "quotaTotal": null,
+      "quotaUsed": null,
+      "evidence": "api.github.com reports size 1310 (KB) on 2026-11-29 — this is the only storage figure in the whole estate that was actually measured.",
+      "observed": {"repositorySizeKb": 1310, "unit": "KB", "source": "https://api.github.com/repos/PMCOSMETICSHUB/pmcosmetics-empire-11countries-16ab3b52", "readAt": "2026-11-29"}
+    },
+    {
+      "id": "supabase-storage",
+      "what": "Supabase storage and database",
+      "quotaTotal": null,
+      "quotaUsed": null,
+      "evidence": "rhozehqlpnmzmknlpmvf.storage.zip exists in a Downloads import, which suggests a storage export was taken, but no quota was read.",
+      "nextAction": "Owner reads the usage figure from the Supabase dashboard."
+    }
+  ],
+  "blockedObservation": "{unreadable} imported folders could not be opened at all (permission denied on the bookmark). Whatever plans, device records or storage exports live in them are unknown, not absent.",
+  "blockedObservationRule": "{unreadable} is not typed here. ops/check_plans_devices.py fills it from config/estate-observation-2026-12-08.json, because this line said 12 for a day after the real count became 26 — a prose number beside a live measurement is the exact drift the census exists to stop."
+}

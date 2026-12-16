@@ -1,0 +1,287 @@
+{
+  "schemaVersion": 2,
+  "observedAt": "2026-12-08",
+  "supersedes": "config/estate-snapshot-2026-11-29.json",
+  "observationMethod": "list_repositories() for every repository in the app, then list_items() at the root of each readable one, then list_items() again for every collection. Read-only. No file was written on any platform, no network request left the device, nothing was renamed, moved or deleted.",
+  "whatThisIsNot": "An observation record, not a claim of ownership verification. A repository appearing here means it is visible in this app under this account. It does not mean the platform-side owner, billing or access policy was verified.",
+  "counts": {
+    "repositoriesObserved": 46,
+    "readableEntries": 20,
+    "collections": 3,
+    "readableProjects": 17,
+    "unreadable": 26,
+    "canonical": 1,
+    "distinctFingerprints": 10,
+    "measuredBy": "list_items() called on all 46 ids in this session; 20 resolved, 26 returned the bookmark error. Derived by ops/rebuild_estate_census.py from config/estate-observation-2026-12-08.json",
+    "note": "46 = 20 readable (17 projects + 3 collections) + 26 unreadable. An earlier revision said 34 / 12. The twelve were the entries that failed on first measurement; the other twenty-two were never re-asked, and the totals were typed rather than derived. ops/check_estate_inventory.py now compares id SETS against the observation and fails on any disagreement."
+  },
+  "collectionCensus": {
+    "why": "The 2026-11-29 snapshot recorded scripts 28 and browsers 25. On 2026-12-08 the app reports scriptCount 30, browserCount 39, requestCount 13, sshCount 3, and list_items lists 77 script entries. Three numbers for one fact is not drift to be argued about: they are three different measurements, and until each one states its scope the census cannot be trusted. Each collection now carries its scope and the call that produced it.",
+    "measurements": [
+      {
+        "id": "default",
+        "measuredAt": "2026-12-08",
+        "measuredBy": "list_repositories() + list_items(repositoryId=default)",
+        "counts": {
+          "requests": 13,
+          "scripts": 30,
+          "ssh": 3,
+          "browsers": 39,
+          "scope": "requests, ssh and browsers are totals. scripts=30 is the root level only, which is what list_repositories reports; 47 more live inside folders, so 77 is the real total and both numbers are true about different sets.",
+          "inFolders": {"scripts": 47},
+          "scriptsTotal": 77
+        },
+        "variables": {
+          "total": 13,
+          "empty": 10,
+          "nonEmpty": ["SALLA_API_BASE", "SALLA_REDIRECT_URI", "SALLA_SCOPES"],
+          "note": "No secret value is readable from here and none is recorded. Ten of the thirteen keys are empty strings, so every saved request that depends on them (Salla, Railway, Supabase, OpenAI) cannot authenticate as it stands. SALLA_REDIRECT_URI = https://localhost/callback is a real misconfiguration, not an empty value: an OAuth callback to localhost cannot be reached from any phone or server."
+        },
+        "sshSurfaces": {
+          "entries": 3,
+          "distinctHosts": 2,
+          "finding": "Two entries point at ssh.railway.app under different URL strings (root@ssh.railway.app and ssh.railway.app) — one host, two records. The third is recorded as root@localhost named 'pmcosmetics runner'. No terminal was opened in this census, so nothing here proves any host is reachable; 'localhost' is called a stub by its address, which is an inference from the string, not an observation of the host.",
+          "hosts": [
+            {"host": "ssh.railway.app", "entries": 2, "status": "duplicate record, dedupe candidate", "opened": false},
+            {"host": "localhost", "entries": 1, "status": "stub by address (inference) — not opened, so not proven either way", "opened": false}
+          ]
+        },
+        "junkRequests": {
+          "requestsAffected": 9,
+          "endpointsWithoutHost": 7,
+          "enumerated": [
+            "New Request 13 — WS, url literally 'wss://', no host",
+            "New Request 2 — WS, url literally 'wss://', no host — a second distinct record, not a repeat of the line above",
+            "New Request 11 — WS, url 'wss://https://…lovable.app/', a scheme stacked on a scheme",
+            "New Request 5 — POST, url 'https://', empty host",
+            "New Request 7 — GET, url 'https://', empty host",
+            "New Request 8 — POST, url 'https://', empty host",
+            "New Request 10 — POST, url 'https://', empty host",
+            "New Request 9 — GET whose url field is 'ssh-ed25519'",
+            "New Request 6 — WS whose url field is pasted Python source"
+          ],
+          "what": "Seven URLs across nine records carry no usable endpoint: the four empty-host 'https://' records were counted once instead of four times in the first draft of this file, which is exactly the kind of arithmetic nobody re-checks. The list is enumerated against list_items so the number and the lines cannot drift apart. They are kept as history; they are not connectors and are not counted as such anywhere.",
+          "note": "Said 6 in the first draft; recounting the records found 7 URLs in 9 requests. Corrected here rather than quietly."
+        }
+      },
+      {
+        "id": "audit-scratch",
+        "measuredAt": "2026-12-08",
+        "measuredBy": "list_repositories() + list_items(repositoryId=audit-scratch)",
+        "counts": {"requests": 0, "scripts": 0, "ssh": 0, "browsers": 0, "scope": "empty collection, measured not assumed", "measuredAt": "2026-12-08", "measuredBy": "list_items(repositoryId=FEhT-0Xis27Kku9pwL7yB)"}
+      },
+      {
+        "id": "o9VzJs4MI5i9r3Lbx5x15",
+        "name": "SKU Syntax Check",
+        "measuredAt": "2026-12-08",
+        "measuredBy": "list_repositories() + list_items(repositoryId=o9VzJs4MI5i9r3Lbx5x15)",
+        "counts": {"requests": 0, "scripts": 0, "ssh": 0, "browsers": 0, "scope": "empty collection, measured not assumed", "measuredAt": "2026-12-08", "measuredBy": "list_items(repositoryId=o9VzJs4MI5i9r3Lbx5x15)"}
+      }
+    ],
+    "mirrorOnlyEvidence": {
+      "why": "These files exist only in the Default collection, outside this repository, so no guard here can read them. They are named so the record does not pretend the estate is only what git holds.",
+      "paths": [
+        "tools/audit-live.json",
+        "tools/network-report.json",
+        "tools/phone-speed.json",
+        "tools/verify-domains.json",
+        "tools/tools/verify-domains.json",
+        "tools/domain-whois-2026-11-12.json",
+        "tools/asset-inventory-v1-2026-11-12.md",
+        "tools/asset-inventory-v2-domains-2026-11-12.md",
+        "tools/full-inventory-2026-11-12.md",
+        "tools/unified-registry.md",
+        "tools/dev-update-plan-2026-11-12.json",
+        "tools/catalog-fix-queue.json",
+        "tools/catalog-fix-queue.csv",
+        "tools/unified-brand-catalog.json",
+        "tools/salla-api-activation.md",
+        "tools/connections-status-2026-11-08.md",
+        "tools/network-status-2026-11-08.md",
+        "tools/openai-key-status.json",
+        "tools/tools/openai-key-status.json",
+        "tools/tools/audit-live.json",
+        "keyscan/README.md",
+        "evidence/mirror-catalog-2026-12-07.html",
+        "evidence/canonical-tree-2026-12-07.json",
+        "ops/docs/MIRROR-COMPARISON-2026-12-06.json"
+      ],
+      "mirroredConfig": {
+        "why": "Four registries are mirrored under tools/ inside the collection, where no repository guard reaches them. They were copied on 2026-11-08 and can drift from config/ with nothing noticing.",
+        "paths": [
+          "tools/brand-identity.json",
+          "tools/auth-identity.json",
+          "tools/store-platform-account-registry.json",
+          "tools/empire-unified-registry.json"
+        ]
+      },
+      "duplicateFolderTrees": ["tools/tools", "tools/brand/tools/brand"]
+    }
+  },
+  "githubState": {
+    "why": "Every push attempt in this session failed and every earlier explanation in this repository was a guess ('GitHub-side', 'the key's access'). On 2026-12-08 the state was read from api.github.com directly instead of inferred, and the cause turned out to be a name, not a permission.",
+    "readAt": "2026-12-08",
+    "method": "unauthenticated GET against api.github.com — public data only, no token used, no write attempted",
+    "findings": [
+      {
+        "claim": "PMCOSMETICSHUB/pmcosmetics-empire-11countries-16ab3b52",
+        "result": "HTTP 200",
+        "detail": "id 1360904454, public, default_branch main, size 1310 KB, pushed_at 2026-12-01T16:03:38Z, main head 88dd91adcbb81aeaff8ca13604727941c828757a 'fix(ci): upgrade SLSA generator to v2.1.0 (#5)'. This is the real repository and the one every config names."
+      },
+      {
+        "claim": "PMCOSMETICSHUB/pmcosmetics-empire-11countries",
+        "result": "HTTP 404 Not Found",
+        "detail": "THE ROOT CAUSE OF THE PUSH FAILURE. The app reports this repository's source as exactly this address, and that address does not exist. A push aimed at a repository that is not there is rejected before any credential is examined, which is why every diagnosis looked like an auth problem and none of them were."
+      },
+      {
+        "claim": "branch fix/launch-gate-2026-11-29 exists on the remote",
+        "result": "does not exist",
+        "detail": "Remote branches are: audit/pmhub-review-2026-12-01, fix/cosmetics-only-catalog-schema, fix/railway-node-runtime-provider-2026-11-23, fix/restore-real-image-staging-contract-2026-11-05, fix/slsa-generator-v2-1-0, main, sync/canonical-empire-20260930. Every commit made in this session lives only on this device."
+      },
+      {
+        "claim": "shukrypeter79-max is the organisation PMCOSMETICSHUB",
+        "result": "false — two different accounts with the same display name",
+        "detail": "shukrypeter79-max is a USER (id 294992624, created 2026-06-19, 3 public repos). PMCOSMETICSHUB is an ORGANIZATION (id 316262186). The user's profile name field is literally 'PMCOSMETICSHUB', so the two are indistinguishable in any UI that shows names instead of handles. The last commit on main was authored by shukrypeter79-max, so commits do reach this repo from that account — which means the Vercel observation (a Git scope showing only shukrypeter79-max) is consistent with how this repository is actually written to, not with an intruder."
+      },
+      {
+        "claim": "the org has one repository",
+        "result": "false — it has 8",
+        "detail": "astryx (fork), github-app-js-sample (fork), introduction-to-github (fork), codespaces-blank, pmcosmetics-hub-11-countries (archived), PMCOSMETICSHUB, pmcosmetics-empire-11countries-16ab3b52, pmcosmetics-hub-11-countries-634f76ab. Only the -16ab3b52 one carries the production estate; the rest are forks, a tutorial, an archived site and a template clone. This census's 46 repositories are app entries, not GitHub repositories — the two counts answer different questions and must never be quoted as one."
+      }
+    ],
+    "whatIsNotProven": "The org listing reports permissions {admin:false,push:false} on every repo, but that is what GitHub returns for an UNAUTHENTICATED request and proves nothing about this device's key.",
+    "correctionAfterAttemptingTheFix": {
+      "at": "2026-12-08",
+      "what": "The 'fix' recorded above — repoint the remote — was WRONG. git_remote already read git@github.com:PMCOSMETICSHUB/pmcosmetics-empire-11countries-16ab3b52.git before anything was changed, and setting it again replaced it with itself. The remote was never the 404. The app's source field was stale metadata about the working copy, not the working copy's remote.",
+      "and": "A push after that change failed identically: 'origin rejected fix/launch-gate-2026-11-29: One or more branches were not updated: failed'.",
+      "whyTheFirstDiagnosisLookedRight": "Because the 404 is real — PMCOSMETICSHUB/pmcosmetics-empire-11countries genuinely does not exist. The mistake was inferring that the working copy pointed at it. A true fact, used to answer a question it did not address, is how a confident wrong diagnosis gets written down."
+    },
+    "keyAuthentication": {
+      "at": "2026-12-08",
+      "method": "ssh to git@github.com with no git operation, to separate 'the key is refused' from 'the key is accepted but may not write'",
+      "result": "THE KEY IS ACCEPTED",
+      "evidence": "GitHub answered 'Invalid command: <whatever was sent>' with its git:// URL hint — the reply a server gives AFTER authentication to a shell-less git account. A rejected key answers 'Permission denied (publickey)' and never reaches that message.",
+      "so": "The push failure is not a missing/unknown key and not a wrong host. It is either write permission on this repository for that key's account, or the branch protection / ruleset rejecting the ref. Both are owner-side settings.",
+      "notProven": "WHICH of the two it is. That needs github.com/settings/keys (which account holds this key) or the repository's ruleset page (whether fix/** is protected). Neither is reachable from this runtime, and neither was guessed at."
+    },
+    "fix": "The real fix is not a command I can run. Either add this device's key as a deploy key with write access on PMCOSMETICSHUB/pmcosmetics-empire-11countries-16ab3b52 (repo Settings -> Deploy keys -> Allow write access), or check its Settings -> Rules that nothing blocks fix/**. The second is the likelier one given the branch has never existed on the remote."
+  },
+  "roleTaxonomy": {
+    "canonical-production": "The one repository that governs production code, CI, deployment and the publish gate.",
+    "duplicate-import": "A second import of a folder that is already represented by another entry. Same root fingerprint. Safe to ignore; never a second source of truth.",
+    "archive-origin": "An imported parent folder (iCloud, Downloads, File Provider) holding mixed personal and project material. Read-only reference.",
+    "component-standalone": "A self-contained component kept outside the canonical repository.",
+    "legacy-or-reference": "Historical or comparison material. Must never override canonical evidence or gates.",
+    "unrelated": "Belongs to a different concern entirely (exercise repo, third-party framework).",
+    "unreadable": "The app could not resolve the folder bookmark, so nothing inside it was observed. Status is unknown, not empty.",
+    "empty": "Observed and genuinely holds nothing.",
+    "collection": "A collection of saved requests/scripts/files, not a filesystem project."
+  },
+  "fingerprints": {
+    "siri-gateway-candidate-1.0.2": {
+      "entries": [".git", "apps", "pm", ".gitignore", "‎⁨العثور على تطبيقات في App Store⁩.shortcut", "‎⁨كل جهات الاتصال⁩.vcf", "catalog-review-all-2612-20261129-c9e4.csv", "Open Fix My Siri.shortcut", "ORGA.GDB", "package 2.json", "package.json", "pm-gateway-merged-1.0.2.zip", "pmcosmetics_odoo_shopify_export_template.csv", "pmcosmetics-mobile-search-files.zip", "pmcosmetics-mobile-search-readonly.patch", "README.md", "tsconfig.json"]
+    },
+    "swift-ai-starter": {
+      "entries": ["App", "LNSResourceManager", "Logs", "PM_COSMETICS_HUB_PM_AI_Starter", "‎⁨جهة اتصال⁩.vcf", "نسخة مضغوطة من Apple_Developer_Program_License_Agreement_7MJ4WNXK5F.pdf", "Additional_Tools_for_Xcode_27.2_Release_Candidate.dmg", "Apple_Developer_Program_License_Agreement_7MJ4WNXK5F.pdf", "cerebro_details.hive", "cerebro_details.lock", "cerebro_iap.hive", "cerebro_iap.lock", "cerebro_waiting_events.hive", "cerebro_waiting_events.lock", "check_app_intents.py", "Command_Line_Tools_27.2.dmg", "contacts.vcf", "default.realm", "Demo_user_script.user.js", "details.hive", "details.lock", "Device Info Report.pdf", "devsnoop_tabs.json", "fix_checks.py", "gpt4_limit_increase_box.hive", "gpt4_limit_increase_box.lock", "gpt4_vision_limits.hive", "gpt4_vision_limits.lock", "Icon_Composer_27.2.dmg", "IntegratingACoreMLModelIntoYourApp.zip", "lint_swift.py", "merge_dupes.py", "message_counts.hive", "message_counts.lock", "mine.imw", "stttimes.hive", "stttimes.lock", "subs_extension.hive", "subs_extension.lock", "syntax_check_siri_swift.py", "TikTokAppEventPersistence.sqlite", "TikTokMonitorEventPersistence.sqlite", "TikTokSKANEventPersistence.sqlite", "VFCoreDataModel.sqlite", "VFCoreDataModel.sqlite-shm", "VFCoreDataModel.sqlite-wal", "ViewingDesktopOrMobileWebContentUsingAWebView.zip", "voice_chat_durations.hive", "voice_chat_durations.lock"]
+    },
+    "pm-hub-two-folder": {
+      "entries": ["pm", "PM COSMETICS HUB-project"]
+    },
+    "canonical-empire": {
+      "entries": [".git", ".devcontainer", ".github", "api", "app", "archive", "build", "config", "data", "deployment", "design-system", "dist", "docs", "evidence", "examples", "hackathon", "ios", "ops", "public", "reports", "schemas", "scripts", "server", "src", "tests", "tmpcheck", "tools", ".env.example", ".gitignore", ".railwayignore", "Copilot  copilot-instructions.md", "index.html", "package-lock.json", "package.json", "README.md", "requirements-evidence-validation.txt", "tsconfig.json", "vercel.json"]
+    },
+    "b2b-distribution-pack": {
+      "entries": [".git", ".github", "data", "docs", "out", "src", "tests", "README.md"]
+    },
+    "github-intro-exercise": {
+      "entries": [".git", ".github", "apps", "docs", ".env.example", ".gitignore", "إنشاء turbo.json", "CONTRIBUTING.md", "docker-compose.yml", "LICENSE", "package.json", "README.md", "scan_retired_numbers.py", "tsconfig.json", "turbo.json"]
+    },
+    "orchestrator-rust-framework": {
+      "entries": [".git", "bpf", "build", "crates", "scripts", "service", "CODE_OF_CONDUCT.md", "CONTRIBUTING.md", "LICENSE", "LICENSE-APACHE", "LICENSE-BSD", "LICENSE-GPL2", "README.md", "SUPPORT.md", "TEST_MAPPING"]
+    },
+    "review-checks": {
+      "entries": [".git", "checks", "IMG_0398.jpg"]
+    },
+    "pm-cosmetics-monorepo": {
+      "entries": [".git", ".github", "apps", "docs", "runs", "scripts", "tools", ".env.example", ".gitignore", "package.json", "PLAN_STATUS.md", "PLAN.md", "README.md", "REVIEW.md"]
+    },
+    "downloads-archive": {
+      "entries": ["OrigamiCraftingADynamicTutorialForAppleIntelligence", "123.xlsx", "931f5eb9-7cf6-4518-803d-3a59012dc4a6%2FExportBlock-61d42bfa-8b6f-450c-82b9-aca9ece4c536.zip", "تصدير سفاري ⁨2026-10-12⁩.zip", "تقرير المعلومات الدقيقة (2026-11-22 إلى 2026-11-28) الإجمالي 2.csv", "تقرير المعلومات الدقيقة (2026-11-22 إلى 2026-11-28) الإجمالي.csv", "عقار تجارى للإيجار في الهرم  دوبيزل مصر (أوليكس).pdf", "‎⁨نسخة دعاية⁩.xlsx", "catalog-review-all-2612-20261129-c9e4.csv", "content_copilot_reference_enterprise-administrators_enterprise-managed-settings_Version2.md", "conversations_2026-09-22_0407.json", "copilot-activity-history.csv", "d934322b-a6a5-4cfd-a367-c809c438a74d.html", "db_cluster-21-09-2026@05-17-54 2.backup.gz", "db_cluster-21-09-2026@05-17-54 3.backup.gz", "db_cluster-21-09-2026@05-17-54.backup.gz", "file.enc.zip", "gh-pr-create-bug.txt", "GitHub-Copilot-darwin-arm64.dmg", "githubcli-archive-keyring.gpg", "Icon_Composer_27.2_beta_2.dmg", "node-v26.7.0-darwin-arm64.tar.gz", "node-v26.7.0.pkg", "openai-api-key 2.txt", "openai-api-key 3.txt", "openai-api-key 4.txt", "openai-api-key.txt", "ORGA.rar", "ORGA.rar 2", "ORGA.rar.zip", "OrigamiCraftingADynamicTutorialForAppleIntelligence.zip", "psku_country_sellerlab_update.xlsx", "rhozehqlpnmzmknlpmvf.storage.zip", "SF-Symbols-27.dmg", "user_import_template.csv", "vercel-recovery-codes-shukrypeter79@gmail.com.txt", "wed_aug_12_2026_إنشاء_منصة_pm_cosmetics_للبيع_الإلكتروني.json", "wed_aug_12_2026_إنشاء_منصة_pm_cosmetics_للبيع_الإلكتروني.md", "windows-apps-copilot-activity-history.csv"]
+    },
+    "clouddocs-archive": {
+      "entries": ["العائلة", "Dataman", "Downloads", "SHAREit", "‎⁨سجل بيتر شكرى 08-2026⁩.pdf", "David Osama.vcf", "vcards_20241029_201349.vcf"]
+    }
+  },
+  "repositories": [
+    {"id": "RThKg63yfhOpQstWxalkW", "name": "pmcosmetics-empire-11countries", "kind": "project", "source": "git remote", "remote": "git@github.com:PMCOSMETICSHUB/pmcosmetics-empire-11countries-16ab3b52.git", "fingerprint": "canonical-empire", "readable": true, "role": "canonical-production", "canonical": true, "note": "The app shows this entry's source as git@github.com:PMCOSMETICSHUB/pmcosmetics-empire-11countries.git, and that address DOES NOT EXIST: api.github.com answers 404 Not Found for it. Only the -16ab3b52 name resolves (id 1360904454). An earlier revision of this file claimed 'both names exist on GitHub' — that was wrong, and it was wrong in the most expensive place: a repo-name claim nobody had queried. Verified 2026-12-08 by direct API read, see githubState below."},
+    {"id": "default", "name": "Default", "kind": "collection", "source": "collection", "fingerprint": null, "readable": true, "role": "collection", "canonical": false, "counts": {"requests": 13, "scripts": 30, "ssh": 3, "browsers": 39, "inFolders": {"scripts": 47}, "scriptsTotal": 77, "scope": "scripts=30 is the root level only (the number list_repositories reports); 47 more sit inside folders for a real total of 77. requests/ssh/browsers are totals.", "measuredAt": "2026-12-08", "measuredBy": "list_repositories() + list_items(repositoryId=default)"}, "note": "Holds the accounts surface: brand/auth/store registries mirrored under tools/, the brand asset set, the keyscan record and the DERMAELLE007 evidence image. The mirror sits outside every repository guard — see collectionCensus.mirrorOnlyEvidence."},
+    {"id": "c8uWWCpKCPZviAm5d841q", "name": "File Provider Storage", "kind": "project", "source": "imported folder", "fingerprint": "siri-gateway-candidate-1.0.2", "readable": true, "role": "component-standalone", "canonical": false, "note": "The Siri gateway merged candidate 1.0.2: read-only, mutations rejected, never deployed."},
+    {"id": "WI8gbY_SjyvzJh_AOqT_A", "name": "File Provider Storage", "kind": "project", "source": "imported folder", "fingerprint": "siri-gateway-candidate-1.0.2", "readable": true, "role": "duplicate-import", "canonical": false},
+    {"id": "R5C-L4bNlqFNC5jp83CgS", "name": "Documents", "kind": "project", "source": "imported folder", "fingerprint": "swift-ai-starter", "readable": true, "role": "component-standalone", "canonical": false, "note": "PM_COSMETICS_HUB_PM_AI_Starter Swift package plus Apple tooling downloads and local app caches."},
+    {"id": "I7sxc8jGA0ipGUpu39noV", "name": "Documents", "kind": "project", "source": "imported folder", "fingerprint": "swift-ai-starter", "readable": true, "role": "duplicate-import", "canonical": false},
+    {"id": "ZnIBMTd6FLgMMN2-JbtFm", "name": "Documents", "kind": "project", "source": "imported folder", "fingerprint": "swift-ai-starter", "readable": true, "role": "duplicate-import", "canonical": false},
+    {"id": "tUOzc_qL3m4tR-qk8-gLN", "name": "Documents", "kind": "project", "source": "imported folder", "fingerprint": "swift-ai-starter", "readable": true, "role": "duplicate-import", "canonical": false},
+    {"id": "xNgKl4wkPNVJZObjbKS5c", "name": "Documents", "kind": "project", "source": "imported folder", "fingerprint": "swift-ai-starter", "readable": true, "role": "duplicate-import", "canonical": false},
+    {"id": "UGiJ97JKl_m0X_eKkA_t2", "name": "Repositories", "kind": "project", "source": "imported folder", "fingerprint": "pm-hub-two-folder", "readable": true, "role": "archive-origin", "canonical": false},
+    {"id": "04P2G4_M1E-_W6Keu-BLS", "name": "PMCOSMETICS Merchant Distribution", "kind": "project", "source": "imported folder", "fingerprint": "b2b-distribution-pack", "readable": true, "role": "component-standalone", "canonical": false, "note": "Standard-library-only B2B wholesale pack generator, fail-closed on the same evidence gates. data/products.csv is declared fixture data, not the real catalog."},
+    {"id": "xJmOQOvz8WzTP3VuD8Nwj", "name": "Review Checks", "kind": "project", "source": "imported folder", "fingerprint": "review-checks", "readable": true, "role": "component-standalone", "canonical": false, "note": "Airtable contract checks used by the PM Cosmetics monorepo review."},
+    {"id": "RR0hEJtqHBva8J_TrGplw", "name": "PM Cosmetics", "kind": "project", "source": "imported folder", "fingerprint": "pm-cosmetics-monorepo", "readable": true, "role": "legacy-or-reference", "canonical": false, "note": "Earlier monorepo with its own PLAN/PLAN_STATUS/REVIEW. Its open items are superseded by the canonical repository's gates; it must not be treated as a second source of truth."},
+    {"id": "Kny7VuoDkEnbyxdxK4gS6", "name": "orchestrator", "kind": "project", "source": "git remote", "remote": "https://github.com/shukrypeter102-arch/orchestrator", "fingerprint": "orchestrator-rust-framework", "readable": true, "role": "unrelated", "canonical": false, "note": "An Android/Rust resource-orchestration framework, not part of the commerce estate. Its README has PMCosmetics branding injected into the 'Branding & Contact' section only."},
+    {"id": "tAbTs92o84fY_bxIe-Rgx", "name": "PM-COSMETICS-HUB", "kind": "project", "source": "git remote", "remote": "https://github.com/shukrypeter102-arch/PM-COSMETICS-HUB.git", "fingerprint": "github-intro-exercise", "readable": true, "role": "unrelated", "canonical": false, "note": "Despite the name, the contents are GitHub's 'Introduction to GitHub' exercise template. No commerce code."},
+    {"id": "Y3iHqiLhHOOKv2XyNrryR", "name": "Downloads", "kind": "project", "source": "imported folder", "fingerprint": "downloads-archive", "readable": true, "role": "archive-origin", "canonical": false, "note": "Contains four files named openai-api-key*.txt and vercel-recovery-codes-shukrypeter79@gmail.com.txt. See credentialExposure."},
+    {"id": "4sf-ipLWKjQa9fpomQlPr", "name": "com~apple~CloudDocs", "kind": "project", "source": "imported folder", "fingerprint": "clouddocs-archive", "readable": true, "role": "archive-origin", "canonical": false},
+    {"id": "FEhT-0Xis27Kku9pwL7yB", "name": "audit-scratch", "kind": "collection", "source": "collection", "fingerprint": null, "readable": true, "role": "collection", "canonical": false, "counts": {"requests": 0, "scripts": 0, "ssh": 0, "browsers": 0, "scope": "empty, measured 2026-12-08", "measuredAt": "2026-12-08", "measuredBy": "list_items(repositoryId=FEhT-0Xis27Kku9pwL7yB)"}},
+    {"id": "o9VzJs4MI5i9r3Lbx5x15", "name": "SKU Syntax Check", "kind": "collection", "source": "collection", "fingerprint": null, "readable": true, "role": "collection", "canonical": false, "counts": {"requests": 0, "scripts": 0, "ssh": 0, "browsers": 0, "scope": "empty, measured 2026-12-08", "measuredAt": "2026-12-08", "measuredBy": "list_items(repositoryId=o9VzJs4MI5i9r3Lbx5x15)"}},
+    {"id": "6T2SwREn1NoScHB9KRw4U", "name": "Documents", "kind": "project", "source": "imported folder", "fingerprint": null, "readable": true, "role": "empty", "canonical": false}
+  ],
+  "unreadableRepositories": [
+    {"id": "RJ0_JDvOMqC1T-0vcq26l", "name": "File Provider Storage", "error": "Failed to resolve the bookmark: The file couldn't be opened because you don't have permission to view it.", "reVerifiedAt": "2026-12-08"},
+    {"id": "0jQcqHheDsSCNlfsk4bx2", "name": "Documents", "error": "Failed to resolve the bookmark: The file couldn't be opened because you don't have permission to view it.", "reVerifiedAt": "2026-12-08"},
+    {"id": "ta4uFKnjbH18PS9J0uVNK", "name": "File Provider Storage", "error": "Failed to resolve the bookmark: The file couldn't be opened because you don't have permission to view it.", "reVerifiedAt": "2026-12-08"},
+    {"id": "Jk1LkmFhXiYDxeZkX6bd_", "name": "File Provider Storage", "error": "Failed to resolve the bookmark: The file couldn't be opened because you don't have permission to view it.", "reVerifiedAt": "2026-12-08"},
+    {"id": "WrDUHXeItcx-C_zaZa4g3", "name": "Repositories", "error": "Failed to resolve the bookmark: The file couldn't be opened because you don't have permission to view it.", "reVerifiedAt": "2026-12-08"},
+    {"id": "rbS1623qvjTBlQKiMyjhe", "name": "File Provider Storage", "error": "Failed to resolve the bookmark: The file couldn't be opened because you don't have permission to view it.", "reVerifiedAt": "2026-12-08"},
+    {"id": "YjBLgBATj2hQEpkgNGgNC", "name": "File Provider Storage", "error": "Failed to resolve the bookmark: The file couldn't be opened because you don't have permission to view it.", "reVerifiedAt": "2026-12-08"},
+    {"id": "LMX-83SZVFoTM_IC0S8sy", "name": "Documents", "error": "Failed to resolve the bookmark: The file couldn't be opened because you don't have permission to view it.", "reVerifiedAt": "2026-12-08"},
+    {"id": "DI0bWkv3PN7W3tA_Cs_J5", "name": "File Provider Storage", "error": "Failed to resolve the bookmark: The file couldn't be opened because you don't have permission to view it.", "reVerifiedAt": "2026-12-08"},
+    {"id": "rTxA5eyKAKKwhMrjhbGlM", "name": "File Provider Storage", "error": "Failed to resolve the bookmark: The file couldn't be opened because you don't have permission to view it.", "reVerifiedAt": "2026-12-08"},
+    {"id": "H3c-KmYdJ1a97sAHVqfp4", "name": "Documents", "error": "Failed to resolve the bookmark: The file couldn't be opened because you don't have permission to view it.", "reVerifiedAt": "2026-12-08"},
+    {"id": "n6nc-1bqJ-nvVelcE6PdY", "name": "File Provider Storage", "error": "Failed to resolve the bookmark: The file couldn't be opened because you don't have permission to view it.", "reVerifiedAt": "2026-12-08"},
+    {"id": "yosVqlxjSvOIXnhzJVJ2M", "name": "Repositories", "error": "Failed to resolve the bookmark: The file couldn't be opened because you don't have permission to view it.", "reVerifiedAt": "2026-12-08"},
+    {"id": "dntvYLSx7EbvS1IgZuZP2", "name": "Documents", "error": "Failed to resolve the bookmark: The file couldn't be opened because you don't have permission to view it.", "reVerifiedAt": "2026-12-08"},
+    {"id": "74hhVjrOg603Sgt8dOy09", "name": "com~apple~CloudDocs", "error": "Failed to resolve the bookmark: The file couldn't be opened because you don't have permission to view it.", "reVerifiedAt": "2026-12-08"},
+    {"id": "_jSqiFH_1lfvcUE4Ox3Di", "name": "com~apple~CloudDocs", "error": "Failed to resolve the bookmark: the file couldn't be opened because you don't have permission to view it.", "reVerifiedAt": "2026-12-08"},
+    {"id": "-YRpB_EOCMTzPnwA9KJZk", "name": "Downloads", "error": "Failed to resolve the bookmark: the file couldn't be opened because you don't have permission to view it.", "reVerifiedAt": "2026-12-08"},
+    {"id": "SDZOrhVECZB9vt1OAr7KO", "name": "Downloads", "error": "Failed to resolve the bookmark: the file couldn't be opened because you don't have permission to view it.", "reVerifiedAt": "2026-12-08"},
+    {"id": "Alhd850di2hL8Ed2oSZDc", "name": "Documents", "error": "Failed to resolve the bookmark: the file couldn't be opened because you don't have permission to view it.", "reVerifiedAt": "2026-12-08"},
+    {"id": "5I8ldQaDZnm6Ll9JsqYLJ", "name": "Documents", "error": "Failed to resolve the bookmark: the file couldn't be opened because you don't have permission to view it.", "reVerifiedAt": "2026-12-08"},
+    {"id": "MsTd0clZLQRQnS69DyUvO", "name": "Documents", "error": "Failed to resolve the bookmark: the file couldn't be opened because you don't have permission to view it.", "reVerifiedAt": "2026-12-08"},
+    {"id": "ca89Rictovqf33ZRhc6hd", "name": "Downloads", "error": "Failed to resolve the bookmark: the file couldn't be opened because you don't have permission to view it.", "reVerifiedAt": "2026-12-08"},
+    {"id": "ldLfi3ZpzTWUxuEYlnNGu", "name": "Documents", "error": "Failed to resolve the bookmark: the file couldn't be opened because you don't have permission to view it.", "reVerifiedAt": "2026-12-08"},
+    {"id": "pLzZ00PIvcEx5IelSeb8Z", "name": "Downloads", "error": "Failed to resolve the bookmark: the file couldn't be opened because you don't have permission to view it.", "reVerifiedAt": "2026-12-08"},
+    {"id": "JQzsgOEr3u1hH0nkQ0P6g", "name": "Documents", "error": "Failed to resolve the bookmark: the file couldn't be opened because you don't have permission to view it.", "reVerifiedAt": "2026-12-08"},
+    {"id": "iIMXsCrZdyCkEX_9eNlr5", "name": "com~apple~CloudDocs", "error": "Failed to resolve the bookmark: the file couldn't be opened because you don't have permission to view it.", "reVerifiedAt": "2026-12-08"}
+  ],
+  "duplicatePolicy": {
+    "rule": "A repository with the same fingerprint as another is a duplicate import, not a second copy of the truth. Only the entry marked canonical may be edited, deployed from, or cited as evidence.",
+    "whyNotDeleted": "Deleting an imported folder removes the app's view of it, and several of these are the only readable copy of the Siri gateway and the Swift starter. Merging is a decision for the owner; the guard only refuses to treat duplicates as independent sources."
+  },
+  "estateAxes": {
+    "why": "The owner named eight things to census: numbers, records, connectors, accounts, devices, platforms, plans, memory. Each has one owning file; this map says which, so no second table can quietly disagree with it.",
+    "numbers": {"file": "config/brand-identity.json", "guards": ["ops/check_approved_numbers.py", "ops/check_master_controller.py", "ops/scan_stray_numbers.py", "ops/check_wa_links.py"], "master": "01203151461 / 201203151461", "approved": 3, "retiredAliases": 4},
+    "records": {"file": "config/canonical-state.json", "derivedBy": "ops/check_config_consistency.py", "masterRecords": 73, "publishReady": 0, "note": "73 records, 0 publish-ready, gate CLOSED — derived from evidence/*/evidence-record.yaml, not typed."},
+    "connectors": {"file": "config/empire-unified-registry.json#channels", "channels": 23, "realLive": 2, "note": "23 channels are declared and each carries an explicit pending reason; two of them actually reach a customer: the Take App storefront and the WordPress+Paymob site. This said 24 in the first draft — a number typed from memory while the registry listed 23, which is the whole reason ops/check_estate_inventory.py now recomputes it instead of trusting this line."},
+    "accounts": {"file": "config/account-integration-matrix.json", "emails": ["shukrypeter79@gmail.com", "shukrypeter102@gmail.com"], "backupEmails": ["shukrypeter72@gmail.com", "petershukry67@gmail.com"], "loginAllowlist": 2},
+    "devices": {"file": "config/plans-devices-memory.json#devices", "count": 3, "identified": 0, "note": "Three devices are known to exist by inference; not one model, OS version or storage figure was ever observed. The scanned Device Info Report has no text layer."},
+    "platforms": {"file": "config/platform-identity.json", "count": 18, "realExternal": 11},
+    "plans": {"file": "config/plans-devices-memory.json#plans", "count": 8, "billingVerified": 0, "note": "Eight plans named, zero with a verified price or seat count. A plan that was not read from the provider stays null."},
+    "memory": {"file": "config/plans-devices-memory.json#memory", "count": 4, "measured": 1, "note": "Only the repository size was ever measured (1,310 KB via api.github.com on 2026-11-29). iCloud, device storage and Supabase quota are null."}
+  },
+  "credentialExposure": [
+    {"repositoryId": "Y3iHqiLhHOOKv2XyNrryR", "path": "openai-api-key.txt", "status": "present in an imported Downloads folder", "action": "rotate, then remove from the folder"},
+    {"repositoryId": "Y3iHqiLhHOOKv2XyNrryR", "path": "openai-api-key 2.txt", "status": "present", "action": "rotate, then remove"},
+    {"repositoryId": "Y3iHqiLhHOOKv2XyNrryR", "path": "openai-api-key 3.txt", "status": "present", "action": "rotate, then remove"},
+    {"repositoryId": "Y3iHqiLhHOOKv2XyNrryR", "path": "openai-api-key 4.txt", "status": "present", "action": "remove (already rejected 401 by the 2026-11-12 probe)"},
+    {"repositoryId": "Y3iHqiLhHOOKv2XyNrryR", "path": "vercel-recovery-codes-shukrypeter79@gmail.com.txt", "status": "present", "action": "treat as compromised recovery material: regenerate the Vercel recovery codes, then remove"}
+  ]
+}

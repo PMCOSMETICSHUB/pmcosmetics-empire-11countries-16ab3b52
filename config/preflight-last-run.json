@@ -1,0 +1,263 @@
+{
+  "observedAt": "2026-12-08T14:18:05Z",
+  "recordedBy": "ops/preflight.py",
+  "totalSeconds": 16.568,
+  "passed": 12,
+  "failed": 0,
+  "unverified": 24,
+  "commercialPublishGate": "CLOSED",
+  "checks": [
+    {
+      "name": "single-number policy",
+      "script": "ops/check_approved_numbers.py",
+      "state": "PASS",
+      "reason": "",
+      "seconds": 0.003
+    },
+    {
+      "name": "master controlling number",
+      "script": "ops/check_master_controller.py",
+      "state": "PASS",
+      "reason": "",
+      "seconds": 0.104
+    },
+    {
+      "name": "config routing numbers",
+      "script": "scripts/audit_config_numbers.py",
+      "state": "SKIP",
+      "reason": "not readable in this runtime; /project/scripts/ holds 22 visible file(s) and none is this one — run on a full checkout to execute it",
+      "seconds": 0.0
+    },
+    {
+      "name": "wa.me link contract",
+      "script": "ops/check_wa_links.py",
+      "state": "SKIP",
+      "reason": "not readable in this runtime; /project/ops/ holds 30 visible file(s) and none is this one — run on a full checkout to execute it",
+      "seconds": 0.001
+    },
+    {
+      "name": "wa.me link guard self-test",
+      "script": "ops/check_wa_links.py",
+      "state": "SKIP",
+      "reason": "not readable in this runtime; /project/ops/ holds 30 visible file(s) and none is this one — run on a full checkout to execute it",
+      "seconds": 0.0
+    },
+    {
+      "name": "config cross-file consistency",
+      "script": "ops/check_config_consistency.py",
+      "state": "PASS",
+      "reason": "",
+      "seconds": 0.036
+    },
+    {
+      "name": "case-only path collisions",
+      "script": "ops/check_case_collisions.py",
+      "state": "PASS",
+      "reason": "",
+      "seconds": 0.045
+    },
+    {
+      "name": "committed credentials",
+      "script": "ops/check_no_credentials.py",
+      "state": "SKIP",
+      "reason": "not readable in this runtime; /project/ops/ holds 30 visible file(s) and none is this one — run on a full checkout to execute it",
+      "seconds": 0.001
+    },
+    {
+      "name": "verified claims are evidenced",
+      "script": "ops/check_verified_claims.py",
+      "state": "SKIP",
+      "reason": "not readable in this runtime; /project/ops/ holds 30 visible file(s) and none is this one — run on a full checkout to execute it",
+      "seconds": 0.0
+    },
+    {
+      "name": "network paths answered",
+      "script": "ops/check_network_paths.py",
+      "state": "SKIP",
+      "reason": "not readable in this runtime; /project/ops/ holds 30 visible file(s) and none is this one — run on a full checkout to execute it",
+      "seconds": 0.0
+    },
+    {
+      "name": "canonical logo hash",
+      "script": "ops/verify_logo_hash.py",
+      "state": "SKIP",
+      "reason": "not readable in this runtime; /project/ops/ holds 30 visible file(s) and none is this one — run on a full checkout to execute it",
+      "seconds": 0.0
+    },
+    {
+      "name": "brand name + logo unified",
+      "script": "ops/audit_name_logo.py",
+      "state": "PASS",
+      "reason": "",
+      "seconds": 0.06
+    },
+    {
+      "name": "public links live",
+      "script": "ops/check_public_links.py",
+      "state": "SKIP",
+      "reason": "not readable in this runtime; /project/ops/ holds 30 visible file(s) and none is this one — run on a full checkout to execute it",
+      "seconds": 0.001
+    },
+    {
+      "name": "SKU contract",
+      "script": "scripts/test_sku_contract.py",
+      "state": "SKIP",
+      "reason": "not readable in this runtime; /project/scripts/ holds 22 visible file(s) and none is this one — run on a full checkout to execute it",
+      "seconds": 0.0
+    },
+    {
+      "name": "SKU integration contract",
+      "script": "scripts/sku_integration_contract_check.py",
+      "state": "SKIP",
+      "reason": "not readable in this runtime; /project/scripts/ holds 22 visible file(s) and none is this one — run on a full checkout to execute it",
+      "seconds": 0.0
+    },
+    {
+      "name": "integration rules",
+      "script": "scripts/test_integration_rules.py",
+      "state": "SKIP",
+      "reason": "not readable in this runtime; /project/scripts/ holds 22 visible file(s) and none is this one — run on a full checkout to execute it",
+      "seconds": 0.0
+    },
+    {
+      "name": "supabase product visibility",
+      "script": "scripts/test_supabase_product_visibility.py",
+      "state": "SKIP",
+      "reason": "not readable in this runtime; /project/scripts/ holds 22 visible file(s) and none is this one — run on a full checkout to execute it",
+      "seconds": 0.0
+    },
+    {
+      "name": "cost below market ceiling",
+      "script": "ops/check_cost_below_market.py",
+      "state": "PASS",
+      "reason": "",
+      "seconds": 0.025
+    },
+    {
+      "name": "cost guard self-test",
+      "script": "ops/test_cost_guard.py",
+      "state": "SKIP",
+      "reason": "not readable in this runtime; /project/ops/ holds 30 visible file(s) and none is this one — run on a full checkout to execute it",
+      "seconds": 0.001
+    },
+    {
+      "name": "estate inventory",
+      "script": "ops/check_estate_inventory.py",
+      "state": "PASS",
+      "reason": "",
+      "seconds": 0.009
+    },
+    {
+      "name": "estate inventory self-test",
+      "script": "ops/test_estate_inventory.py",
+      "state": "SKIP",
+      "reason": "not readable in this runtime; /project/ops/ holds 30 visible file(s) and none is this one — run on a full checkout to execute it",
+      "seconds": 0.001
+    },
+    {
+      "name": "estate census derives from observation",
+      "script": "ops/rebuild_estate_census.py",
+      "state": "SKIP",
+      "reason": "not readable in this runtime; /project/ops/ holds 30 visible file(s) and none is this one — run on a full checkout to execute it",
+      "seconds": 0.0
+    },
+    {
+      "name": "no stale estate number in prose",
+      "script": "ops/check_stale_numbers.py",
+      "state": "SKIP",
+      "reason": "not readable in this runtime; /project/ops/ holds 30 visible file(s) and none is this one — run on a full checkout to execute it",
+      "seconds": 0.0
+    },
+    {
+      "name": "stale-number guard self-test",
+      "script": "ops/check_stale_numbers.py",
+      "state": "SKIP",
+      "reason": "not readable in this runtime; /project/ops/ holds 30 visible file(s) and none is this one — run on a full checkout to execute it",
+      "seconds": 0.0
+    },
+    {
+      "name": "merge ledger",
+      "script": "ops/check_merge_ledger.py",
+      "state": "PASS",
+      "reason": "",
+      "seconds": 0.009
+    },
+    {
+      "name": "merge ledger self-test",
+      "script": "ops/test_merge_ledger.py",
+      "state": "SKIP",
+      "reason": "not readable in this runtime; /project/ops/ holds 30 visible file(s) and none is this one — run on a full checkout to execute it",
+      "seconds": 0.0
+    },
+    {
+      "name": "plans / devices / memory",
+      "script": "ops/check_plans_devices.py",
+      "state": "PASS",
+      "reason": "",
+      "seconds": 0.003
+    },
+    {
+      "name": "plans guard self-test",
+      "script": "ops/test_plans_devices.py",
+      "state": "SKIP",
+      "reason": "not readable in this runtime; /project/ops/ holds 30 visible file(s) and none is this one — run on a full checkout to execute it",
+      "seconds": 0.001
+    },
+    {
+      "name": "shared repository walk",
+      "script": "ops/test_repo_scan.py",
+      "state": "SKIP",
+      "reason": "not readable in this runtime; /project/ops/ holds 30 visible file(s) and none is this one — run on a full checkout to execute it",
+      "seconds": 0.0
+    },
+    {
+      "name": "walk definitions declared",
+      "script": "ops/check_walk_consistency.py",
+      "state": "SKIP",
+      "reason": "not readable in this runtime; /project/ops/ holds 30 visible file(s) and none is this one — run on a full checkout to execute it",
+      "seconds": 0.0
+    },
+    {
+      "name": "supabase RLS",
+      "script": "ops/check_supabase_rls.py",
+      "state": "SKIP",
+      "reason": "not readable in this runtime; /project/ops/ holds 30 visible file(s) and none is this one — run on a full checkout to execute it",
+      "seconds": 0.0
+    },
+    {
+      "name": "live routing flags",
+      "script": "ops/check_live_routing_flags.py",
+      "state": "PASS",
+      "reason": "",
+      "seconds": 2.576
+    },
+    {
+      "name": "live surfaces provable",
+      "script": "ops/check_live_surfaces_provable.py",
+      "state": "PASS",
+      "reason": "",
+      "seconds": 13.631
+    },
+    {
+      "name": "siri gateway read-only",
+      "script": "ops/check_siri_gateway.py",
+      "state": "SKIP",
+      "reason": "not readable in this runtime; /project/ops/ holds 30 visible file(s) and none is this one — run on a full checkout to execute it",
+      "seconds": 0.001
+    },
+    {
+      "name": "published storefront URL is crawlable",
+      "script": "ops/check_storefront_robots.py",
+      "state": "SKIP",
+      "reason": "not readable in this runtime; /project/ops/ holds 30 visible file(s) and none is this one — run on a full checkout to execute it",
+      "seconds": 0.001
+    },
+    {
+      "name": "session figures match the files",
+      "script": "ops/audit_session_claims.py",
+      "state": "PASS",
+      "reason": "",
+      "seconds": 0.058
+    }
+  ]
+}

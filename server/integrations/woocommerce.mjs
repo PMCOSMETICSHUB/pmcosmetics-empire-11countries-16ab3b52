@@ -1,3 +1,5 @@
+import { normalizeGtin, normalizeSku } from "../lib/sku.mjs";
+
 const DEFAULT_BATCH_SIZE = 50;
 const DEFAULT_PAGE_SIZE = 100;
 const DEFAULT_TIMEOUT_MS = 15000;
@@ -157,7 +159,7 @@ async function listAllProducts() {
 
 function normalizeProduct(input) {
   const source = input && typeof input === "object" ? input : {};
-  const sku = String(source.sku ?? source.SKU ?? "").trim();
+  const sku = normalizeSku(source.sku ?? source.SKU);
   const name = String(source.name ?? source.product ?? source.title ?? "").trim();
   const price = source.regular_price ?? source.price ?? source.retail_price ?? source.public_price;
 
@@ -171,7 +173,7 @@ function normalizeProduct(input) {
   };
 
   const barcode = source.barcode ?? source.gtin ?? source.GTIN;
-  if (barcode) item.meta_data = [{ key: "_pm_gtin", value: String(barcode).trim() }];
+  if (barcode) item.meta_data = [{ key: "_pm_gtin", value: normalizeGtin(barcode) }];
 
   if (price !== undefined && price !== null && String(price).trim() !== "") {
     item.regular_price = String(price);
@@ -218,7 +220,7 @@ function dedupeBySku(products) {
   let duplicateCount = 0;
 
   for (const product of products) {
-    const sku = String(product?.sku || "").trim();
+    const sku = normalizeSku(product?.sku);
     if (!sku || seen.has(sku)) {
       if (sku) duplicateCount += 1;
       continue;
@@ -248,6 +250,14 @@ export async function syncWooProducts(products, { dryRun = true } = {}) {
   const skipped = products.length - normalized.length;
   const { unique, duplicateCount } = dedupeBySku(normalized);
 
+  // Live publication is product-evidence gated independently of the global gate.
+  // Dry runs intentionally remain permissive so the pipeline can validate payloads.
+  const liveEligible = unique.filter((item) => {
+    const source = products.find((candidate) => normalizeSku(candidate?.sku ?? candidate?.SKU) === item.sku);
+    return source?.publishable === true && source?.evidenceVerified === true;
+  });
+  const blockedByEvidence = dryRun ? 0 : unique.length - liveEligible.length;
+
   if (dryRun) {
     return {
       ok: true,
@@ -265,18 +275,26 @@ export async function syncWooProducts(products, { dryRun = true } = {}) {
   const config = getWooConfig();
   if (!config.enabled) throw new Error("WOOCOMMERCE_SYNC_ENABLED is not true");
   if (!getWooStatus().configured) throw new Error("WooCommerce integration is not fully configured");
+  if (blockedByEvidence > 0) {
+    // Never publish unverified products; publish only the evidence-qualified subset.
+    // The caller still gets a complete accounting of what was held back.
+  }
 
+  const publishable = liveEligible.map((item) => ({
+    ...item,
+    status: "publish"
+  }));
   const existing = await listAllProducts();
   const existingBySku = new Map(
     existing
       .filter((item) => item?.sku)
-      .map((item) => [String(item.sku).trim(), item])
+      .map((item) => [normalizeSku(item.sku), item])
   );
 
   const creates = [];
   const updates = [];
 
-  for (const item of unique) {
+  for (const item of publishable) {
     const current = existingBySku.get(item.sku);
     if (current?.id) {
       updates.push({ id: current.id, ...item });
@@ -316,6 +334,8 @@ export async function syncWooProducts(products, { dryRun = true } = {}) {
     dryRun: false,
     sourceCount: products.length,
     validCount: unique.length,
+    publishableCount: publishable.length,
+    blockedByEvidence,
     skippedCount: skipped,
     duplicateSkuCount: duplicateCount,
     createCount: createResults,

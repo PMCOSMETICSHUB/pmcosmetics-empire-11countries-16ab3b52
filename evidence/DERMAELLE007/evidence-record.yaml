@@ -1,0 +1,225 @@
+schema_version: "3.1"
+package_type: PMCOSMETICS_PRODUCT_EVIDENCE
+
+metadata:
+  generated: "2026-11-20"
+  generator: "Tester session — built only from data/products/staging-evidence.json (reconciled 2026-10-05)"
+  source_of_truth: "data/products/staging-evidence.json -> source_record_id reclIZoMx9pq6pR3W"
+  note_ar: "هذا السجل مبني حصريًا على ما هو موثّق فعليًا في المستودع. أي حقل لم يوجد له دليل مكتوب تُرك فارغًا (null) ولم يُخمَّن."
+  no_fabrication: true
+  updated_by: "Tester session — market price and official image verification"
+  update_scope_ar: "تحقّق مباشر من الصورة الرسمية للعلامة (تنزيل + بصمة + أبعاد)، ومراجعة سعر السوق من خمس قنوات موثّقة. لم يُختلق أي رقم."
+
+product:
+  product_name: "Dermaelle Hyalubalance Sebum Control Cleansing Gel 200ml"
+  sku: DERMAELLE007
+  gtin: "6223007905060"
+  brand: Dermaelle
+  manufacturer: null
+  category: "Skin Care — Cleansing Gel"
+  size: "200ml"
+  source_record_id: reclIZoMx9pq6pR3W
+  evidence_source_url: "https://alfouadpharmacies.com/en/products/dermaelle-hyalubalance-sebum-cleans-200ml"
+  source_type: "A — Dermaelle Direct"
+
+gtin_verification:
+  gtin_value: "6223007905060"
+  verification_level: FULLY_VERIFIED
+  format:
+    detected_length: 13
+    length_valid: true
+    numeric_only: true
+  checksum:
+    algorithm: GS1_MOD10
+    calculated_check_digit: "0"
+    actual_check_digit: "0"
+    checksum_valid: true
+  source_check:
+    matched_against: "AlFouad product page barcode field"
+    observed: "6223007905060"
+  final_verification:
+    status: FULLY_VERIFIED
+    verified: true
+
+images:
+  images_verified: true
+  primary_image:
+    url: "https://cdn.shopify.com/s/files/1/0886/0191/9795/files/hyalubalance_cleanser.png?v=1786540324"
+    source_page: "https://e-dermaelle.com/products/dermaelle-hyalubalance-sebum-control-cleansing-gel-200-ml"
+    source_owner: "Dermaelle — المتجر الرسمي للعلامة e-dermaelle.com"
+    local_file: "evidence/DERMAELLE007/primary-official.png"
+    sha256: "7936edc4d28dd71ae655d2bee3a39292982bb6b2b32e27fb0c500adfc4570fee"
+    width: 1080
+    height: 1350
+    format: PNG
+    bytes: 496069
+    supersedes: "https://onedrive.live.com?cid=f6bbc81bc64793ee&id=F6BBC81BC64793EE!s6dedac3ab6134186be7721bdd4232792"
+    verification:
+      status: FULLY_VERIFIED
+      verified: true
+      basis_ar: "الملف نُزِّل فعليًا من المتجر الرسمي للعلامة، والبصمة والأبعاد حُسبت من بايتات الملف نفسه لا من وصف مكتوب."
+    rights_status: PENDING_AUTHORIZATION_DOCUMENT
+    rights_note_ar: "الأصل مملوك للعلامة ومنشور على متجرها الرسمي. حق الاستخدام التجاري على قنوات PM يحتاج مستند تصريح من المورد، وهو غير موجود في المستودع."
+    superseded_reason_ar: "رابط OneDrive السابق كان تسجيلًا لمرجع فقط، ولم يكن ملفًا قابلًا للتحقق ولا للبصم."
+  gallery: []
+
+supplier:
+  supplier_name: Dermaelle
+  supplier_verified: true
+  verification_basis: "authorization_status=Verified, qa_verified_at=2026-10-04 (staging snapshot)"
+  invoice:
+    invoice_number: null
+    invoice_date: null
+    invoice_file: null
+    verification:
+      status: NOT_FOUND
+      verified: false
+      reason_ar: "لا توجد فاتورة مورد في المستودع بأي صيغة."
+
+inventory:
+  stock_state: IN_STOCK
+  stock_verified: true
+  available_quantity: 48
+  reserved_quantity: 0
+  damaged_quantity: null
+  verification_basis: "pm_stock=48 recorded in Product Master snapshot"
+  stock_report:
+    file: null
+    snapshot_date: null
+    verification:
+      status: NOT_FOUND
+      verified: false
+      reason_ar: "الرقم 48 مسجَّل في لقطة Product Master، لكن لا يوجد تقرير مخزون مؤرَّخ كملف يمكن التحقق منه."
+
+cost:
+  unit_cost: 260
+  currency: EGP
+  cost_verified: false
+  verification_basis: "pm_cost_egp=260 recorded in Product Master snapshot"
+  contradicted_by_market: true
+  market_ceiling_egp: 239
+  market_reference:
+    verified_at: "2026-11-24"
+    re_verified_at: "2026-11-26"
+    provenance: "direct read of each channel's published product data; no estimate"
+    observations:
+      - channel: "Dermaelle official brand store"
+        url: "https://e-dermaelle.com/products/dermaelle-hyalubalance-sebum-control-cleansing-gel-200-ml"
+        price_egp: 239
+        note_ar: "سعر العلامة الرسمي نفسه؛ المخزون المعروض 382 وحدة عند إعادة القراءة 2026-11-26 (كان 106 في قراءة 2026-11-24)، والـSKU الرسمي DERMAELLE041. السعر لم يتغيّر بين القراءتين."
+      - channel: "Noon Egypt"
+        url: "https://www.noon.com/egypt-ar/dermaelle-hyalubalance-sebum-control-cleansing-gel-200ml-purifying-face-wash-for-oily-acne-prone-skin-with-aha-bha-pha-hyaluronic-acid-centella/ZDA474BB20819CF3D45B1Z/p/"
+        price_egp: 219
+      - channel: "AlFouad Pharmacies"
+        url: "https://alfouadpharmacies.com/en/products/dermaelle-hyalubalance-sebum-cleans-200ml"
+        price_egp: 145
+        compare_at_egp: 239
+      - channel: "Dr Dawood Store"
+        url: "https://drdawoodstore.com/ar/products/dermaelle-hyalubalance-sebum-control-cleansing-gel-200-ml"
+        price_egp: 120
+        compare_at_egp: 239
+      - channel: "Aziz Online wholesale"
+        url: "https://azizonline.com/"
+        price_egp: 145
+    conclusion_ar: "سقف السوق 239 وهو سعر العلامة نفسه، وأرضيته 120. التكلفة المسجَّلة 260 تتجاوز السقف، فلا يوجد سعر يربح ويكون منافسًا في الوقت ذاته. أعيد التحقق في 2026-11-26: السعر 239 بلا تغيير، فالسقف ثابت."
+  verification:
+    status: SOURCE_VERIFIED
+    verified: false
+    reason_ar: "التكلفة مسجَّلة في اللقطة فقط، غير مربوطة بفاتورة مورد محقَّقة، ومتناقضة مع سعر السوق: المتجر الرسمي للعلامة يبيع نفس المنتج بـ239 ج."
+  contradiction_ar: "تكلفة 260 ج مقابل سعر تجزئة رسمي 239 ج تعني أن تكلفة الشراء أعلى من سعر بيع العلامة نفسها. أي سعر بيع يعلو التكلفة سيصبح أغلى من المتجر الرسمي، وأي سعر منافس سيبيع بخسارة. الرقم 260 إما خطأ إدخال أو يحتاج إعادة تسعير من المورد."
+
+pricing:
+  approved_price_egp: null
+  status: UNRESOLVED_CONFLICT
+  observed_values:
+    supabase_egp: 239
+    shopify_draft_egp: 138
+  unit_cost_egp: 260
+  margins_at_observed:
+    at_239_egp: -21
+    at_138_egp: -122
+  market_reference:
+    verified_at: "2026-11-24"
+    method: "قراءة مباشرة لبيانات المنتج المنشورة (JSON/صفحة المنتج) من كل قناة، بلا تقدير"
+    observations:
+      - channel: "Dermaelle — المتجر الرسمي للعلامة"
+        url: "https://e-dermaelle.com/products/dermaelle-hyalubalance-sebum-control-cleansing-gel-200-ml"
+        price_egp: 239
+        note_ar: "السعر الرسمي للعلامة، والمخزون المعروض 106 وحدة، وSKU الرسمي DERMAELLE041"
+      - channel: "Noon Egypt"
+        url: "https://www.noon.com/egypt-ar/dermaelle-hyalubalance-sebum-control-cleansing-gel-200ml-purifying-face-wash-for-oily-acne-prone-skin-with-aha-bha-pha-hyaluronic-acid-centella/ZDA474BB20819CF3D45B1Z/p/"
+        price_egp: 219
+        note_ar: "سعر بعد خصم، والمشترك بائع خارجي"
+      - channel: "Dr Dawood Store"
+        url: "https://drdawoodstore.com/ar/products/dermaelle-hyalubalance-sebum-control-cleansing-gel-200-ml"
+        price_egp: 120
+        compare_at_egp: 239
+      - channel: "AlFouad Pharmacies"
+        url: "https://alfouadpharmacies.com/en/products/dermaelle-hyalubalance-sebum-cleans-200ml"
+        price_egp: 145
+        compare_at_egp: 239
+      - channel: "Aziz Online (جملة)"
+        url: "https://azizonline.com/product/ديرما-ايلي-هيالو-بالانس-غسول-للبشرة-الدهنية-200-مل/"
+        price_egp: 145
+    ceiling_egp: 239
+    floor_egp: 120
+    conclusion_ar: "سقف السوق 239 ج والسعر الرسمي للعلامة نفسه 239 ج. تكلفة مسجَّلة 260 ج تتجاوز السقف، فلا يوجد أي سعر بيع يربح ويكون منافسًا في الوقت ذاته."
+  finding_ar: "السعران المرصودان (239 و138) أقل من التكلفة. والأخطر أن 239 ليس رقمًا داخليًا بل سعر العلامة الرسمي، فالتكلفة المسجَّلة أعلى من سقف السوق. لا يجوز نشر أي سعر قبل تصحيح التكلفة أو إعادة التسعير مع المورد."
+
+classification:
+  primary_status: BLOCKED_COST
+  blockers:
+    - "CRITICAL: recorded unit cost 260 EGP exceeds the manufacturer's own retail price 239 EGP (e-dermaelle.com), so no sale price can be both above cost and competitive"
+    - "MISSING: supplier invoice file (invoice_number, invoice_date, invoice_file)"
+    - "MISSING: dated stock report file backing the 48-unit count"
+    - "MISSING: commercial usage authorization for the manufacturer image (rights_status=PENDING_AUTHORIZATION_DOCUMENT)"
+    - "UNRESOLVED: approved selling price — both observed prices (239, 138) are below the 260 EGP cost"
+  secondary_statuses:
+    - "IDENTITY_OK — GTIN 6223007905060 passes GS1 Mod-10"
+    - "GTIN_CORROBORATED — نفس الباركود منشور على Amazon.eg وdrahmedelezaby.com وalzad-cosmetics.com"
+    - "SKU_OK — DERMAELLE007 maps 1:1 to source record reclIZoMx9pq6pR3W"
+    - "SKU_CROSSREF — العلامة نفسها تبيع المنتج بالكود DERMAELLE041، فالسكيوهان مختلفان ويجب عدم الخلط بينهما عند الربط"
+    - "IMAGE_FILE_VERIFIED — sha256 7936edc4…570fee، 1080×1350، من متجر العلامة الرسمي"
+    - "IMAGE_RIGHTS_PENDING — الملف محقَّق، لكن حق الاستخدام التجاري غير موثَّق"
+  warnings:
+    - "Publishing at either observed price destroys margin on every unit sold."
+
+gate_decision:
+  publishable: false
+  gate_status: BLOCKED_PENDING_EVIDENCE
+  reason_ar: "لا يمكن رفع الحالة: التكلفة المسجَّلة أعلى من سعر العلامة الرسمي، وفاتورة المورد وتقرير المخزون ومستند حق الصورة غير موجودة. لا شيء منها يمكن استنتاجه أو تخمينه."
+
+governance:
+  principles:
+    evidence_must_reflect_observed_state: true
+    unknown_values_must_be_null: true
+    inferred_values_prohibited: true
+    synthetic_values_prohibited: true
+  owner_approval_required: true
+  global_gate: CLOSED
+
+publishing:
+  gate: CLOSED
+  channels_authorized: []
+
+required_actions:
+  to_reach_publish_ready:
+    - action_ar: "حسم تكلفة الشراء: إما تصحيح الرقم 260 إن كان خطأ إدخال، أو إعادة تسعير الشراء مع المورد بحيث تقل التكلفة عن سقف السوق 239 ج"
+      provides: "cost.unit_cost + cost.cost_verified"
+      priority: 1
+      note_ar: "هذا هو الحاجز الأول. أي عمل آخر قبله لا معنى له تجاريًا."
+    - action_ar: "إيداع فاتورة المورد (رقم + تاريخ + ملف) وربطها بالمنتج"
+      provides: "supplier.invoice.*"
+      priority: 2
+    - action_ar: "إيداع تقرير مخزون مؤرَّخ يثبت 48 وحدة"
+      provides: "inventory.stock_report.*"
+      priority: 3
+    - action_ar: "إيداع مستند تصريح من المورد باستخدام الصورة والأصل التجاري"
+      provides: "images.primary_image.rights_status"
+      priority: 4
+    - action_ar: "اعتماد سعر بيع نهائي أعلى من التكلفة المصحَّحة وأقل من أو يساوي 239 ج"
+      provides: "pricing.approved_price_egp"
+      priority: 5
+  completed_this_session:
+    - "تنزيل الصورة الرسمية وحساب sha256 وأبعادها وتوثيق مصدرها"
+  estimated_effort_ar: "لا يحتاج تطويرًا. البند الأول يحتاج رقمًا أو مستندًا من المالك، والثلاثة بعده ملفات مورد."

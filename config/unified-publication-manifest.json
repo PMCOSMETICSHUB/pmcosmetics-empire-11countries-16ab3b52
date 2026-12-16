@@ -1,0 +1,200 @@
+{
+  "version": 2,
+  "generatedAt": "2026-10-04",
+  "brand": "PM COSMETICS HUB",
+  "sourceOfTruth": "Empire Product Master / Evidence Gate",
+  "publicationPolicy": {
+    "onlyPublishReady": true,
+    "commercialGate": "CLOSED",
+    "referenceCatalogsNeverAutoPublish": true
+  },
+  "channels": [
+    {
+      "id": "shopify",
+      "group": "commerce",
+      "integration": "shopify_native",
+      "status": "connected_verified",
+      "verifiedAt": "2026-12-06",
+      "verifiedBy": "ops/check_live_surfaces_provable.py"
+    },
+    {
+      "id": "facebook",
+      "group": "social",
+      "integration": "windsor.ai",
+      "status": "connected_verified",
+      "verifiedAt": "2026-10-03",
+      "verifiedBy": "ops/check_live_routing_flags.py"
+    },
+    {
+      "id": "instagram",
+      "group": "social",
+      "integration": "windsor.ai",
+      "status": "pending_account_authorization"
+    },
+    {
+      "id": "tiktok",
+      "group": "social",
+      "integration": "windsor.ai",
+      "status": "pending_account_authorization"
+    },
+    {
+      "id": "tiktok_shop",
+      "group": "commerce",
+      "integration": "windsor.ai",
+      "status": "pending_account_authorization"
+    },
+    {
+      "id": "amazon_sp",
+      "group": "marketplace",
+      "integration": "windsor.ai",
+      "status": "pending_account_authorization"
+    },
+    {
+      "id": "google_merchant",
+      "group": "commerce",
+      "integration": "windsor.ai",
+      "status": "pending_account_authorization"
+    },
+    {
+      "id": "woocommerce",
+      "group": "commerce",
+      "integration": "windsor.ai",
+      "status": "pending_account_authorization"
+    },
+    {
+      "id": "salla",
+      "group": "commerce",
+      "integration": "independent_api",
+      "status": "not_supported_by_windsor"
+    },
+    {
+      "id": "instashop",
+      "group": "marketplace",
+      "integration": "independent_api",
+      "status": "not_supported_by_windsor"
+    },
+    {
+      "id": "etsy",
+      "group": "marketplace",
+      "integration": "independent_api",
+      "status": "not_supported_by_windsor"
+    },
+    {
+      "id": "whatsapp_business_primary",
+      "group": "messaging",
+      "integration": "meta_waba",
+      "status": "credentials_pending",
+      "publicNumber": "01203151461"
+    },
+    {
+      "id": "whatsapp_business_backup",
+      "group": "messaging",
+      "integration": "meta_waba",
+      "status": "credentials_pending",
+      "publicNumber": "01203151461"
+    },
+    {
+      "id": "temu",
+      "group": "marketplace",
+      "integration": "independent_api",
+      "status": "not_supported_by_windsor"
+    },
+    {
+      "id": "jumia",
+      "group": "marketplace",
+      "integration": "independent_api",
+      "status": "not_supported_by_windsor"
+    },
+    {
+      "id": "talabat",
+      "group": "marketplace",
+      "integration": "independent_api",
+      "status": "not_supported_by_windsor"
+    }
+  ],
+  "currentEvidence": {
+    "publishReadyProducts": 0,
+    "publishReadySkus": [],
+    "primaryPublishReady": null,
+    "heldForReview": {
+      "sku": "DERMAELLE007",
+      "gtin": "6223007905060",
+      "pmStock": 48,
+      "acquisitionCostEGP": 260,
+      "status": "BLOCKED_COST",
+      "reason": "Recorded 260 EGP cost exceeds the manufacturer's own 239 EGP retail price (e-dermaelle.com, verified 2026-11-24); supplier invoice, dated stock report and image-usage authorization are absent.",
+      "authorizationDocument": "MISSING"
+    }
+  },
+  "executionMode": "operational_pilot",
+  "blockerIsolation": {
+    "productEvidenceFailuresDoNotStopPlatformOrChannelReadiness": true,
+    "commercialPublicationStillRequiresPublishReady": true,
+    "referenceCatalogIsNonPublishing": true
+  },
+  "pilot": {
+    "purpose": "Keep Empire live and channel-ready while individual products complete evidence",
+    "productScope": "Publish-Ready only",
+    "currentPublishReadyProducts": 0,
+    "currentBlockedProductsRemainOutOfPublication": true
+  },
+  "brandIdentity": {
+    "name": "PM COSMETICS HUB",
+    "logo": "/pmcosmetics-logo.svg",
+    "primaryPhone": "01203151461",
+    "secondaryPhone": "01203151461",
+    "whatsappCatalog": "https://wa.me/201203151461",
+    "tertiaryPhone": "01203151461"
+  },
+  "channelPolicy": {
+    "brandIdentityRequired": true,
+    "phoneIdentity": {
+      "primary": "01203151461",
+      "secondary": "01203151461",
+      "tertiary": "01203151461"
+    },
+    "primary": "01203151461",
+    "secondary": "01203151461"
+  },
+  "identityHub": {
+    "provider": "Google/Gmail",
+    "allowedEmails": [
+      "shukrypeter79@gmail.com",
+      "shukrypeter102@gmail.com"
+    ],
+    "primaryEmail": "shukrypeter79@gmail.com",
+    "secondaryEmail": "shukrypeter102@gmail.com",
+    "portal": "/auth",
+    "policy": "Exact email allowlist"
+  },
+  "catalogHub": {
+    "commercialSource": "Empire Product Master / Evidence Gate",
+    "referenceSource": "AlFouad Pharmacies",
+    "referenceCatalogPath": "/reference-catalog",
+    "referenceUniqueProducts": 3218,
+    "referenceOnly": true,
+    "commercialGate": "CLOSED"
+  },
+  "registryPath": "config/empire-unified-registry.json",
+  "lastLiveSync": {
+    "verifiedAt": "2026-10-04T09:48:00+03:00",
+    "verifiedBy": "ops/check_live_surface_registry.py",
+    "source": "GitHub + Railway + Supabase + Airtable + Windsor.ai + Shopify",
+    "snapshot": "config/live-sync-snapshot.json"
+  },
+  "supportingIntegrations": [
+    "github",
+    "railway",
+    "supabase",
+    "airtable",
+    "notion",
+    "shopify",
+    "windsor_facebook",
+    "windsor_google_ads",
+    "windsor_google_business_profile",
+    "figma",
+    "canva",
+    "monday",
+    "linear"
+  ]
+}

@@ -2,7 +2,8 @@
 node_modules/
 .pnpm-store/
 .yarn/
-package-lock.json
+# package-lock.json is intentionally tracked: CI runs `npm ci`, which fails
+# without a committed lockfile. Do not re-add it here.
 yarn.lock
 pnpm-lock.yaml
 
@@ -48,8 +49,15 @@ lerna-debug.log*
 # Temporary files
 tmp/
 temp/
+tmpcheck/
 *.tmp
 .cache/
+
+# Workspace probes and scratch left by tooling (not part of the project)
+ops/.probe_*.bin
+ops/.write_probe.txt
+*.orig
+* copy.md
 
 # OS specific
 .DS_Store
@@ -68,6 +76,12 @@ coverage/
 *.db
 *.sqlite
 *.sqlite3
+
+# Siri gateway audit log (runtime data, never committed)
+data/audit/
+
+# Generated Siri test page — rebuild with ops/build_siri_report_test.py
+reports/siri-report-test.html
 
 # Local development
 .env.local

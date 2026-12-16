@@ -104,7 +104,12 @@ def _walk() -> list[Path]:
 LISTED = ROOT / "config" / "tracked-files.txt"
 
 
-SKIP_NAMES = {".git", "node_modules", "dist", "build", ".tmp"}
+# One skip set, not two: the walk and the listed-only additions must agree on
+# what "in the repository" means, or the two disagree by exactly the files under
+# a skipped directory and the honesty test fails on the diff (measured here:
+# four files under ops/out/ were read as listed-only because `out` was in
+# SKIP_DIRS but not in this smaller copy).
+SKIP_NAMES = SKIP_DIRS
 
 
 def _with_listed(found: list[Path]) -> list[Path]:

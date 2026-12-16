@@ -28,6 +28,12 @@ What it enforces:
     could tell which one was wrong. A collection count must now carry
     `measuredBy` (the call that produced it) and `measuredAt`, and a split count
     (`scripts` at root plus `inFolders`) must add up to the declared total;
+  * **the accounts axis is recounted from the matrix**. It listed two
+    addresses while the matrix held four, then six — the axis was never
+    recounted because only numbers without a natural home were checked. Every
+    list in it (emails, noLoginEmails, backupEmails, the login allowlist) is now
+    derived from `config/account-integration-matrix.json`, and an allowlist
+    naming an unrecorded address fails outright.
   * **a derived number is recomputed, not trusted**. The first draft of the
     2026-12-08 census said 24 channels while the registry listed 23, and 6
     unusable requests where the records held 9. Both were typed by hand beside
@@ -125,14 +131,46 @@ def _count_estate_axes(snapshot: dict) -> list[str]:
         settle("memory", "measured", (axes.get("memory") or {}).get("measured"),
                sum(1 for m in plans_doc.get("memory") or [] if m.get("observed")))
 
+    # accounts: the matrix is what added two addresses on 2026-12-11 while this
+    # axis still said two. The matrix owns that fact, so it is counted from the
+    # matrix — not from a line somebody remembered to update.
+    matrix = load("config/account-integration-matrix.json")
+    if matrix:
+        accounts = [a for a in (matrix.get("accounts") or []) if a.get("email")]
+        by_mail = {a["email"]: a for a in accounts}
+        axis = axes.get("accounts") or {}
+        settle("accounts", "count", axis.get("count"), len(accounts))
+        settle("accounts", "loginAllowlist", axis.get("loginAllowlist"),
+               len(matrix.get("currentEmpireAuthAllowlist") or []))
+        settle("accounts", "emails", sorted(axis.get("emails") or []),
+               sorted(m for m, a in by_mail.items() if a.get("loginAllowed") is True))
+        settle("accounts", "noLoginEmails", sorted(axis.get("noLoginEmails") or []),
+               sorted(m for m, a in by_mail.items() if a.get("loginAllowed") is not True))
+        settle("accounts", "backupEmails", sorted(axis.get("backupEmails") or []),
+               sorted(m for m, a in by_mail.items()
+                      if "backup" in str(a.get("role") or "")))
+        # An allowlist naming an address the matrix does not hold is the worst
+        # version of this drift: a login granted to an account nobody recorded.
+        unknown = [m for m in (matrix.get("currentEmpireAuthAllowlist") or [])
+                   if m not in by_mail]
+        if unknown:
+            failures.append(f"currentEmpireAuthAllowlist names {unknown} which the "
+                            "matrix does not record as an account")
+
     # numbers: the approved list is owned by brand-identity.json.
     brand = load("config/brand-identity.json")
     if brand:
         policy = brand.get("policy") or {}
         settle("numbers", "approved", (axes.get("numbers") or {}).get("approved"),
                len(policy.get("approvedNumbers") or []))
+        # An alias that is also an approved number has not been retired: it is
+        # the previous master, kept because it is printed on existing packaging
+        # and must keep delivering callers to the owner. Counting it as retired
+        # made this guard say 5 where the census's 4 was right.
+        aliases = [k for k in (brand.get("numberAliases") or {}) if not k.startswith("_")]
+        approved_numbers = set(policy.get("approvedNumbers") or [])
         settle("numbers", "retiredAliases", (axes.get("numbers") or {}).get("retiredAliases"),
-               len([k for k in (brand.get("numberAliases") or {}) if not k.startswith("_")]))
+               len([a for a in aliases if a not in approved_numbers]))
 
     # records: how many evidence records certify themselves publishable.
     try:
@@ -441,6 +479,7 @@ def main(argv: list[str]) -> int:
             print("[PASS] every unreadable folder carries its error and a re-verification date")
             print("[PASS] the declared split (collections + projects + unreadable) is arithmetic")
             print("[PASS] every derived number in the eight axes was recounted from its own file")
+            print("[PASS] the accounts axis matches the matrix: count, emails, backups and allowlist")
             n_collection = sum(1 for e in (snapshot.get('repositories') or []) if e.get('kind') == 'collection')
             if n_collection:
                 print(f"       guarded census: {SNAPSHOT.name} — {snapshot.get('observedAt')}")

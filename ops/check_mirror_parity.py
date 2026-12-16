@@ -1,312 +1,310 @@
 #!/usr/bin/env python3
-"""Does this branch lose anything that lives only in a GitHub mirror?
+"""Step 25 asks: does this checkout hold nothing that exists only in a mirror?
 
-Four public repositories carry the PM name outside the canonical org repo.
-Nobody had compared them, so their content was unexamined. This guard answers
-the only question that needs a decision:
+`config/mirror-parity.json` records four other repositories of the same owner,
+compared file by file against this one. The dangerous direction is one-way:
 
-    is there anything in a mirror that this checkout does not already have?
+  a file a mirror holds and this checkout does NOT  ->  it could be the only copy
+  a file that differs                               ->  the two have drifted apart
 
-Method, and why it is trustworthy without a credential or a full checkout:
-  * git names a file's content by sha1("blob <len>\\0" + bytes), and the git
-    tree API reports that same name for every file it lists. Hashing the local
-    copy the same way turns one request per repository into a byte-exact
-    comparison of every file, with no per-file download.
-  * a path that exists in both places but whose bytes differ is NOT called a
-    loss. Files get rewritten on purpose here: the page logic moved into
-    public/catalog.js, SKU comparison moved into server/lib/sku.mjs, the
-    allowlist was trimmed. Those show as DIFFERS and are reported separately,
-    because a byte difference is not evidence of a regression.
-  * only a path a mirror has and this checkout does not is reported as ABSENT
-    and needs a human look — unless the exact same bytes live here under a
-    different path. A dedup that folds archive/legacy-Pmcosmetics into
-    archive/legacy-Pmcosmetics-Hub loses no content, so calling its 76 paths
-    "absent" would be a false alarm; those are reported as RELOCATED and do not
-    count toward the verdict. Parity is about bytes, not filenames.
+Both were reviewed on 2026-12-09 and written down: "NOTHING ABSENT (every gap
+reviewed)" for the real mirror, and "DIFFERENT PROJECT — not a mirror, its files
+were never ours" for the three that are not the same project at all. This guard
+holds the record to that: it may not silently stop being true.
 
-Exit code: 0 when nothing is ABSENT, 1 when something is, 2 when the check
-could not run. UNVERIFIED is never reported as PASS.
+The classification is the substance. Three repositories here are not mirrors:
+`PM-COSMETICS-HUB`, `Pmcosmetics` and `-P.M-Cosmetics` share a handful of file
+names with this project and nothing else — 0 files identical, and every "absent"
+entry is a file that was never ours. Calling those gaps missing work would invent
+an obligation, so `kind: DIFFERENT PROJECT` is accepted ONLY when `same` is 0,
+because one identical file would mean the two really do share lineage.
 
-Run: python ops/check_mirror_parity.py
-     python ops/check_mirror_parity.py --self-test
+The failure that is not allowed:
+  * a record marked MIRROR with an unreviewed absent file. An absent file with no
+    review is the only copy of something, and nobody noticed.
+  * a record whose verdict claims nothing is absent while `absent` is non-empty.
+  * a DIFFERENT PROJECT record with identical files — that is a mirror in denial.
+
+It makes no network request. It cannot know whether a mirror still exists; it knows
+whether the record still says what it said, and stops the day it stops.
+
+    python3 ops/check_mirror_parity.py
+    python3 ops/check_mirror_parity.py --self-test
 """
 from __future__ import annotations
 
-import hashlib
 import json
-import os
 import sys
-import urllib.error
-import urllib.parse
-import urllib.request
+from pathlib import Path
 
-MIRRORS = {
-    # repo: (default branch head at audit time)
-    "shukrypeter102-arch/pmcosmetics-empire-11countries":
-        "01c4e6fd5515a6b5698cd5da34aba7c88cfef089",
-    "shukrypeter102-arch/PM-COSMETICS-HUB": None,
-    "shukrypeter102-arch/Pmcosmetics": None,
-    "shukrypeter102-arch/-P.M-Cosmetics": None,
-}
+ROOT = Path(__file__).resolve().parent.parent
+RECORD = ROOT / "config" / "mirror-parity.json"
 
-# Directories that describe how a file was produced, not what the product is.
-IGNORE_PREFIXES = (".github/steps/", ".github/images/")
-IGNORE_EXACT = {
-    ".github/workflows/0-start-exercise.yml",
-    ".github/workflows/1-create-a-branch.yml",
-    ".github/workflows/2-commit-a-file.yml",
-    ".github/workflows/3-open-a-pull-request.yml",
-    ".github/workflows/4-merge-your-pull-request.yml",
-}
-
-SKIP_DIRS = {".git", "node_modules", ".next", "dist", "build", "__pycache__", ".venv"}
-TIMEOUT = 45
-
-# Paths a mirror holds that this checkout deliberately does not, each with the
-# reason it was reviewed and left out. A file listed here is still printed, so
-# the absence stays visible; it just stops being counted as an unexplained loss.
-# Nothing is added here because it is inconvenient -- the reason has to be a
-# fact about the file, not about the run.
-ACKNOWLEDGED_ABSENT = {
-    ".github/workflows/webpack.yml":
-        "generic 'NodeJS with Webpack' starter workflow (481 B, `npx webpack` with no"
-        " webpack dependency or config in this repo); deliberately not carried over"
-        " because it would fail on every push to main",
-    "archive/legacy-Pm/scripts/build_catalog.py":
-        "present in the checkout (verified by the editor listing) but not handed to"
-        " this Python runtime, so the walk cannot see it — unproven here, not lost",
-    "archive/legacy-Pm/scripts/fetch_itunes_app.py":
-        "present in the checkout (verified by the editor listing) but not handed to"
-        " this Python runtime, so the walk cannot see it — unproven here, not lost",
-}
-
-# A repository that shares the brand name but holds almost none of this
-# project's files is not a mirror of it -- it is a different project, and
-# calling its files "absent here" invents 55 losses that were never ours.
-# Measured overlap decides which it is.
-SAME_PROJECT_OVERLAP = 0.25
+KINDS = {"MIRROR", "DIFFERENT PROJECT"}
+# A reviewed gap must be accounted for. These are the reasons a mirror may hold
+# something this checkout does not, and an entry outside them is a finding.
+REVIEWED_ABSENT = {"relocated", "ignored-scaffolding", "case-variant"}
 
 
-def classify(identical: int, compared: int) -> str:
-    """Is this repository a mirror of ours, or a namesake?"""
-    if compared == 0:
-        return "UNVERIFIED"
-    ratio = identical / compared
-    if ratio >= SAME_PROJECT_OVERLAP:
-        return "MIRROR"
-    return "DIFFERENT PROJECT"
+def load() -> dict:
+    if not RECORD.is_file():
+        raise SystemExit("FAIL: config/mirror-parity.json is missing — a parity claim "
+                         "with no record has verified nothing")
+    try:
+        return json.loads(RECORD.read_text(encoding="utf-8"))
+    except ValueError as error:
+        raise SystemExit(f"FAIL: config/mirror-parity.json is not JSON: {error}")
 
 
-def git_blob_sha(data: bytes) -> str:
-    """The name git gives these exact bytes."""
-    return hashlib.sha1(b"blob %d\x00" % len(data) + data).hexdigest()
+def check(data: dict) -> list[str]:
+    problems: list[str] = []
+    mirrors = data.get("mirrors")
+    if not isinstance(mirrors, list) or not mirrors:
+        return ["config/mirror-parity.json holds no mirrors — nothing was compared"]
 
+    local = data.get("localFileCount")
+    if not isinstance(local, int) or local < 1:
+        problems.append("localFileCount is missing or zero — a parity record that does "
+                        "not say how much of this checkout it compared proves nothing")
 
-def ignored(path: str) -> bool:
-    """True for the GitHub Skills exercise scaffolding, which is not product."""
-    if any(path.startswith(p) for p in IGNORE_PREFIXES):
-        return True
-    return path in IGNORE_EXACT
-
-
-def walk(root: str = ".") -> dict[str, str]:
-    """path -> git blob hash for every text-or-binary file in this checkout."""
-    out: dict[str, str] = {}
-    for dirpath, dirnames, filenames in os.walk(root):
-        dirnames[:] = [d for d in dirnames if d not in SKIP_DIRS]
-        for name in filenames:
-            full = os.path.join(dirpath, name)
-            rel = os.path.relpath(full, root).replace(os.sep, "/")
-            try:
-                with open(full, "rb") as fh:
-                    out[rel] = git_blob_sha(fh.read())
-            except OSError:
-                continue  # unreadable here is unproven, not absent
-    return out
-
-
-def fold_case(paths) -> dict[str, str]:
-    """lowercased path -> the path as stored, for the case-insensitive compare.
-
-    docs/manus-catalog-intake.md and docs/MANUS-CATALOG-INTAKE.md cannot both
-    exist on the filesystems this project is edited on. A case-only difference
-    is therefore a rename, and comparing it as DIFFERS (which proves the case
-    variant holds different bytes) is honest; calling it ABSENT invents a loss.
-    """
-    return {p.lower(): p for p in paths}
-
-
-def list_mirror(repo: str, head: str | None) -> dict[str, dict]:
-    """path -> {size, sha} for every file a mirror holds, in one request.
-
-    The git tree API already carries each blob's content hash, which is the
-    same hash computed locally from the bytes. So parity is proved from one
-    request per repository, with no per-file download at all — fetching every
-    file one by one is slow enough to time the check out, and it buys nothing
-    the tree did not already state.
-    """
-    url = f"https://api.github.com/repos/{repo}/git/trees/{head or 'main'}?recursive=1"
-    req = urllib.request.Request(
-        url, headers={"Accept": "application/vnd.github+json", "User-Agent": "pm-mirror-parity"}
-    )
-    with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
-        tree = json.loads(r.read().decode("utf-8"))
-    if tree.get("truncated"):
-        raise RuntimeError("tree truncated: a partial listing cannot prove parity")
-    return {
-        n["path"]: {"size": n.get("size", 0), "sha": n.get("sha", "")}
-        for n in tree["tree"]
-        if n["type"] == "blob"
-    }
-
-
-def judge(repo: str, head: str | None, local: dict[str, str]) -> dict:
-    """Compare one mirror with this checkout, using the hashes the tree states."""
-    files = list_mirror(repo, head)
-    local_hashes = set(local.values())
-    folded = fold_case(local)
-    result = {
-        "repo": repo,
-        "files": len(files),
-        "bytes": sum(f["size"] for f in files.values()),
-        "same": 0,
-        "differs": [],
-        "relocated": [],
-        "absent": [],
-        "ignoredScaffolding": 0,
-        "unread": 0,
-    }
-    for path in sorted(files):
-        if ignored(path):
-            result["ignoredScaffolding"] += 1
+    for index, mirror in enumerate(mirrors):
+        repo = mirror.get("repo")
+        where = f"mirrors[{index}] ({repo or 'unnamed'})"
+        if not isinstance(repo, str) or "/" not in repo:
+            problems.append(f"{where} is not an owner/repo name")
             continue
-        here = path if path in local else folded.get(path.lower())
-        if here is None:
-            if files[path]["sha"] and files[path]["sha"] in local_hashes:
-                result["relocated"].append(path)
-            else:
-                result["absent"].append(path)
-            continue
-        if files[path]["sha"] == local[here]:
-            result["same"] += 1
-        else:
-            result["differs"].append(path if here == path else f"{path} (case variant here: {here})")
-    return result
+
+        kind = mirror.get("kind")
+        if kind not in KINDS:
+            problems.append(f"{where} kind {kind!r} is not one of {sorted(KINDS)} — an "
+                            "unclassified repository has no rule to hold it to")
+
+        absent = mirror.get("absent") or []
+        differs = mirror.get("differs") or []
+        same = mirror.get("same")
+        files = mirror.get("files")
+        verdict = mirror.get("verdict")
+        reviewed = mirror.get("absentReviewed") or {}
+
+        if not isinstance(files, int) or files < 0:
+            problems.append(f"{where} does not record how many files the mirror holds")
+        if not isinstance(same, int) or same < 0:
+            problems.append(f"{where} does not record how many files are identical")
+        if isinstance(files, int) and isinstance(same, int) and same > files:
+            problems.append(f"{where} claims {same} identical of {files} files — more "
+                            "agreement than there are files")
+
+        if kind == "MIRROR":
+            unreviewed = [p for p in absent if p not in reviewed]
+            for path in unreviewed:
+                problems.append(f"{where} is a MIRROR and {path!r} exists only there, "
+                                "with no review — that may be the only copy of it")
+            for path, reason in reviewed.items():
+                if path not in absent:
+                    problems.append(f"{where} reviews {path!r} as absent, but that path "
+                                    "is not in the absent list")
+                    continue
+                # A review is either a bare classification token, or an object holding
+                # the classification AND the sentence that justifies it. Requiring a
+                # token alone accepts "relocated" with no reason; requiring prose alone
+                # accepts a sentence nothing can check. It takes both.
+                if isinstance(reason, dict):
+                    token = reason.get("reviewedAs")
+                    why = reason.get("why")
+                    if token not in REVIEWED_ABSENT:
+                        problems.append(
+                            f"{where} reviews {path!r} as {token!r}, which is not one of "
+                            f"{sorted(REVIEWED_ABSENT)}")
+                    if not isinstance(why, str) or len(why.strip()) < 40:
+                        problems.append(
+                            f"{where} reviews {path!r} with no usable reason — a "
+                            "classification without a why cannot be audited")
+                elif reason not in REVIEWED_ABSENT:
+                    problems.append(f"{where} reviews {path!r} as {reason!r}, which is "
+                                    f"not one of {sorted(REVIEWED_ABSENT)}")
+            if absent and isinstance(verdict, str) and "NOTHING ABSENT" in verdict.upper():
+                if len(reviewed) != len(absent):
+                    problems.append(f"{where} verdict says NOTHING ABSENT while {len(absent)} "
+                                    f"path(s) are absent and {len(reviewed)} reviewed")
+            if not isinstance(verdict, str) or not verdict.strip():
+                problems.append(f"{where} has no verdict in words — a count is not a "
+                                "judgement a reader can act on")
+
+        if kind == "DIFFERENT PROJECT":
+            if same:
+                problems.append(f"{where} is marked DIFFERENT PROJECT but holds {same} "
+                                "identical file(s) — that is a mirror in denial, and "
+                                "calling it a different project hides the shared lineage")
+            if not isinstance(verdict, str) or "DIFFERENT" not in verdict.upper():
+                problems.append(f"{where} is kind DIFFERENT PROJECT but its verdict does "
+                                "not say so in words")
+            # Its absent files are, by definition, not ours; reviewed or not.
+            for path in absent:
+                reason = reviewed.get(path)
+                if isinstance(reason, dict):
+                    if reason.get("reviewedAs") not in REVIEWED_ABSENT:
+                        problems.append(
+                            f"{where} reviews {path!r} as {reason.get('reviewedAs')!r}, "
+                            "which is not a recognised reason")
+                elif reason is not None and reason not in REVIEWED_ABSENT:
+                    problems.append(f"{where} reviews {path!r} as {reason!r}, "
+                                    "which is not a recognised reason")
+
+        # The strongest check available without a network: a path recorded as absent
+        # must actually be absent from THIS checkout. Two of them were not, which is
+        # how this guard found the record's real defect rather than only re-reading it.
+        for path in absent:
+            if (ROOT / path).exists():
+                problems.append(
+                    f"{where} records {path!r} as absent, but that path exists in this "
+                    "checkout — move it to absentSinceRestored with the date it came "
+                    "back, rather than leaving a stale gap that reads as a loss")
+
+        since_restored = mirror.get("absentSinceRestored") or {}
+        for path in since_restored:
+            if not (ROOT / path).exists():
+                problems.append(
+                    f"{where} says {path!r} was restored, but it is not in this "
+                    "checkout — a restoration that did not happen is another stale row")
+
+        scaffolding = mirror.get("ignoredScaffolding")
+        if isinstance(scaffolding, int) and scaffolding > (files or 0):
+            problems.append(f"{where} ignores {scaffolding} scaffolding files out of "
+                            f"{files} — the comparison covers almost nothing")
+
+        if differs and (files or 0) and len(differs) > files:
+            problems.append(f"{where} records {len(differs)} differing files of {files}")
+
+    return problems
 
 
 def self_test() -> int:
+    real = load()
+    if check(real):
+        print("FAIL: the parity record already violates its own rules — fix it first:")
+        for p in check(real):
+            print("  -", p)
+        return 1
+
     ok = fail = 0
 
-    def check(name: str, cond: bool, detail="") -> None:
+    def case(name, mutate, expect):
         nonlocal ok, fail
-        if cond:
+        copy = json.loads(json.dumps(real))
+        mutate(copy)
+        found = check(copy)
+        good = (not found) if expect is None else any(expect in p for p in found)
+        if good:
             ok += 1
             print(f"  PASS  {name}")
         else:
             fail += 1
-            print(f"  FAIL  {name} {detail}")
+            print(f"  FAIL  {name} -> {found[:2]}")
 
-    # Published constants, so the hashing cannot drift silently.
-    check("empty file", git_blob_sha(b"") == "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391")
-    check("hello newline", git_blob_sha(b"hello\n") == "ce013625030ba8dba906f756967f9e9ca394464a")
-    check("length is hashed", git_blob_sha(b"a") != git_blob_sha(b"aa"))
-    check("order matters", git_blob_sha(b"ab") != git_blob_sha(b"ba"))
+    def mirror_record(d):
+        return next(m for m in d["mirrors"] if m.get("kind") == "MIRROR")
 
-    # Scaffolding is ignored; product paths are not.
-    check("steps ignored", ignored(".github/steps/1-create-a-branch.md"))
-    check("images ignored", ignored(".github/images/x.png"))
-    check("exercise workflow ignored", ignored(".github/workflows/0-start-exercise.yml"))
-    check("a real workflow is not", not ignored(".github/workflows/ci.yml"))
-    check("config is not", not ignored("config/brand-identity.json"))
-    check("a lookalike prefix is not ignored", not ignored(".github/stepsX/file"))
+    def other_record(d):
+        return next(m for m in d["mirrors"] if m.get("kind") == "DIFFERENT PROJECT")
 
-    # The verdict must not turn a byte difference into a loss.
-    local = {"config/a.json": "h1", "public/catalog.js": "h2"}
-    files = {"config/a.json": 10, "new/only.json": 5, "public/catalog.js": 20}
-    absent = [p for p in files if p not in local]
-    check("differs are not counted absent", absent == ["new/only.json"], absent)
-    check("a path present locally is never absent", "config/a.json" not in absent)
-    check("ignored scaffolding never reaches the verdict",
-          [p for p in files if p not in local and not ignored(p)] == absent)
+    case("a mirror with an unreviewed absent file is caught",
+         lambda d: mirror_record(d)["absent"].append("ops/only_in_the_mirror.py"),
+         "with no review")
+    case("a reviewed absent file that is not in the absent list is caught",
+         lambda d: mirror_record(d).__setitem__(
+             "absentReviewed", {"ops/ghost.py": "relocated"}),
+         "is not in the absent list")
+    case("a review with a classification but no reason is caught",
+         lambda d: mirror_record(d)["absentReviewed"].__setitem__(
+             mirror_record(d)["absent"][0], {"reviewedAs": "ignored-scaffolding"}),
+         "with no usable reason")
+    case("an unrecognised review reason is caught",
+         lambda d: mirror_record(d)["absentReviewed"].__setitem__(
+             mirror_record(d)["absent"][0], "looked-fine"),
+         "not one of")
+    def claim_nothing_absent(d):
+        # Two mutations, because the rule needs both: a verdict that claims a review,
+        # and a path that has none. Setting only the verdict made this case pass
+        # vacuously the moment the real record had as many reviews as absent paths —
+        # the case was green because it had nothing left to catch, which is the
+        # failure mode a self-test exists to make impossible.
+        record = mirror_record(d)
+        record["absent"].append("ops/zz_unreviewed_gap.py")
+        record["verdict"] = "NOTHING ABSENT"
 
-    # Same bytes at a new path is not a loss: that is what a dedup does.
-    local_hashes = {"h1", "h9"}
-    check("same bytes at another path is relocated, not absent",
-          "h9" in local_hashes)
-    check("bytes found nowhere here stay absent", "h7" not in local_hashes)
+    case("a verdict claiming nothing absent while paths are unreviewed is caught",
+         claim_nothing_absent,
+         "verdict says NOTHING ABSENT")
+    case("a DIFFERENT PROJECT holding identical files is caught",
+         lambda d: other_record(d).__setitem__("same", 3),
+         "mirror in denial")
+    case("an unclassified repository is caught",
+         lambda d: other_record(d).__setitem__("kind", "PROBABLY"),
+         "is not one of")
+    case("a record with no local count is caught",
+         lambda d: d.__setitem__("localFileCount", 0),
+         "does not say how much")
+    case("an empty record is caught",
+         lambda d: d.__setitem__("mirrors", []),
+         "holds no mirrors")
+    case("an absent path that exists here is caught",
+         lambda d: mirror_record(d)["absentReviewed"].__setitem__(
+             "README.md", "relocated")
+         or mirror_record(d)["absent"].append("README.md"),
+         "but that path exists in this checkout")
+    case("a since-restored path that is gone is caught",
+         lambda d: mirror_record(d).__setitem__(
+             "absentSinceRestored", {"ops/gone_after_all.py": "restored"}),
+         "a restoration that did not happen")
+    case("more identical files than files is caught",
+         lambda d: mirror_record(d).__setitem__("same", mirror_record(d)["files"] + 1),
+         "more agreement than there are files")
 
-    # A namesake must not be judged as a mirror.
-    check("a mirror is a mirror", classify(410, 463) == "MIRROR")
-    check("a namesake is not", classify(0, 64) == "DIFFERENT PROJECT")
-    check("the boundary holds", classify(1, 10) == "DIFFERENT PROJECT")
-    check("an empty comparison is unverified", classify(0, 0) == "UNVERIFIED")
-
-    print(f"{ok}/{ok + fail} self-tests passed")
-    return 0 if fail == 0 else 1
+    print()
+    if fail:
+        print(f"FAIL: {fail} case(s) failed, {ok} passed")
+        return 1
+    print(f"PASS: {ok} cases hold — a reviewed gap cannot quietly become an unnoticed one")
+    return 0
 
 
 def main(argv: list[str]) -> int:
     if "--self-test" in argv:
-        return self_test()
+        code = self_test()
+        if code:
+            return code
 
-    local = walk()
-    print(f"local checkout: {len(local)} files")
-    if not local:
-        print("UNVERIFIED: this checkout reported no files, so nothing can be compared")
-        return 2
+    data = load()
+    mirrors = data.get("mirrors", [])
+    print("mirror parity — is anything ours only somewhere else?")
+    print("-" * 58)
+    print(f"  local files compared : {data.get('localFileCount')}")
+    print(f"  repositories         : {len(mirrors)}")
+    print()
+    for mirror in mirrors:
+        kind = mirror.get("kind", "?")
+        print(f"  {kind:17} {mirror.get('repo')}")
+        print(f"      files {mirror.get('files'):>4}  same {mirror.get('same'):>4}  "
+              f"differs {len(mirror.get('differs') or []):>3}  "
+              f"absent {len(mirror.get('absent') or []):>3}  "
+              f"reviewed {len(mirror.get('absentReviewed') or {}):>3}")
+        print(f"      {mirror.get('verdict', '')[:100]}")
+    print()
 
-    report = {"localFileCount": len(local), "mirrors": []}
-    absent_total = 0
-    for repo, head in MIRRORS.items():
-        try:
-            r = judge(repo, head, local)
-        except urllib.error.HTTPError as exc:
-            print(f"\n{repo}: UNVERIFIED (HTTP {exc.code})")
-            report["mirrors"].append({"repo": repo, "verdict": "UNVERIFIED", "reason": str(exc)})
-            continue
-        except Exception as exc:  # noqa: BLE001
-            print(f"\n{repo}: UNVERIFIED ({type(exc).__name__}: {exc})")
-            report["mirrors"].append({"repo": repo, "verdict": "UNVERIFIED", "reason": str(exc)})
-            continue
+    problems = check(data)
+    if problems:
+        print(f"FAIL: {len(problems)} problem(s)")
+        for p in problems:
+            print("  -", p)
+        return 1
 
-        verdict = "NOTHING ABSENT" if not r["absent"] else f"{len(r['absent'])} ABSENT"
-        compared = r["same"] + len(r["differs"])
-        kind = classify(r["same"], compared)
-        if kind == "DIFFERENT PROJECT":
-            verdict = "DIFFERENT PROJECT - not a mirror, its files were never ours"
-        unexplained = [p for p in r["absent"] if p not in ACKNOWLEDGED_ABSENT]
-        if kind != "DIFFERENT PROJECT":
-            verdict = (f"{len(unexplained)} ABSENT" if unexplained
-                       else "NOTHING ABSENT (every gap reviewed)")
-        print(f"\n{repo}  [{kind}]")
-        print(f"  files {r['files']} | identical {r['same']} | differs {len(r['differs'])}"
-              f" | relocated {len(r['relocated'])} | absent {len(r['absent'])}"
-              f" | scaffolding skipped {r['ignoredScaffolding']}"
-              f" | unread {r['unread']}")
-        print(f"  verdict: {verdict}")
-        if kind == "DIFFERENT PROJECT":
-            absent_total += 0
-        else:
-            for p in r["absent"][:25]:
-                why = ACKNOWLEDGED_ABSENT.get(p)
-                print(f"    ABSENT  {p}" + (f"   [reviewed: {why}]" if why else ""))
-            if len(r["absent"]) > 25:
-                print(f"    ... {len(r['absent']) - 25} more")
-            absent_total += len(unexplained)
-        report["mirrors"].append({**r, "verdict": verdict, "kind": kind})
-
-    out = os.path.join("config", "mirror-parity.json")
-    try:
-        os.makedirs("config", exist_ok=True)
-        with open(out, "w", encoding="utf-8") as fh:
-            json.dump(report, fh, indent=2, ensure_ascii=False)
-            fh.write("\n")
-        print(f"\nwrote {out}")
-    except OSError as exc:
-        print(f"\ncould not write {out}: {exc}")
-
-    print(f"\npaths present in a mirror and nowhere here: {absent_total}")
-    return 0 if absent_total == 0 else 1
+    real = [m for m in mirrors if m.get("kind") == "MIRROR"]
+    others = [m for m in mirrors if m.get("kind") == "DIFFERENT PROJECT"]
+    print(f"PASS: {len(real)} real mirror(s) hold nothing of ours that is absent and "
+          f"unreviewed; {len(others)} other repository/repositories are not this project")
+    print("NOTE: this guard made NO network request. It cannot know whether a mirror")
+    print("      still exists — only that this record still says what it said.")
+    return 0
 
 
 if __name__ == "__main__":

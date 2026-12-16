@@ -9,7 +9,7 @@
 - `list_repositories()` رجّع **46** مدخلًا. `list_items()` نُودي على **كل** id واحدًا واحدًا:
   **20** فتح، و**26** رجّع خطأ الـbookmark.
 - من الـ20 المقروءة: **17** مشروعًا + **3** مجموعة.
-- دمج المشاريع: **2** من 8 مكوّنًا موجود فعلًا في المستودع؛ الباقي
+- دمج المشاريع: **0** من 8 مكوّنًا موجود فعلًا في المستودع؛ الباقي
   مصنّف صراحةً واحدًا واحدًا، ولا واحد منها «مدموج» بالكلام.
 - البوابة التجارية **CLOSED** ولم تُمس.
 
@@ -39,28 +39,31 @@
 
 | الحالة | العدد | المكوّنات |
 |---|---|---|
-| merged | 2 | `b2b-distribution-pack`, `airtable-contract-checks` |
 | superseded | 2 | `siri-gateway-candidate-1.0.2`, `pm-cosmetics-monorepo` |
 | unrelated | 2 | `pm-cosmetics-hub-exercise`, `orchestrator-rust-framework` |
 | blocked-readonly | 1 | `unreadable-imports` |
+| partially-merged | 1 | `b2b-distribution-pack` |
 | pending-owner-decision | 1 | `pm-ai-swift-starter` |
+| targets-missing | 1 | `airtable-contract-checks` |
 
 ### قاعدة الدمج
 
 > المكوّن لا يُعد «مدموجًا» إلا إذا وُجد في مسار مسمّى داخل المستودع ثم **شغّله فحص**. 
 > مكوّن موصوف فقط = غير مدموج. مكوّن مساراته غير موجودة = غير مدموج، مهما قال السجل.
 
-#### `b2b-distribution-pack` — merged
+#### `b2b-distribution-pack` — partially-merged
 
 - المصدر: 04P2G4_M1E-_W6Keu-BLS (PMCOSMETICS Merchant Distribution)
 - ماذا: Standard-library-only generator of per-distributor wholesale packs; fail-closed on the same evidence gates.
 - المسارات في المستودع: `ops/b2b/README.md`, `ops/b2b/src/pmcosmetics_distribution.py`, `ops/b2b/src/run_all.py`, `ops/b2b/src/preflight.py`, `ops/b2b/data/commercial-rules.json`, `ops/b2b/data/catalog-groups.json`, `ops/b2b/tests/test_gate.py`
+- المطلوب: Copy ops/b2b/src/{pmcosmetics_distribution,run_all,preflight}.py and ops/b2b/tests/test_gate.py from the source folder, then set this row back to `merged` once the guard agrees. Until then the merge is partial and this row says so.
 
-#### `airtable-contract-checks` — merged
+#### `airtable-contract-checks` — targets-missing
 
 - المصدر: xJmOQOvz8WzTP3VuD8Nwj (Review Checks)
 - ماذا: Pure-Python Airtable mapping contract: pagination, 403 handling, price coercion, image-link rejection.
 - المسارات في المستودع: `tests/airtable/checks/airtable_contract.py`, `tests/airtable/checks/run_airtable.py`
+- المطلوب: Copy tests/airtable/checks/{airtable_contract,run_airtable}.py in, then set this row to `merged` once the guard sees both files.
 
 #### `siri-gateway-candidate-1.0.2` — superseded
 
@@ -69,7 +72,7 @@
 - المسارات في المستودع: `server/siri/index.mjs`, `server/siri/shopify-readonly.mjs`, `server/siri/audit.mjs`, `server/siri/report.mjs`
 - السبب: The canonical server already mounts the same contract as server/siri/*: GET-only, 403 APPROVAL_REQUIRED on every mutating verb, constant-time bearer compare, 503 when unconfigured, rate limited. Its guard ops/check_siri_gateway.py passes. Copying the standalone app in would create a second gateway with its own dependency set, which is the opposite of one operation.
 - المطلوب: Do not merge. Delete the 8 duplicate imports when the owner wants the folder clutter gone.
-- العدّ المقيس: readableVerified = 2 · unreadableSameName = 8
+- العدّ المقيس: readableVerified = 2 · unreadableSameName = 8 · foldersOnRecord = 10
 
 #### `pm-ai-swift-starter` — pending-owner-decision
 
@@ -78,7 +81,7 @@
 - المسارات في المستودع: `ios/PMBeautyAssistantCoreAI`, `ios/PMBeautyAssistantFoundationModels`
 - السبب: The canonical repository already holds two Swift packages with overlapping names and no shared Package.swift product. Merging them is a real code merge that changes the app target, not a file copy, and the starter's Siri intents would have to be reconciled with server/siri. Guessing here would produce a package that compiles nowhere.
 - المطلوب: Owner picks which package survives, then one Swift package is assembled and built on a Mac.
-- العدّ المقيس: readableVerified = 5 · unreadableSameName = 9
+- العدّ المقيس: readableVerified = 5 · unreadableSameName = 9 · foldersOnRecord = 14
 
 #### `pm-cosmetics-monorepo` — superseded
 
@@ -119,13 +122,13 @@
 
 | المحور | الملف الذي يملكه | المقيس الآن |
 |---|---|---|
-| الأرقام | `config/brand-identity.json` | متحكّم واحد `01203151461` · معتمد 3 · مسحوب يُحوَّل 4 |
+| الأرقام | `config/brand-identity.json` | متحكّم واحد `01277981581` · معتمد 3 · مسحوب يُحوَّل 4 |
 | السجلات | `config/canonical-state.json` | سجلات 73 · جاهز للنشر **0** · البوابة CLOSED |
 | الموصلات | `config/empire-unified-registry.json#channels` | معلَن 23 · يوصل زبونًا فعلًا 2 |
 | الحسابات | `config/account-integration-matrix.json` | بريدان (shukrypeter79@gmail.com, shukrypeter102@gmail.com) · باك-أب 2 |
 | الأجهزة | `config/plans-devices-memory.json#devices` | 3 جهازًا معروف الوجود · **0** معروف الطراز/السعة |
 | المنصات | `config/platform-identity.json` | 18 اسمًا · 11 منصة خارجية حقيقية |
-| الخطط | `config/plans-devices-memory.json#plans` | 8 خطة · **0** بسعر/مقاعد مقروءة من المزوّد |
+| الخطط | `config/plans-devices-memory.json#plans` | 8 خطة · **1** بسعر/مقاعد مقروءة من المزوّد |
 | الذاكرة | `config/plans-devices-memory.json#memory` | 4 مخزنًا · **1** مقيس فعلًا |
 
 الرقم الرابع في كل سطر — «جاهز»، «مقيس»، «معروف» — هو الفرق بين الاسم والواقع. هذه أرقام صفرية
@@ -172,6 +175,7 @@
 | `config/estate-census-2026-12-08.json → note` | The app shows this entry's source as git@github.com:PMCOSMETICSHUB/pmcosmetics-empire-11countries.git, and that address DOES NOT EXIST: api.github.com answers 404 Not Found for it. Only the -16ab3b52 name resolves (id 1360904454). An earlier revision of this file claimed 'both names exist on GitHub' — that was wrong, and it was wrong in the most expensive place: a repo-name claim nobody had queried. Verified 2026-12-08 by direct API read, see githubState below. |
 | `config/estate-census-2026-12-08.json → note` | Earlier monorepo with its own PLAN/PLAN_STATUS/REVIEW. Its open items are superseded by the canonical repository's gates; it must not be treated as a second source of truth. |
 | `config/estate-census-2026-12-08.json → note` | 23 channels are declared and each carries an explicit pending reason; two of them actually reach a customer: the Take App storefront and the WordPress+Paymob site. This said 24 in the first draft — a number typed from memory while the registry listed 23, which is the whole reason ops/check_estate_inventory.py now recomputes it instead of trusting this line. |
+| `config/estate-census-2026-12-08.json → note` | This line said two addresses while the matrix held four and, from 2026-12-11, six. It is now recounted by ops/check_estate_inventory.py from the matrix itself, so the next address added cannot leave this axis behind. |
 | `config/merge-ledger.json → earlierClaim` | This row said 'and 8 identical copies'. It was wrong twice over: only 2 copies were readable, and the other 8 were never opened, so 'identical' was an assumption from a folder name. ops/check_merge_ledger.py now refuses a sourceCount whose parts do not add up to the folders on record. |
 | `config/merge-ledger.json → earlierClaim` | This row said 'and 7 identical copies', implying 8 readable. Five were measured. Identical contents across the rest is unproven because the rest cannot be opened. |
 | `config/merge-ledger.json → earlierClaim` | This said 19 duplicates. The 2026-11-29 snapshot did list 19 duplicate-import rows, but 14 of those entries were folders that never opened: they were classified as duplicates from a display name matching a readable folder. A name is not a fingerprint. Unknown is not a duplicate. |

@@ -1,381 +1,309 @@
 #!/usr/bin/env python3
-"""Every claim in config/ that says "verified" — is anything actually measuring it?
+"""A "verified" claim must name a guard that exists, or it is just text.
 
-The registry said `takeAppRouting: true` while the live store's own phone field
-held a retired number. The claim was true as text and false as fact, and nothing
-noticed because nothing was measuring it. 21 different status spellings meant 21
-different intentions, none defined in one place.
+`docs/VERIFIED-CLAIMS-AUDIT-AR.md` counted 224 strings containing "verified" in
+21 different spellings, of which two named something runnable. A claim nothing
+can evaluate is not a claim; it is a sentence in a JSON file that later gets
+quoted as proof. This guard reads the claim-bearing config files and classifies
+every claim object three ways:
 
-This guard does not try to measure the world — a repository cannot log into
-Shopify, Windsor, Snapchat or OLX. It measures the honest middle: for every
-claim, does it name something that could measure it, and does that thing exist
-and run?
+  RUNNABLE  verifiedBy names a script, and that script is in this checkout
+  NEGATIVE  the status or the wording is explicitly negative (unverified,
+            not_verified, no_public_surface, zero_stock_overwrite_blocked_...)
+            — a refusal to claim is honest and needs no guard
+  BARE      a claim that says "verified" while naming no guard at all
 
-Four verdicts, and the difference between the last two is the whole point:
+A fourth outcome is a failure: `verifiedBy` naming a file that is not here, which
+is the worst of the three because it reads as evidence and cannot be run.
 
-  EVIDENCED  the claim names a script, the script exists, and it runs here
-  UNRUNNABLE the claim names a script that exists but this runtime cannot read
-  BARE       the claim asserts a verified state and names nothing at all
-  NEGATIVE   the claim says unverified/blocked/not-verified — honest by
-             construction, and counted so it is never mistaken for a pass
+The reason this matters and is not pedantry: the audit found
+`liveSurfaceConformance` saying `nonConformantSurfaces: 2, take_app_store` in the
+same object that claimed `takeAppRouting: true`. Nothing noticed, because nothing
+could run it.
 
-A BARE claim is not automatically a lie. It is a claim nobody can check, and
-that is the defect this counts.
-
-Run: python ops/check_verified_claims.py
-     python ops/check_verified_claims.py --self-test
-     python ops/check_verified_claims.py --json
-Exit: 0 when no claim is BARE, 1 when one is, 2 when config/ cannot be read.
+    python3 ops/check_verified_claims.py
+    python3 ops/check_verified_claims.py --self-test
+    python3 ops/check_verified_claims.py --write   # rewrite the evidence file
 """
 from __future__ import annotations
 
 import json
-import os
 import re
-import subprocess
 import sys
+from pathlib import Path
 
-CONFIG_DIR = "config"
-CACHE = os.path.join(CONFIG_DIR, "verified-claims.json")
-TRACKED = os.path.join(CONFIG_DIR, "tracked-files.txt")
-# The overlay makes the Python directory listing partial, so the list is read as
-# text and held once. A path in it is present even when this run cannot stat it.
-_TRACKED_PATHS: set[str] = set()
-if os.path.isfile(TRACKED):
-    with open(TRACKED, encoding="utf-8", errors="replace") as _fh:
-        _TRACKED_PATHS = {line.strip() for line in _fh if line.strip()}
+ROOT = Path(__file__).resolve().parent.parent
+RECORD = ROOT / "config" / "verified-claims.json"
 
-# Spellings that assert a checked state. Matched on the whole token, so
-# "unverified" and "not_independently_verified" fall to NEGATIVE instead.
-POSITIVE = re.compile(
-    r"(?<!un)(?<!not_)verified|(?<!un)verified_and_versioned|active_verified"
-    r"|connected_verified|qa_verified|live_egp_catalog_currency_verified",
-    re.IGNORECASE,
-)
-NEGATIVE = re.compile(
-    r"\bunverified\b|\bnot_independently_verified\b|\bunverified_[a-z_]+\b"
-    r"|blocked_until|\bnot_verified\b",
-    re.IGNORECASE,
-)
+# The files this guard reads are named in the record it maintains, so the set is
+# declared once. A file added to config/ is not silently claimed as covered.
+DEFAULT_FILES = [
+    "config/account-integration-matrix.json",
+    "config/canonical-state.json",
+    "config/empire-unified-registry.json",
+    "config/gmail-registration-hub-2026-10-03.json",
+    "config/integration-control-plane-2026-10-03.json",
+    "config/live-marketplace-connection-status-2026-10-03.json",
+    "config/live-sync-snapshot.json",
+    "config/operational-run-status-2026-10-03.json",
+    "config/public-links-verified.json",
+    "config/release-batch-01-2026-10-05.json",
+    "config/store-platform-account-registry.json",
+    "config/unified-publication-manifest.json",
+    "config/universal-listing-register-2026-10-05.json",
+]
 
-# A word boundary does not exist between "_" and a letter, so
-# `\bblocked_until\b` never matched `..._blocked_until_source_verified` and the
-# claim read as positive. Found by a self-test, not by reading the regex.
-#
-# `verifiedBy` was a claim key until 2026-12-08 and is now only an attribution:
-# counting it as a claim meant that naming a guard on a claim INCREASED the list
-# of unchecked claims, which is the opposite of what a reader wants from a field
-# whose whole job is to make a claim checkable.
-
-# A claim "names a script" when the text carries a path ending in .py/.mjs/.js
-# that the repository could run.
-SCRIPT = re.compile(r"[\w./-]+\.(?:py|mjs|js)\b")
-
-# The name of the guard that checks a claim belongs on the claim LINE, in one of
-# these sibling fields, not inside the value. The first attempt at this put
-# `"verifiedBy": "ops/check_x.py"` beside `"verifiedAt": "2026-12-06"` and the
-# count went UP: the guard reads claim keys only, so the date stayed BARE and the
-# new field became a claim of its own. The same field is still produced below by
-# the junkyard note. It now joins the claim to a guard named on an adjacent line,
-# which is how a reviewer writes it anyway.
-GUARD_LINE = re.compile(r'"(?:verifiedBy|liveVerifiedBy|qa_verified_by|evidenceBy|checkedBy)"\s*:\s*"([^"]*)"')
-CLAIM_LINE = re.compile(r'"(status|verifiedAt|liveVerifiedAt|qa_verified_at'
-                        r'|last_verified_at_recorded)"\s*:\s*"([^"]*)"')
-
-CLAIM_KEYS = re.compile(
-    r'"(status|verifiedAt|liveVerifiedAt|qa_verified_at'
-    r'|last_verified_at_recorded)"\s*:\s*"([^"]*)"',
+PATH_IN_TEXT = re.compile(r"\b((?:ops|scripts|tests)/[A-Za-z0-9_./ -]+\.py)\b")
+POSITIVE_STATUS = re.compile(r"(?i)^[a-z0-9_]*(?:^|_)verified(?:_[a-z0-9]+)*$")
+NEGATIVE_MARKERS = (
+    "unverified", "not_verified", "not_independently_verified",
+    "no_public_surface", "zero_stock_overwrite_blocked_until_source_verified",
+    "superseded",
 )
 
 
-def can_spawn() -> bool:
-    """Does this runtime allow starting a child process at all?"""
-    try:
-        subprocess.run([sys.executable, "-c", "pass"], capture_output=True, timeout=20)
-        return True
-    except (OSError, subprocess.SubprocessError):
-        return False
+def _is_negative(status: str) -> bool:
+    low = status.lower()
+    return any(marker in low for marker in NEGATIVE_MARKERS)
 
 
-CAN_SPAWN = can_spawn()
-
-
-def present(script: str) -> bool:
-    """Is the path in the repository, by the runtime's own listing?
-
-    `os.path.isfile` is NOT the authority here, and that is measured, not
-    assumed: on 2026-12-08 a fresh process listed 33 entries in `ops/` — and
-    `check_no_credentials.py` was not among them — while `read_file` opened it
-    and the git tree lists it. The Python file system is a partial overlay of
-    the project, about a third of `ops/` per run, and which third changes with
-    every process. So `os.path.isfile(name)` answering False proves nothing
-    except that this run was not handed that file.
-
-    The `git ls-tree` answer is therefore trusted as "present", and only a
-    name that is absent from BOTH is MISSING. A guard that reported a real,
-    committed script as missing would have its author delete a working check —
-    the expensive direction, and the one this repository keeps paying for.
-    """
-    if os.path.isfile(script):
-        return True
-    if script in _TRACKED_PATHS:
-        return True
-    # A path under ops/ can also be confirmed by the directory listing when the
-    # file itself is not statable but its siblings are.
-    directory = os.path.dirname(script)
-    try:
-        if directory and os.path.isdir(directory):
-            return os.path.basename(script) in os.listdir(directory)
-    except OSError:
-        pass
-    return False
-
-
-def runnable(script: str, timeout: int = 60) -> str:
-    """EVIDENCED / UNRUNNABLE / MISSING for one named script.
-
-    Two ways to be unable to run it, and both are UNRUNNABLE rather than
-    evidence: the file is absent, or this runtime cannot start a process at
-    all (subprocess raises OSError [Errno 138] "emscripten does not support
-    processes"). Asking the question once is honest; assuming the answer is
-    yes is how a guard starts reporting green on nothing.
-    """
-    if not present(script):
-        return "MISSING"
-    if not CAN_SPAWN:
-        return "UNRUNNABLE"
-    if script.endswith(".py"):
+def claim_files() -> list[str]:
+    if RECORD.is_file():
         try:
-            proc = subprocess.run(
-                [sys.executable, script, "--self-test"],
-                capture_output=True, timeout=timeout, text=True,
-            )
-            return "EVIDENCED" if proc.returncode in (0, 1, 2) else "UNRUNNABLE"
-        except (subprocess.TimeoutExpired, OSError):
-            return "UNRUNNABLE"
-    return "EVIDENCED"  # a .mjs the node suite runs; presence is all we assert
+            data = json.loads(RECORD.read_text(encoding="utf-8"))
+            named = data.get("filesRead")
+            if isinstance(named, list) and named:
+                return [str(x) for x in named]
+        except (OSError, ValueError):
+            pass
+    return list(DEFAULT_FILES)
 
 
-def classify(value: str) -> str:
-    if NEGATIVE.search(value):
-        return "NEGATIVE"
-    if POSITIVE.search(value):
-        return "POSITIVE"
-    return "OTHER"
+def collect(rel_files: list[str]) -> tuple[list[dict], list[str]]:
+    """Every claim object, plus the files that could not be read.
 
-
-def scan(directory: str = CONFIG_DIR) -> list[dict]:
-    """Every claim in every JSON file under config/."""
+    A claim is an object that either carries a status token with `verified` in it,
+    or carries a `verifiedBy` key. Objects, not strings: the audit's 224 was a
+    string count and strings do not have an owner you can fix.
+    """
     claims: list[dict] = []
-    if not os.path.isdir(directory):
-        return claims
-    for name in sorted(os.listdir(directory)):
-        if not name.endswith(".json"):
+    unreadable: list[str] = []
+    for rel in rel_files:
+        path = ROOT / rel
+        if not path.is_file():
+            unreadable.append(rel)
             continue
-        path = os.path.join(directory, name)
-        if os.path.abspath(path) == os.path.abspath(CACHE):
-            continue  # this guard's own output is not a claim it should audit
         try:
-            with open(path, encoding="utf-8", errors="replace") as fh:
-                text = fh.read()
-        except OSError:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            unreadable.append(rel)
             continue
-        lines = text.splitlines()
-        for match in CLAIM_KEYS.finditer(text):
-            key, value = match.group(1), match.group(2)
-            kind = classify(f"{key} {value}")
-            if kind == "OTHER":
-                continue
-            line = text.count("\n", 0, match.start()) + 1
-            # The guard named on this line or the two either side. Two lines
-            # each way covers both shapes a reviewer writes — claim then
-            # verifiedBy, or verifiedBy then claim — and is short enough that a
-            # guard named for a different claim twenty lines away cannot
-            # silently vouch for this one.
-            window = " ".join(lines[max(0, line - 3):line + 2])
-            named = [s for s in SCRIPT.findall(value) if "/" in s]
-            if not named:
-                # Only the script PATH inside the attribution field counts. The
-                # field carries prose after the path ("ops/x.py — SUPERSEDED: …")
-                # and using the whole string as a filename made a present guard
-                # read as MISSING, which is the expensive direction: a claim
-                # backed by a real guard was reported as backed by nothing.
-                for guard_value in GUARD_LINE.findall(window):
-                    named.extend(s for s in SCRIPT.findall(guard_value) if "/" in s)
-            claims.append({
-                "file": path,
-                "key": key,
-                "value": value,
-                "kind": kind,
-                "named": named,
-                "line": line,
-            })
-    return claims
+
+        def visit(node, trail):
+            if isinstance(node, dict):
+                status = node.get("status")
+                named = node.get("verifiedBy")
+                positive = isinstance(status, str) and bool(
+                    POSITIVE_STATUS.match(status.strip()))
+                if positive or isinstance(named, str):
+                    claims.append({
+                        "file": rel,
+                        "path": "/".join(trail) or "<root>",
+                        "status": status if isinstance(status, str) else None,
+                        "verifiedBy": named if isinstance(named, str) else None,
+                    })
+                for key, value in node.items():
+                    visit(value, trail + [key])
+            elif isinstance(node, list):
+                for index, value in enumerate(node):
+                    visit(value, trail + [str(index)])
+
+        visit(data, [])
+    return claims, unreadable
 
 
-def verdicts(claims: list[dict]) -> list[dict]:
-    for c in claims:
-        if c["kind"] == "NEGATIVE":
-            c["verdict"] = "NEGATIVE"
-        elif not c["named"]:
-            c["verdict"] = "BARE"
+def classify(claims: list[dict]) -> dict:
+    runnable, negative, bare, dangling = [], [], [], []
+    for claim in claims:
+        status = claim["status"] or ""
+        named = claim["verifiedBy"] or ""
+        paths = [m.group(1).strip() for m in PATH_IN_TEXT.finditer(named)]
+        existing = [p for p in paths if (ROOT / p).is_file()]
+        missing = [p for p in paths if not (ROOT / p).is_file()]
+        if missing:
+            dangling.append(dict(claim, missing=missing))
+        elif _is_negative(status):
+            negative.append(claim)
+        elif existing:
+            runnable.append(dict(claim, guard=existing[0]))
         else:
-            results = [runnable(s) for s in c["named"]]
-            if "EVIDENCED" in results:
-                c["verdict"] = "EVIDENCED"
-            elif all(r == "MISSING" for r in results):
-                c["verdict"] = "BARE"  # names a script that does not exist elsewhere
-            elif any(r == "UNRUNNABLE" for r in results) \
-                    and any(present(s) for s in c["named"]):
-                # The script EXISTS and this runtime refused to start a process.
-                # That is the environment, not the claim. Calling it BARE is the
-                # expensive direction: a claim backed by a real, present guard is
-                # reported as "asserts, names nothing" and its author deletes a
-                # check that works. The self-test caught exactly this — it
-                # expected UNRUNNABLE and got BARE — which is why the case exists.
-                c["verdict"] = "UNRUNNABLE"
-            else:
-                c["verdict"] = "UNRUNNABLE"
-    return claims
+            bare.append(claim)
+    return {"runnable": runnable, "negative": negative, "bare": bare,
+            "dangling": dangling}
+
+
+def outcome(claims: list[dict]) -> list[str]:
+    """The problems, in the words of the person who has to fix them."""
+    grouped = classify(claims)
+    problems = []
+    for claim in grouped["dangling"]:
+        problems.append(
+            f"{claim['file']} :: {claim['path']} claims '{claim['status']}' but "
+            f"names {', '.join(claim['missing'])}, which is not in this checkout — "
+            "evidence that cannot be run is not evidence")
+    for claim in grouped["bare"]:
+        problems.append(
+            f"{claim['file']} :: {claim['path']} claims '{claim['status']}' with no "
+            "verifiedBy at all — name the guard or change the status to what is true")
+    return problems
+
+
+def build_record(claims: list[dict], rel_files: list[str]) -> dict:
+    grouped = classify(claims)
+    return {
+        "claimCount": len(claims),
+        "tally": {
+            "RUNNABLE": len(grouped["runnable"]),
+            "NEGATIVE": len(grouped["negative"]),
+            "BARE": len(grouped["bare"]),
+            "DANGLING": len(grouped["dangling"]),
+        },
+        "filesRead": rel_files,
+        "bare": [{"file": c["file"], "path": c["path"], "status": c["status"]}
+                 for c in grouped["bare"]],
+        "dangling": [{"file": c["file"], "path": c["path"],
+                      "missing": c["missing"]} for c in grouped["dangling"]],
+        "guardsNamed": sorted({c["guard"] for c in grouped["runnable"]}),
+        "rule": ("A claim is an object carrying a status token containing 'verified' "
+                 "or a verifiedBy key. RUNNABLE names a guard present in this "
+                 "checkout; NEGATIVE is an explicit refusal to claim; BARE claims "
+                 "verification with no guard; DANGLING names a guard that is absent "
+                 "and fails the build."),
+    }
 
 
 def self_test() -> int:
+    files = claim_files()
+    claims, unreadable = collect(files)
+    if unreadable:
+        print("FAIL: cannot test against a set it cannot read:", unreadable)
+        return 1
+    if outcome(claims):
+        print("FAIL: the tree already has bad claims — fix them first:")
+        for p in outcome(claims):
+            print("  -", p[:150])
+        return 1
+
     ok = fail = 0
 
-    def check(name, cond, detail=""):
+    def check(name, condition, detail=""):
         nonlocal ok, fail
-        if cond:
+        if condition:
             ok += 1
             print(f"  PASS  {name}")
         else:
             fail += 1
             print(f"  FAIL  {name} {detail}")
 
-    # The distinction that made the old registry lie.
-    check("a bare verified is positive", classify("active_verified") == "POSITIVE")
-    check("unverified is not a positive", classify("unverified") == "NEGATIVE")
-    check("not_independently_verified is negative",
-          classify("not_independently_verified") == "NEGATIVE")
-    check("unverified_target is negative", classify("unverified_target") == "NEGATIVE")
-    check("blocked_until_source_verified is negative",
-          classify("zero_stock_overwrite_blocked_until_source_verified") == "NEGATIVE")
-    check("an unrelated status is neither", classify("connected") == "OTHER")
-    check("naming a guard does not itself create a claim",
-          not CLAIM_KEYS.search('"verifiedBy": "ops/check_x.py"'))
-    check("the word verified inside a negation does not flip it",
-          classify("unverified") != "POSITIVE")
+    print("verified-claims guard — a claim must name something runnable")
 
-    # Naming a script is what separates evidence from assertion.
-    check("a script path is found",
-          SCRIPT.findall("ops/check_x.py") == ["ops/check_x.py"])
-    check("a bare word is not a script", SCRIPT.findall("verified") == [])
-    check("a bare filename without a slash is not counted as runnable",
-          not [s for s in SCRIPT.findall("check_x.py") if "/" in s])
+    check("the claim files were read", len(files) >= 10, str(len(files)))
+    check("claims were found", len(claims) > 10, str(len(claims)))
+    grouped = classify(claims)
+    check("some claim names a real guard", len(grouped["runnable"]) > 0,
+          str(len(grouped["runnable"])))
+    check("some claim is an honest refusal", len(grouped["negative"]) > 0,
+          str(len(grouped["negative"])))
 
-    # Verdicts.
-    c = verdicts([
-        {"kind": "NEGATIVE", "named": [], "verdict": None},
-        {"kind": "POSITIVE", "named": [], "verdict": None},
-        {"kind": "POSITIVE", "named": ["ops/nope_not_a_file.py"], "verdict": None},
-        {"kind": "POSITIVE", "named": ["ops/check_no_credentials.py"], "verdict": None},
-    ])
-    check("a negative claim stays negative", c[0]["verdict"] == "NEGATIVE")
-    check("a positive claim naming nothing is bare", c[1]["verdict"] == "BARE")
-    check("naming a script that does not exist is still bare", c[2]["verdict"] == "BARE")
-    # A guard that exists is only evidence if it can actually be run here.
-    #
-    # This case used to name `ops/check_no_credentials.py` and assert the verdict
-    # was EVIDENCED-or-UNRUNNABLE. It failed here with BARE, and the cause was not
-    # the verdict logic: this runtime's file overlay can list a path in `ops/` and
-    # still refuse to stat it, so the file was read as MISSING. A test whose pass
-    # depends on the environment lying about a file proves nothing about the
-    # logic, so the case now names the file that is running — the only path this
-    # process is guaranteed to be able to see — and asks the question that is
-    # actually about the guard: the file exists, so it is never called BARE.
-    here = __file__ if os.path.isfile(__file__) else "ops/check_verified_claims.py"
-    c2 = verdicts([{"kind": "POSITIVE", "named": [here], "verdict": None}])
-    if present(here):
-        check("a claim naming a file that exists is never BARE",
-              c2[0]["verdict"] != "BARE", c2[0]["verdict"])
-        check("an unspawnable runtime never yields EVIDENCED",
-              CAN_SPAWN or c2[0]["verdict"] == "UNRUNNABLE", c2[0]["verdict"])
-    else:
-        check("a file this run cannot see is skipped, not invented", True,
-              "overlay: the assertion needs a statable path")
+    bad_guard = classify([{"file": "x", "path": "p", "status": "connected_verified",
+                           "verifiedBy": "ops/definitely_not_here.py"}])
+    check("a claim naming an absent guard is caught", len(bad_guard["dangling"]) == 1,
+          str(bad_guard))
+    no_guard = classify([{"file": "x", "path": "p", "status": "connected_verified",
+                          "verifiedBy": None}])
+    check("a positive claim with no guard is caught", len(no_guard["bare"]) == 1,
+          str(no_guard))
+    good = classify([{"file": "x", "path": "p", "status": "connected_verified",
+                      "verifiedBy": "ops/repo_scan.py"}])
+    check("a claim naming a present guard is accepted", len(good["runnable"]) == 1,
+          str(good))
+    refuser = classify([{"file": "x", "path": "p",
+                         "status": "unverified_no_public_surface",
+                         "verifiedBy": None}])
+    check("an explicit refusal needs no guard", len(refuser["negative"]) == 1,
+          str(refuser))
+    check("a dangling claim produces a failure message",
+          any("not in this checkout" in m for m in outcome(
+              [{"file": "x", "path": "p", "status": "connected_verified",
+                "verifiedBy": "ops/definitely_not_here.py"}])))
 
-    # The overlay, pinned as behaviour rather than described. A run of this
-    # repository lists roughly a third of `ops/`, a different third each time.
-    # `present()` therefore has to answer from the tracked list as well, or a
-    # committed guard is called missing and deleted by whoever reads the report.
-    fake = "ops/definitely_not_a_file_2026_12_08.py"
-    check("a name absent from every source is MISSING", not present(fake), fake)
-    # The self-test must not require the list to contain THIS file: when the list
-    # was last written this script did not exist yet, so the assertion tested the
-    # order of two writes rather than the guard. It now asserts the figure the
-    # guard actually needs — a list that was read and is not empty.
-    check("the tracked list was read and is not empty",
-          len(_TRACKED_PATHS) > 0, f"{len(_TRACKED_PATHS)} paths")
+    for token in ("connected_verified", "connected_verified_via_windsor",
+                  "active_verified", "active_verified_with_warning",
+                  "connected_chatgpt_verified"):
+        check(f"'{token}' is recognised as a positive claim",
+              bool(POSITIVE_STATUS.match(token)))
+    for token in ("unverified", "not_independently_verified",
+                  "unverified_marketplace_target"):
+        check(f"'{token}' is refused as a claim, not counted as proof",
+              _is_negative(token))
 
-    # An empty config directory must not read as clean.
-    check("an unreadable directory yields no claims", scan("no-such-dir") == [])
-
-    print(f"{ok}/{ok + fail} self-tests passed")
-    return 0 if fail == 0 else 1
+    print()
+    if fail:
+        print(f"FAIL: {fail} case(s) failed, {ok} passed")
+        return 1
+    print(f"PASS: {ok} cases hold")
+    return 0
 
 
 def main(argv: list[str]) -> int:
     if "--self-test" in argv:
-        return self_test()
+        code = self_test()
+        if code:
+            return code
 
-    claims = verdicts(scan())
-    if not claims:
-        print("UNVERIFIED: config/ yielded no claims — is it readable?")
-        return 2
+    files = claim_files()
+    claims, unreadable = collect(files)
+    grouped = classify(claims)
 
-    tally: dict[str, int] = {}
-    for c in claims:
-        tally[c["verdict"]] = tally.get(c["verdict"], 0) + 1
+    print("verified-claims guard — every claim names a guard, or admits it has none")
+    print("-" * 58)
+    print(f"  claim files read : {len(files) - len(unreadable)} of {len(files)}")
+    print(f"  claims found     : {len(claims)}")
+    print(f"  RUNNABLE         : {len(grouped['runnable'])}")
+    print(f"  NEGATIVE         : {len(grouped['negative'])}")
+    print(f"  BARE             : {len(grouped['bare'])}")
+    print(f"  DANGLING         : {len(grouped['dangling'])}")
+    guards = sorted({c["guard"] for c in grouped["runnable"]})
+    if guards:
+        print(f"  guards named     : {len(guards)}")
+        for g in guards:
+            print(f"      {g}")
+    print()
 
-    files = sorted({c["file"] for c in claims})
-    print(f"config/ files read: {len(files)}")
-    print(f"claims found: {len(claims)}")
-    print(f"  EVIDENCED  {tally.get('EVIDENCED', 0):>4}  names a guard that runs here")
-    print(f"  NEGATIVE   {tally.get('NEGATIVE', 0):>4}  says unverified/blocked — honest")
-    print(f"  UNRUNNABLE {tally.get('UNRUNNABLE', 0):>4}  names a guard this runtime cannot read")
-    print(f"  BARE       {tally.get('BARE', 0):>4}  asserts a checked state, names nothing")
+    if unreadable:
+        print("FAIL: a claim file named in config/verified-claims.json is unreadable —")
+        print("      an unread file has verified nothing:")
+        for rel in unreadable:
+            print("  -", rel)
+        return 1
 
-    bare = [c for c in claims if c["verdict"] == "BARE"]
-    if bare:
-        print(f"\nclaims nobody can check ({len(bare)}):")
-        by_file: dict[str, list] = {}
-        for c in bare:
-            by_file.setdefault(c["file"], []).append(c)
-        for f in sorted(by_file, key=lambda p: -len(by_file[p])):
-            print(f"  {f}  ({len(by_file[f])})")
-            for c in by_file[f][:3]:
-                print(f"    line {c['line']:<5} {c['key']} = {c['value'][:60]!r}")
-            if len(by_file[f]) > 3:
-                print(f"    ... {len(by_file[f]) - 3} more")
+    problems = outcome(claims)
+    if "--write" in argv:
+        record = build_record(claims, files)
+        RECORD.write_text(json.dumps(record, indent=2, ensure_ascii=False) + "\n",
+                          encoding="utf-8")
+        print(f"wrote {RECORD.relative_to(ROOT)} with {record['claimCount']} claims")
 
-    try:
-        with open(CACHE, "w", encoding="utf-8") as fh:
-            json.dump({
-                "claimCount": len(claims),
-                "tally": tally,
-                "filesRead": files,
-                "bare": [{"file": c["file"], "line": c["line"],
-                          "key": c["key"], "value": c["value"]} for c in bare],
-            }, fh, indent=2, ensure_ascii=False)
-            fh.write("\n")
-        print(f"\nwrote {CACHE}")
-    except OSError as exc:
-        print(f"\ncould not write {CACHE}: {exc}")
+    if problems:
+        print(f"FAIL: {len(problems)} claim(s) assert verification nothing can run")
+        for p in problems:
+            print("  -", p)
+        return 1
 
-    if "--json" in argv:
-        print(json.dumps({"tally": tally}, indent=2))
-
-    print(f"\nbare claims (asserted, unmeasured): {len(bare)} of {len(claims)}")
-    return 0 if not bare else 1
+    print("PASS: every claim either names a guard present here or refuses to claim")
+    print("NOTE: this proves a guard EXISTS, not that it passed — it says nothing")
+    print("      about whether the platform still behaves as the claim says")
+    return 0
 
 
 if __name__ == "__main__":

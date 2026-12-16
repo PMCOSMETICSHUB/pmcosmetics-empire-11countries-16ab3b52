@@ -58,7 +58,7 @@ function money(n){return new Intl.NumberFormat("ar-EG",{maximumFractionDigits:2}
 function shortDesc(s){const value=String(s||"").replace(/\s+/g," ").trim();if(!value)return "الوصف التفصيلي يحتاج إلى مراجعة قبل النشر التجاري.";return value.length>145?value.slice(0,142).trim()+"…":value;}
 function inquiryLink(p){
  const msg="مرحبًا PM COSMETICS HUB، أريد الاستفسار عن هذا الصنف فقط قبل تأكيد الطلب:\n"+(p.product||"منتج")+"\n"+(p.brand||"")+"\nSKU: "+(p.sku||"غير متوفر")+"\nبرجاء تأكيد السعر الحالي والتوافر الفعلي.";
- return "https://wa.me/201203151461?text="+encodeURIComponent(msg);
+ return "https://wa.me/201277981581?text="+encodeURIComponent(msg);
 }
 let all=[],filtered=[],page=1;const PAGE_SIZE=24;
 function loadMarkets(){
@@ -66,7 +66,7 @@ function loadMarkets(){
  fetch("/api/markets").then(r=>{if(!r.ok)throw new Error("markets");return r.json()}).then(data=>{
   const items=Array.isArray(data.markets)?data.markets:[];
   const target=$("catalogCountryGrid");if(!target)return;
-  target.innerHTML=items.map(m=>{const meta=names[m.id]||{ar:m.name,flag:"🌍",region:m.region||"سوق مستهدف"};const currency=String(m.currency||"").toUpperCase();const message="مرحبًا PM COSMETICS HUB، أستفسر عن الطلب في سوق "+meta.ar+" ("+currency+"). برجاء تأكيد السعر المحلي للمنتج، والتوافر، والشحن، ووسيلة الدفع قبل الطلب.";const href="https://wa.me/201203151461?text="+encodeURIComponent(message);return '<article class="country-card"><div class="country-head"><span class="country-flag">'+meta.flag+'</span><div><div class="country-name">'+esc(meta.ar)+'</div><div class="country-region">'+esc(meta.region)+'</div></div></div><div class="country-currency">'+esc(currency)+' · '+esc(m.currencySymbol||"")+'</div><div class="country-note">سوق مستهدف • السعر والتوصيل يحتاجان إلى تأكيد</div><a class="country-button" href="'+href+'" target="_blank" rel="noopener">اسأل عن هذا السوق ↗</a></article>'}).join("")||'<div class="empty">لا توجد بيانات أسواق متاحة.</div>';
+  target.innerHTML=items.map(m=>{const meta=names[m.id]||{ar:m.name,flag:"🌍",region:m.region||"سوق مستهدف"};const currency=String(m.currency||"").toUpperCase();const message="مرحبًا PM COSMETICS HUB، أستفسر عن الطلب في سوق "+meta.ar+" ("+currency+"). برجاء تأكيد السعر المحلي للمنتج، والتوافر، والشحن، ووسيلة الدفع قبل الطلب.";const href="https://wa.me/201277981581?text="+encodeURIComponent(message);return '<article class="country-card"><div class="country-head"><span class="country-flag">'+meta.flag+'</span><div><div class="country-name">'+esc(meta.ar)+'</div><div class="country-region">'+esc(meta.region)+'</div></div></div><div class="country-currency">'+esc(currency)+' · '+esc(m.currencySymbol||"")+'</div><div class="country-note">سوق مستهدف • السعر والتوصيل يحتاجان إلى تأكيد</div><a class="country-button" href="'+href+'" target="_blank" rel="noopener">اسأل عن هذا السوق ↗</a></article>'}).join("")||'<div class="empty">لا توجد بيانات أسواق متاحة.</div>';
  }).catch(()=>{const target=$("catalogCountryGrid");if(target)target.innerHTML='<div class="empty">تعذر تحميل الأسواق حاليًا. تواصل معنا لتأكيد الشحن والسعر المحلي.</div>';});
 }
 function fillCategories(items){

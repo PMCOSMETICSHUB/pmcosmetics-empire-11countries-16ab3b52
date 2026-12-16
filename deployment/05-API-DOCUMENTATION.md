@@ -200,9 +200,9 @@ Response:
     "path": "/api/whatsapp/webhook"
   },
   "routing": {
-    "primary": "https://wa.me/201203151461",
-    "backup": "https://wa.me/201203151461",
-    "catalog": "https://wa.me/201203151461"
+    "primary": "https://wa.me/201277981581",
+    "backup": "https://wa.me/201277981581",
+    "catalog": "https://wa.me/201277981581"
   }
 }
 ```

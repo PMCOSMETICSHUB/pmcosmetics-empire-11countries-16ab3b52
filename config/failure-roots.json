@@ -23,6 +23,15 @@
   },
   "roots": [
     {
+      "id": "SELF_DECLARED_UNVERIFIED",
+      "pattern": "reported it could not verify",
+      "kind": "ENVIRONMENT",
+      "what": "the check ran to completion, exited 0, and said in its own words which of its claims it could not observe. It is not a pass and it is not a defect: the guard is correct and the platform it would have to read was not readable from here.",
+      "action": "read the guard's own [SKIP] lines for which claim is unobserved, and close it where that platform can be reached. No edit to the guard is needed or possible.",
+      "actionAr": "اقرأ سطور [SKIP] التي طبعها الفحص لتعرف أي ادعاء لم يُرصد، وأغلقه حيث يمكن الوصول إلى تلك المنصة. لا تعديل مطلوب في الفحص ولا مفيد.",
+      "closesWhen": "a run where the guard observes the platform and prints PASS or FAIL for that flag"
+    },
+    {
       "id": "RUNTIME_FILE_OVERLAY",
       "pattern": "not readable in this runtime",
       "kind": "ENVIRONMENT",

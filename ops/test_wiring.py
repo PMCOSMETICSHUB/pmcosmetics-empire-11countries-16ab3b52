@@ -246,9 +246,23 @@ def main() -> int:
     if runs.index("check:fast") > runs.index("check:price"):
         return fail("CI runs the fast lane after the slow checks, so it saves nothing")
     print("  CI runs check:fast before the live checks OK")
-    for cmd in ("ops/b2b/tests/test_gate.py", "tests/airtable/checks/run_airtable.py"):
-        if cmd not in runs:
-            return fail(f"CI does not exercise the merged component {cmd}")
+    # This used to require two commands that have never existed in this repository:
+    # ops/b2b/tests/test_gate.py and tests/airtable/checks/run_airtable.py. CI step 31
+    # died on [Errno 2] before verifying anything, and steps 32-35 never ran. Requiring
+    # a missing file in the wiring check is how that went unnoticed: the check was
+    # asserting the wiring, not that the wiring could execute.
+    #
+    # What it asserts now is the thing that can be kept true: CI calls check:merged,
+    # and that guard reads config/merge-ledger.json, which names every component path
+    # this estate is missing. A component that arrives later is exercised by the same
+    # guard without this file changing.
+    if "check:merged" not in runs:
+        return fail("CI does not run check:merged, so no merged component is exercised")
+    if not Path("ops/check_merged_components.py").is_file():
+        return fail("check:merged is wired to a guard that does not exist")
+    if not Path("config/merge-ledger.json").is_file():
+        return fail("check:merged has no ledger to read")
+    print("  CI exercises merged components through check:merged OK")
     print(f"  CI steps -> {len(steps)} (price, links, secrets, supabase, rls, routing, surfaces-live, estate, merge, plans, scan and unified-run present)")
 
     print("PASS: price, links, secrets, supabase, rls, routing, surfaces-live, estate, merge, plans, scan and unified-run are wired into both local verify and CI")

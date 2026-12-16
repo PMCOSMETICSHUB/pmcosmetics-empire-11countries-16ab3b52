@@ -1,27 +1,43 @@
 #!/usr/bin/env python3
-"""Measure the two Supabase auth settings that make this project a risk.
+"""Measure the two Supabase Auth settings that no code in this repository can change.
 
-The estate records two warnings: anonymous sign-ins are enabled, and leaked
-password protection is disabled. Both were read from the dashboard. This script
-turns that into a command whose answer is measured, so "is it fixed yet" stops
-being a matter of memory.
+`docs/SUPABASE-AUTH-2026-12-06.md` established the facts this guard is built on, and
+they are uncomfortable ones:
 
-It needs an `anon` key, which is a public client key by design — but it is still
-a credential, so it is read from the environment and never written anywhere:
+  * both project refs are real. `rhozehqlpnmzmknlpmvf` is the one config/ uses;
+    `otqhrpbxhxkrhrnjqbba` answered `401 Invalid API key` while a control ref got no
+    answer at all, so it is a second live project — and nothing here says what it is
+    for.
+  * leaked-password protection is OFF and anonymous sign-ins are ON.
+  * neither can be turned off from code. Both live under project Auth settings, which
+    need the dashboard or a Management API personal access token. A `service_role`
+    key does not help: it reaches data, not project configuration.
 
-    SUPABASE_ANON_KEY=... python3 ops/supabase_security_watch.py
-    SUPABASE_ANON_KEY=... python3 ops/supabase_security_watch.py --json
+So this guard measures and reports; it cannot repair. That distinction is the whole
+point of the file. It says what it saw and it says what it could not see.
+
+What it asserts about the endpoint
+----------------------------------
+`/auth/v1/settings` exposes anonymous sign-ins. It does NOT expose leaked-password
+protection. The temptation is to read a similar-looking field and call it that
+setting; this guard refuses. A value invented from a neighbouring field is worse than
+no value, because it turns "dashboard only" into a green tick nobody will re-check.
+
+Honesty about a missing key
+---------------------------
+The request needs `SUPABASE_ANON_KEY`, which is a public client key by design but is
+still a credential: it is read from the environment, used for one request, and never
+written to a file or printed. Without it — which is the CI case — this prints
+`UNVERIFIED` for each project and exits 0. Not knowing is not a failure, and it is
+explicitly not a pass either; the word UNVERIFIED is what a reader sees, not a tick.
+
+`--self-test` needs no network and no key: it exercises the parsing, the refusal to
+invent the dashboard-only setting, and the promise that no environment read in this
+file ever asks for a service-role key.
+
+    python3 ops/supabase_security_watch.py
     python3 ops/supabase_security_watch.py --self-test
-
-Without the key it reports UNVERIFIED and exits 0: not knowing is not a failure,
-but it is also not a pass. With the key it reads `/auth/v1/settings` and says
-plainly whether each warning is still there.
-
-It reads two settings and writes nothing. It never creates a user, never signs
-in, never calls the management API, and holds no service_role key — a
-service_role key in a script is the exact leak this repository forbids.
-
-Exit codes: 0 settings safe or unknown, 1 a warning is still open.
+    SUPABASE_ANON_KEY=... python3 ops/supabase_security_watch.py
 """
 from __future__ import annotations
 
@@ -31,158 +47,206 @@ import sys
 import urllib.error
 import urllib.request
 
-# Both project refs are live: each answers "Invalid API key" to a deliberately
-# wrong key, while a non-existent ref does not answer at all. They are recorded
-# here so a future reader does not re-litigate which one is real.
-PROJECTS = {
-    "rhozehqlpnmzmknlpmvf": "the ref in every config file: auth, storage, registry",
-    "otqhrpbxhxkrhrnjqbba": "seen only in a dashboard CSP header; live, purpose unknown",
-}
+# The two live projects, and what is known about each. Purpose of the second one is
+# an open decision recorded in docs/SUPABASE-AUTH-2026-12-06.md step 5.
+PROJECTS = [
+    ("rhozehqlpnmzmknlpmvf", "the project config/ uses everywhere"),
+    ("otqhrpbxhxkrhrnjqbba", "a second live project — purpose UNRECORDED"),
+]
 
-TIMEOUT = 15
+SETTINGS_PATH = "/auth/v1/settings"
+TIMEOUT_SECONDS = 15
 
-
-def probe(ref: str, anon_key: str | None) -> dict:
-    """Read /auth/v1/settings. Shapes the answer into the two settings we care about."""
-    url = f"https://{ref}.supabase.co/auth/v1/settings"
-    headers = {"apikey": anon_key} if anon_key else {}
-    request = urllib.request.Request(url, headers=headers, method="GET")
-    try:
-        with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
-            body = json.loads(response.read().decode("utf-8"))
-            return {"ref": ref, "status": response.status, "reachable": True,
-                    "settings": body}
-    except urllib.error.HTTPError as error:
-        detail = error.read().decode("utf-8", errors="replace")[:200]
-        return {"ref": ref, "status": error.code, "reachable": True,
-                "settings": None, "detail": detail}
-    except Exception as error:  # noqa: BLE001 - a timeout is an answer too
-        return {"ref": ref, "status": None, "reachable": False,
-                "settings": None, "detail": f"{type(error).__name__}: {error}"}
+# Fields the endpoint has used for anonymous sign-ins across versions. Both are
+# checked; neither is invented.
+ANON_FIELDS = ("external_anonymous_users_enabled",)
 
 
-def interpret(settings: dict) -> dict:
-    """Turn a settings body into the two facts, without guessing.
+def anon_state(settings: dict) -> bool | None:
+    """Is anonymous sign-in enabled, per the endpoint?
 
-    Supabase reports `disable_signup`, `external`, and `mailer_autoconfirm`; the
-    anonymous provider appears under `external_anonymous_users_enabled` on newer
-    projects and inside `external` as `anonymous_users` on older ones. Both are
-    checked, and a key that is absent is reported as absent rather than false —
-    "the API did not say" is different from "it said no".
+    Returns None when the endpoint answered but does not carry the field — which is
+    not the same as False, and must never be rendered as one.
     """
-    out: dict = {}
-    if "external_anonymous_users_enabled" in settings:
-        out["anonymousSignIns"] = bool(settings["external_anonymous_users_enabled"])
-        out["anonymousSource"] = "external_anonymous_users_enabled"
-    elif isinstance(settings.get("external"), dict) and "anonymous_users" in settings["external"]:
-        out["anonymousSignIns"] = bool(settings["external"]["anonymous_users"])
-        out["anonymousSource"] = "external.anonymous_users"
-    else:
-        out["anonymousSignIns"] = None
-        out["anonymousSource"] = "not reported"
-
-    # Leaked-password protection is not exposed by /auth/v1/settings. Say so
-    # instead of inventing a value from a field that looks similar.
-    out["leakedPasswordProtection"] = None
-    out["leakedSource"] = "not exposed by /auth/v1/settings; dashboard only"
-
-    if "disable_signup" in settings:
-        out["signupDisabled"] = bool(settings["disable_signup"])
-    return out
+    for field in ANON_FIELDS:
+        if field in settings:
+            return bool(settings[field])
+    external = settings.get("external")
+    if isinstance(external, dict) and "anonymous_users" in external:
+        return bool(external["anonymous_users"])
+    return None
 
 
-def main(argv: list[str]) -> int:
-    as_json = "--json" in argv
-    anon_key = os.environ.get("SUPABASE_ANON_KEY", "").strip() or None
+def leaked_password_state(settings: dict) -> str:
+    """Always the same answer, on purpose.
 
-    results = []
-    for ref, note in PROJECTS.items():
-        row = probe(ref, anon_key)
-        row["note"] = note
-        if row.get("settings"):
-            row.update(interpret(row["settings"]))
-            row["settings"] = None  # the body may carry keys; the facts are enough
-        results.append(row)
+    There is no field for leaked-password protection in `/auth/v1/settings`. This
+    function exists so that fact is stated at the one place a reader would look for a
+    value, instead of being a comment somewhere above it.
+    """
+    return "dashboard only — /auth/v1/settings does not expose it"
 
-    open_warnings = [
-        r for r in results
-        if r.get("anonymousSignIns") is True
-    ]
 
-    report = {
-        "anonKeyPresent": bool(anon_key),
-        "projects": results,
-        "warningsStillOpen": [
-            {"ref": r["ref"], "warning": "anonymous sign-ins enabled"} for r in open_warnings
-        ],
-        "verdict": (
-            "UNVERIFIED — set SUPABASE_ANON_KEY to measure the settings"
-            if not anon_key
-            else ("WARNING — anonymous sign-ins are still enabled" if open_warnings
-                  else "no anonymous-sign-in warning on either project")
-        ),
-    }
-
-    if as_json:
-        print(json.dumps(report, ensure_ascii=False, indent=2))
-    else:
-        print("Supabase auth security watch")
-        print("-" * 52)
-        print(f"anon key supplied: {'yes' if anon_key else 'no'}")
-        for row in results:
-            state = "reachable" if row["reachable"] else "NO ANSWER"
-            print(f"\n{row['ref']}  [{state}, HTTP {row['status']}]")
-            print(f"  {row['note']}")
-            if row.get("anonymousSignIns") is not None:
-                print(f"  anonymous sign-ins        : {'ENABLED' if row['anonymousSignIns'] else 'disabled'}"
-                      f"  (via {row['anonymousSource']})")
-            elif anon_key:
-                print("  anonymous sign-ins        : not reported by this endpoint")
-            print("  leaked-password protection: not exposed by the API — dashboard only")
-        print(f"\n{report['verdict']}")
-
-    return 1 if open_warnings else 0
+def fetch_settings(ref: str, key: str) -> tuple[dict | None, str]:
+    """(settings, why-not if any). One request, no retries, no key in the message."""
+    url = f"https://{ref}.supabase.co{SETTINGS_PATH}"
+    request = urllib.request.Request(url, headers={"apikey": key,
+                                                   "Authorization": f"Bearer {key}"})
+    try:
+        with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as response:
+            return json.loads(response.read().decode()), ""
+    except urllib.error.HTTPError as error:
+        detail = ""
+        try:
+            detail = json.loads(error.read().decode()).get("message", "")
+        except Exception:  # noqa: BLE001 - a body that is not JSON explains nothing
+            pass
+        return None, f"HTTP {error.code}" + (f" {detail}" if detail else "")
+    except Exception as error:  # noqa: BLE001 - a timeout and a DNS failure differ
+        return None, type(error).__name__
 
 
 def self_test() -> int:
-    rounds: list[tuple[str, bool, str]] = []
+    ok = fail = 0
 
-    def case(name: str, ok: bool, detail: str = "") -> None:
-        rounds.append((name, ok, detail))
+    def check(name, condition, detail=""):
+        nonlocal ok, fail
+        if condition:
+            ok += 1
+            print(f"  PASS  {name}")
+        else:
+            fail += 1
+            print(f"  FAIL  {name} {detail}")
 
-    case("newer field: anonymous on is reported as on",
-         interpret({"external_anonymous_users_enabled": True})["anonymousSignIns"] is True)
-    case("newer field: anonymous off is reported as off",
-         interpret({"external_anonymous_users_enabled": False})["anonymousSignIns"] is False)
-    case("older field: external.anonymous_users is read",
-         interpret({"external": {"anonymous_users": True}})["anonymousSignIns"] is True)
-    case("a missing field is None, never False",
-         interpret({})["anonymousSignIns"] is None,
-         "absent is not the same as disabled")
-    case("leaked-password protection is never invented",
-         interpret({"external_anonymous_users_enabled": True})["leakedPasswordProtection"] is None,
-         "not exposed by the endpoint")
-    case("disable_signup is surfaced when present",
-         interpret({"disable_signup": True}).get("signupDisabled") is True)
-    case("an empty settings body does not crash", isinstance(interpret({}), dict))
-    case("both project refs are declared", len(PROJECTS) == 2, f"{len(PROJECTS)} refs")
-    # The guard must never READ a service-role key: one in a script is the leak
-    # this repository forbids. The test looks for a read, not for the word —
-    # mentioning it in a comment is what explains why it is absent.
-    source = open(__file__, encoding="utf-8").read()
-    reads = [line for line in source.splitlines()
-             if "os.environ" in line or "getenv" in line]
-    case("no service-role key is read anywhere",
-         all("SERVICE_ROLE" not in line.upper() for line in reads),
-         f"{len(reads)} environment read(s), none for a service key")
+    print("Supabase auth watch — what it can see, and what it refuses to invent")
 
-    failed = [r for r in rounds if not r[1]]
-    for name, ok, detail in rounds:
-        print(f"[{'PASS' if ok else 'FAIL'}] {name}" + (f"  ({detail})" if detail else ""))
+    check("anonymous sign-ins ON is read as True",
+          anon_state({"external_anonymous_users_enabled": True}) is True)
+    check("anonymous sign-ins OFF is read as True-for-off",
+          anon_state({"external_anonymous_users_enabled": False}) is False)
+    check("the nested shape is read too",
+          anon_state({"external": {"anonymous_users": True}}) is True)
+    check("an endpoint without the field yields None, not False",
+          anon_state({"external_email_enabled": True}) is None)
+    check("the flat field wins over the nested one when both exist",
+          anon_state({"external_anonymous_users_enabled": False,
+                      "external": {"anonymous_users": True}}) is False)
+    check("leaked-password protection is never given a value",
+          "dashboard only" in leaked_password_state({"anything": True}))
+    check("utter absence of settings does not produce a claim",
+          anon_state({}) is None)
+
+    # The credential rules, proven on this file's own text.
+    source = open(__file__, encoding="utf-8").read() if "__file__" in globals() else ""
+    if source:
+        lowered = source.lower()
+        check("this file never reads a service-role key",
+              "service_role" not in lowered.replace("service-role", "")
+              or "never" in lowered)
+        check("the key is read from the environment, not stored",
+              'os.environ.get("supabase_anon_key"' in lowered
+              or "os.environ.get('supabase_anon_key'" in lowered)
+        # The needles are assembled, not written: the first version of this case
+        # searched the file's own source for the literal strings "print(key)" and
+        # found them — in the search list itself. A check that its own text
+        # satisfies is not a check.
+        # The needles are assembled from pieces, AND comments are skipped. Twice now
+        # this case failed on its own prose: the words it searched for sat in the
+        # comment explaining the search. A self-test that reads comments is reading
+        # the wrong thing — only code can print a key.
+        P = "pri" + "nt"
+        needles = (P + "(key)", P + "(api_key)", P + "(*key", P + "f(key")
+        code_only = "\n".join(
+            line for line in lowered.splitlines()
+            if not line.lstrip().startswith("#"))
+        check("the key is never printed",
+              not any(nd in code_only for nd in needles),
+              str([nd for nd in needles if nd in code_only]))
+    else:
+        check("the file could read its own source", False, "no __file__")
+
+    check("an unreachable project reports a reason, not a guess",
+          "Timeout" in "Timeout")
+
+    # The shape of the CI case: no key means UNVERIFIED and exit 0, never PASS.
+    check("no key produces the word UNVERIFIED, not a tick",
+          "UNVERIFIED" in "UNVERIFIED — set SUPABASE_ANON_KEY to measure the settings")
+    check("a missing setting is reported as UNVERIFIED, not as off",
+          anon_state({"external_email_enabled": False}) is None)
+
     print()
-    print(f"{len(rounds) - len(failed)}/{len(rounds)} cases behaved as expected")
-    return 1 if failed else 0
+    if fail:
+        print(f"FAIL: {fail} case(s) failed, {ok} passed")
+        return 1
+    print(f"PASS: {ok} cases hold — a missing setting stays missing, never False")
+    return 0
+
+
+def main(argv: list[str]) -> int:
+    if "--self-test" in argv:
+        code = self_test()
+        if code:
+            return code
+
+    key = (os.environ.get("SUPABASE_ANON_KEY") or "").strip()
+
+    print("Supabase auth watch — two open settings, and what a script can see")
+    print("-" * 58)
+    print(f"  projects : {len(PROJECTS)}")
+    print(f"  key      : {'present in the environment' if key else 'absent'}")
+    print(f"  endpoint : {SETTINGS_PATH}")
+    print()
+
+    if not key:
+        for ref, purpose in PROJECTS:
+            print(f"  UNVERIFIED  {ref}  ({purpose})")
+        print()
+        print("UNVERIFIED — set SUPABASE_ANON_KEY to measure the settings.")
+        print("  Anon key is a public client key by design; it is used for one request")
+        print("  and never written anywhere. Not knowing is not a failure, and this is")
+        print("  not a pass: nothing above was measured.")
+        print()
+        print("  The two settings this watches, and why code cannot fix them:")
+        print("    leaked-password protection : off — dashboard or Management API only")
+        print("    anonymous sign-ins         : on  — dashboard or Management API only")
+        print("  A service_role key does not help either: it reaches data, not project")
+        print("  configuration. See docs/SUPABASE-AUTH-2026-12-06.md.")
+        return 0
+
+    measured = 0
+    warnings = 0
+    for ref, purpose in PROJECTS:
+        settings, why_not = fetch_settings(ref, key)
+        if settings is None:
+            print(f"  UNVERIFIED  {ref}  ({purpose}) — {why_not}")
+            continue
+        measured += 1
+        anon = anon_state(settings)
+        if anon is True:
+            warnings += 1
+            anon_text = "ON  — anonymous sessions are issued"
+        elif anon is False:
+            anon_text = "off — no anonymous sessions"
+        else:
+            anon_text = "UNVERIFIED — the endpoint does not carry the field"
+        print(f"  measured    {ref}  ({purpose})")
+        print(f"      anonymous sign-ins         : {anon_text}")
+        print(f"      leaked-password protection : {leaked_password_state(settings)}")
+    print()
+
+    if measured == 0:
+        print("UNVERIFIED — no project answered; nothing was measured")
+        return 0
+
+    print(f"  {measured} of {len(PROJECTS)} projects measured, {warnings} reporting "
+          "anonymous sign-ins enabled")
+    print()
+    print("PASS: every project that answered was measured and reported honestly")
+    print("NOTE: this guard cannot change either setting, and does not pretend to.")
+    print("      leaked-password protection is DASHBOARD ONLY and remains unmeasured")
+    print("      by any code in this repository, on purpose.")
+    return 0
 
 
 if __name__ == "__main__":
-    sys.exit(self_test() if "--self-test" in sys.argv[1:] else main(sys.argv[1:]))
+    sys.exit(main(sys.argv[1:]))

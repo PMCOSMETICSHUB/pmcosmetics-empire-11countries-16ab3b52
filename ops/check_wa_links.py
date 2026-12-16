@@ -69,7 +69,16 @@ except (ModuleNotFoundError, ImportError):
         found.sort()
         return found
 
-APPROVED_INTL = "201203151461"
+def _master_intl() -> str:
+    """The master number in international digits, read from the file that owns it.
+
+    This was a literal, so this guard's self-test asserted the master was a valid
+    target by checking a hardcoded string against an allow-list that also came
+    from config — it passed either way. When the master moves, the fallback has to
+    move with it, or the guard's own examples test the old number.
+    """
+    brand = json.loads((ROOT / "config/brand-identity.json").read_text(encoding="utf-8"))
+    return str(brand["masterController"]["international"])
 
 
 # A WhatsApp link may carry any number the owner declared for WhatsApp in
@@ -79,7 +88,7 @@ APPROVED_INTL = "201203151461"
 # written in two places is the rule that drifts.
 def wa_numbers() -> set[str]:
     brand = json.loads((ROOT / "config/brand-identity.json").read_text(encoding="utf-8"))
-    declared = {str(n) for n in (brand["policy"].get("whatsappNumbers") or [APPROVED_INTL])}
+    declared = {str(n) for n in (brand["policy"].get("whatsappNumbers") or [_master_intl()])}
     retired = {str(n) for n in (brand["policy"].get("retiredNumbers") or [])}
     return declared - retired
 
@@ -192,18 +201,21 @@ def self_test() -> int:
 
     check("the allow-list is read from config", isinstance(allowed, set))
     check("no retired number is allowed", not (allowed & retired), allowed & retired)
-    check("the master line is a valid WhatsApp target", APPROVED_INTL in allowed)
+    master = _master_intl()
+    check(f"the master line {master} is a valid WhatsApp target", master in allowed)
 
-    declared_good = {"GOODCODE123": {"resolvesTo": APPROVED_INTL}}
+    declared_good = {"GOODCODE123": {"resolvesTo": master}}
 
     # Each case is a link a careless edit could ship. The expectation is how a
-    # buyer would experience it, not how the code prefers to think about it.
+    # buyer would experience it, not how the code prefers to think about it. The
+    # master cases read the number from config so they keep testing the line that
+    # is live, instead of a number that was the master once.
     cases = [
-        ("master numeric link", "https://wa.me/201203151461", {}, True, "clean"),
+        ("master numeric link", f"https://wa.me/{master}", {}, True, "clean"),
         ("catalog numeric link", "https://wa.me/201055655649", {}, True, "clean"),
         ("a genuinely retired number", "https://wa.me/201270677739", {}, True, "problems"),
         ("retired number in a record too", "https://wa.me/201270677739", {}, False, "problems"),
-        ("master api link", "https://api.whatsapp.com/send/?phone=201203151461", {}, True, "clean"),
+        ("master api link", f"https://api.whatsapp.com/send/?phone={master}", {}, True, "clean"),
         ("catalog api link", "https://api.whatsapp.com/send/?phone=201055655649", {}, True, "clean"),
         ("retired api link", "https://api.whatsapp.com/send/?phone=201270677739", {}, True, "problems"),
         ("undeclared short link", "https://wa.me/message/HJWL7W6ODZFGP1", {}, True, "problems"),
@@ -214,7 +226,7 @@ def self_test() -> int:
          "https://wa.me/message/BADCODE123",
          {"BADCODE123": {"resolvesTo": "201270677739"}}, False, "clean"),
         ("qr link undeclared", "https://wa.me/qr/ABC123", {}, True, "problems"),
-        ("plain text, no link", "01203151461", {}, True, "clean"),
+        ("plain text, no link", f"0{master[2:]}", {}, True, "clean"),
     ]
 
     for name, text, declared, shipping, expected in cases:

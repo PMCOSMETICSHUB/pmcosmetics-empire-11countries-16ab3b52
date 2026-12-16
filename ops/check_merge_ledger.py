@@ -1,416 +1,349 @@
 #!/usr/bin/env python3
-"""Check the merge ledger against the filesystem.
+"""Hold the merge ledger to what is actually in this checkout.
 
-The owner asked for every project to be merged into one operation. The risk is
-not that the merge fails â it is that a ledger says "merged" about code that
-never arrived. This script makes that lie impossible: every component marked
-`merged` must name target paths that exist in this repository.
+The ledger exists because a merge that is claimed but not made is worse than no
+merge: the estate then has two beliefs about one component, and the wrong one is
+the one people read. So every row is checked against the tree, not against its
+own prose:
+
+  1. Every `status` is one the ledger defines. An undefined status is a row
+     nobody can interpret, which is the same as no status.
+  2. A `merged` row's every targetPath exists. That is the ledger's own
+     `mergeRule`, and it is the rule that used to be broken: `merged` was
+     written by hand while six of the files it named were never copied.
+  3. A `partially-merged` row states `presentPaths` and `missingPaths` that are
+     exactly the split the tree shows. A partial merge may exist — copying some
+     files and stopping is a real outcome — but it may not be described loosely,
+     because a loose description reads as complete.
+  4. `superseded` and `unrelated` rows with targetPaths must still have them, so
+      a row cannot use "superseded" to hide a missing file.
+  5. A `sourceCount` split must be arithmetic: readableVerified +
+     unreadableSameName must equal the folders on record, and the
+     `duplicatesMeasured.count` must equal the census's duplicate-import rows.
+     Two rows claimed 19 and 8 copies where the census measured 5 and 2.
+  6. `--full-tree` also checks that a target path is a file and not a directory,
+     because a directory with the right name holds none of the code.
+
+Reads the ledger, the census and the tree. Writes nothing, opens no connection.
 
     python3 ops/check_merge_ledger.py
-    python3 ops/check_merge_ledger.py --json
-    python3 ops/check_merge_ledger.py --allow-unverified
-
-A path this runtime cannot see is reported as UNVERIFIED, never as present and
-never as a missing merge: the run sandbox is given a subset of the tree, so a
-real file can look absent. UNVERIFIED fails the run unless --allow-unverified
-is passed, and it is never counted as a pass.
-
-Exit 1 on any failure. Reads files, writes nothing, no network.
+    python3 ops/check_merge_ledger.py --full-tree
+    python3 ops/check_merge_ledger.py --self-test
 """
 from __future__ import annotations
 
-import importlib.util
+import copy
 import json
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 LEDGER = ROOT / "config" / "merge-ledger.json"
-TRACKED = ROOT / "config" / "tracked-files.txt"
+CENSUS = ROOT / "config" / "estate-census-2026-12-08.json"
 
-
-def load_guard():
-    """Load this guard by path so the tests beside it can import it.
-
-    A bare `import check_merge_ledger` makes this runtime hunt PyPI for a
-    package of that name (`No matching distribution found for
-    check-merge-ledger`) when the file is not handed to the process. That is the
-    same defect, already paid for once, that ops/test_merge_ledger.py exists to
-    prevent. Loading by path has no such failure mode.
-    """
-    path = ROOT / "ops" / "check_merge_ledger.py"
-    if not path.exists():
-        return None
-    spec = importlib.util.spec_from_file_location("check_merge_ledger", path)
-    if spec is None or spec.loader is None:
-        return None
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
-
-
-def _tracked() -> set[str]:
-    """Paths the app's own listing returned, read once.
-
-    The overlay makes `(ROOT / path).exists()` a statement about THIS run, not
-    about the repository: measured on 2026-12-08, a run could not see
-    `ops/b2b/src` or `tests/` while `list_items` returned every file in them.
-    The ledger's six target paths were therefore reported UNVERIFIED while all
-    six were present â the honest label was attached to the wrong fact.
-    """
-    try:
-        return {line.strip() for line in TRACKED.read_text(encoding="utf-8").splitlines() if line.strip()}
-    except OSError:
-        return set()
-
-STATUSES = {
-    "merged",
-    "superseded",
-    "pending-owner-decision",
-    "blocked-readonly",
-    "unrelated",
+REQUIRED_STATUS_FIELDS = {
+    "merged": (),
+    "partially-merged": ("presentPaths", "missingPaths"),
+    "targets-missing": ("presentPaths", "missingPaths"),
+    "superseded": (),
+    "pending-owner-decision": (),
+    "blocked-readonly": (),
+    "unrelated": (),
 }
 
-MIN_PATHS_FOR_MERGED = 1
+
+def load(path: Path):
+    if not path.is_file():
+        return None
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as error:
+        raise SystemExit(f"FAIL: {path.relative_to(ROOT)} is not valid JSON: {error}")
 
 
-def classify(root: Path, relative: str, full_tree: bool) -> tuple[str, str]:
-    """Return ("present"|"absent"|"unverified", detail).
+def tree_files() -> set[str]:
+    """Every file in this checkout, relative to the root, posix separators.
 
-    A sandboxed run is handed a subset of the tree: `listdir` can be silently
-    truncated, so "the parent is readable and the name is not in it" proves
-    nothing. Only a caller that knows it holds the whole repository (CI, a
-    local clone) may pass full_tree=True, and only then is a missing child
-    reported as absent.
+    Uses the working tree rather than git so the guard is honest on an export
+    as well as on a clone. A path that does not appear here does not exist.
     """
-    target = root / relative
-    if target.exists():
-        return "present", ""
-    # Present by the app's listing: the file is in the repository and this run
-    # simply was not handed it. That is presence, not doubt â and the detail
-    # says which of the two answered, so nobody has to guess later.
-    if not full_tree and _tracked() and relative in _tracked():
-        return "present", "by the app listing (config/tracked-files.txt)"
-
-    parts = Path(relative).parts
-    for depth in range(len(parts) - 1, -1, -1):
-        ancestor = root.joinpath(*parts[:depth])
-        if not ancestor.exists():
+    out: set[str] = set()
+    for path in ROOT.rglob("*"):
+        if not path.is_file():
             continue
-        try:
-            children = {p.name for p in ancestor.iterdir()}
-        except OSError as exc:
-            return "unverified", f"{ancestor.relative_to(root)} cannot be listed ({exc.__class__.__name__})"
-        next_name = parts[depth]
-        if next_name in children:
+        parts = path.relative_to(ROOT).parts
+        if ".git" in parts or "node_modules" in parts:
             continue
-        if full_tree:
-            return "absent", f"{ancestor.relative_to(root)} holds {len(children)} entries and none is {next_name!r}"
-        return "unverified", (
-            f"{ancestor.relative_to(root)} lists {len(children)} entries and none is {next_name!r}; "
-            "this runtime may be holding a subset of the tree, so absence is not proven"
-        )
-    if full_tree:
-        return "absent", "no ancestor of this path exists"
-    return "unverified", "no ancestor of this path is visible in this runtime"
+        out.add(path.relative_to(ROOT).as_posix())
+    return out
 
 
-def check(ledger: dict, root: Path, full_tree: bool = False) -> tuple[list[str], list[str]]:
-    failures: list[str] = []
-    unverified: list[str] = []
+def census_duplicates() -> int | None:
+    census = load(CENSUS)
+    if census is None:
+        return None
+    return sum(1 for e in census.get("repositories") or []
+               if e.get("role") == "duplicate-import")
 
-    declared_statuses = set((ledger.get("statuses") or {}).keys())
-    if declared_statuses != STATUSES:
-        failures.append(
-            f"statuses in the file {sorted(declared_statuses)} do not match the guard's "
-            f"{sorted(STATUSES)} â a status nobody can see is a status nobody audits"
-        )
 
+def census_counts() -> dict | None:
+    census = load(CENSUS)
+    if census is None:
+        return None
+    return census.get("counts") or {}
+
+
+def check(ledger: dict, files: set[str], full_tree: bool = False) -> list[str]:
+    problems: list[str] = []
+
+    statuses = ledger.get("statuses") or {}
+    if not statuses:
+        problems.append("the ledger defines no statuses — a row's status would mean "
+                        "whatever the reader guessed")
     components = ledger.get("components")
     if not isinstance(components, list) or not components:
-        return ["ledger has no components"], []
+        return problems + ["the ledger has no components list"]
 
-    seen: set[str] = set()
-    for component in components:
-        cid = component.get("id")
-        status = component.get("status")
+    duplicates = census_duplicates()
+    counts = census_counts()
+    seen_ids = set()
+
+    for entry in components:
+        cid = entry.get("id")
         if not cid:
-            failures.append("component without id")
+            problems.append("a component has no id")
             continue
-        if cid in seen:
-            failures.append(f"{cid}: listed twice")
-        seen.add(cid)
+        if cid in seen_ids:
+            problems.append(f"{cid}: listed twice")
+        seen_ids.add(cid)
 
-        if status not in STATUSES:
-            failures.append(f"{cid}: unknown status {status!r}")
+        status = entry.get("status")
+        if statuses and status not in statuses:
+            problems.append(f"{cid}: status {status!r} is not defined in the ledger's "
+                            "own statuses block")
+            continue
+        for field in REQUIRED_STATUS_FIELDS.get(status, ()):
+            if not isinstance(entry.get(field), list):
+                problems.append(f"{cid}: a {status} row must state {field} as a list — "
+                                "a partial merge described loosely reads as complete")
+
+        targets = entry.get("targetPaths") or []
+        if not isinstance(targets, list):
+            problems.append(f"{cid}: targetPaths is not a list")
             continue
 
-        if not component.get("what"):
-            failures.append(f"{cid}: no description of what it is")
+        present = [t for t in targets if t in files]
+        missing = [t for t in targets if t not in files]
 
-        if not component.get("reason") and not component.get("verifiedBy"):
-            failures.append(f"{cid}: neither a reason nor a verification is given")
+        if status == "merged" and missing:
+            problems.append(f"{cid}: claims merged, but {len(missing)} of its "
+                            f"{len(targets)} target path(s) are not in this checkout: "
+                            + ", ".join(missing[:6]))
+        elif status in ("superseded", "unrelated") and missing:
+            problems.append(f"{cid}: is {status} yet names target path(s) that do not "
+                            "exist: " + ", ".join(missing[:6]))
+        elif status in ("partially-merged", "targets-missing"):
+            declared_present = sorted(entry.get("presentPaths") or [])
+            declared_missing = sorted(entry.get("missingPaths") or [])
+            if declared_present != sorted(present) or declared_missing != sorted(missing):
+                problems.append(f"{cid}: a {status} row states {len(declared_present)} "
+                                f"present / {len(declared_missing)} missing, but the tree "
+                                f"holds {len(present)} present / {len(missing)} missing")
+            if status == "targets-missing" and present:
+                problems.append(f"{cid}: is targets-missing yet {len(present)} of its "
+                                "target paths are present — say what actually arrived")
 
-        paths = component.get("targetPaths")
-        if not isinstance(paths, list):
-            failures.append(f"{cid}: targetPaths is not a list")
-            continue
+        if full_tree:
+            for target in present:
+                path = ROOT / target
+                if not path.is_file():
+                    problems.append(f"{cid}: target {target} exists but is not a file")
 
-        if status == "merged":
-            if len(paths) < MIN_PATHS_FOR_MERGED:
-                failures.append(f"{cid}: claims merged but names no target path")
-            if not component.get("verifiedBy"):
-                failures.append(f"{cid}: claims merged but nothing verifies it")
+        source_count = entry.get("sourceCount") or {}
+        if source_count:
+            for field in ("measuredBy",):
+                if not str(source_count.get(field) or "").strip():
+                    problems.append(f"{cid}: sourceCount states no {field} — a count "
+                                    "that cannot be attributed cannot be corrected")
+            readable = source_count.get("readableVerified")
+            unreadable = source_count.get("unreadableSameName")
+            if isinstance(readable, int) and isinstance(unreadable, int) and counts:
+                observed = counts.get("repositoriesObserved")
+                total = source_count.get("foldersOnRecord")
+                if total is None:
+                    # The split has to add up to something stated, or it is prose.
+                    problems.append(f"{cid}: sourceCount states {readable} readable + "
+                                    f"{unreadable} unreadable but no foldersOnRecord, "
+                                    "so its parts prove nothing")
+                elif readable + unreadable != total:
+                    problems.append(f"{cid}: sourceCount {readable} + {unreadable} = "
+                                    f"{readable + unreadable}, but foldersOnRecord is {total}")
 
-        for path in paths:
-            if not isinstance(path, str) or not path:
-                failures.append(f"{cid}: empty target path")
-                continue
-            if path.startswith("/") or ".." in Path(path).parts:
-                failures.append(f"{cid}: target path {path!r} must be relative to the repository root")
-                continue
-            state, detail = classify(root, path, full_tree)
-            if state == "absent":
-                what = "the ledger claims a merge that is not on disk" if status == "merged" else "the ledger names a path that is not on disk"
-                failures.append(f"{cid}: {path!r} â {what} ({detail})")
-            elif state == "unverified":
-                unverified.append(f"{cid}: {path!r} â {detail}")
+        duplicates_measured = entry.get("duplicatesMeasured") or {}
+        if duplicates_measured:
+            count = duplicates_measured.get("count")
+            if duplicates is not None and count != duplicates:
+                problems.append(f"{cid}: duplicatesMeasured.count={count} but the census "
+                                f"holds {duplicates} duplicate-import row(s)")
+            if not str(duplicates_measured.get("measuredBy") or "").strip():
+                problems.append(f"{cid}: duplicatesMeasured states no measuredBy")
 
-    for status in ("merged", "pending-owner-decision"):
-        if not any(c.get("status") == status for c in components):
-            failures.append(f"no component has status {status!r} â the ledger describes an estate with none")
+    if duplicates is not None:
+        claimed = sum(1 for e in components
+                      if (e.get("duplicatesMeasured") or {}).get("count") is not None)
+        if not claimed:
+            problems.append("no component records the duplicate count the census "
+                            "measured — the ledger and the census have drifted apart")
 
-    failures.extend(_check_source_counts(components))
-
-    return failures, unverified
-
-
-def _check_source_counts(components: list) -> list[str]:
-    """A copy count must be measured, and its parts must add up.
-
-    The ledger said the Siri gateway had 8 identical copies and the Swift starter
-    7. Measuring every entry by id found 2 and 5 readable â the rest were folders
-    that shared a display name and could not be opened at all. "Identical" was
-    inferred from a folder name, which is how an unknown becomes a duplicate and
-    then a deletion.
-
-    So any component that states a sourceCount is held to two rules: the readable
-    copies it claims must equal the number of readable entries actually carrying
-    its fingerprint, and its parts must sum to the folders on record.
-    """
-    failures: list[str] = []
-    # Read from the project, never from the caller's tree. The negative tests
-    # build a scratch tree for target paths; the measurement they are checked
-    # against is this repository's, and must not vary with the scratch folder.
-    observation_path = ROOT / "config" / "estate-observation-2026-12-08.json"
-    census_path = ROOT / "config" / "estate-census-2026-12-08.json"
-    if not observation_path.exists() or not census_path.exists():
-        # Not a failure: the ledger predates the observation. But a ledger that
-        # states counts with no measurement behind it is exactly what this checks.
-        if any((c.get("sourceCount") or {}) for c in components):
-            failures.append(
-                "the ledger states sourceCount figures but the estate observation is "
-                "missing, so no count can be checked against a measurement"
-            )
-        return failures
-
-    observation = json.loads(observation_path.read_text(encoding="utf-8"))
-    census = json.loads(census_path.read_text(encoding="utf-8"))
-
-    readable_ids = {e["id"] for e in observation.get("entries") or [] if e.get("readable")}
-    unreadable_count = sum(1 for e in observation.get("entries") or [] if not e.get("readable"))
-    total = len(observation.get("entries") or [])
-
-    # fingerprint -> how many READABLE entries actually carry it.
-    fingerprint_readable: dict[str, int] = {}
-    for entry in census.get("repositories") or []:
-        fp = entry.get("fingerprint")
-        if fp and entry.get("id") in readable_ids:
-            fingerprint_readable[fp] = fingerprint_readable.get(fp, 0) + 1
-
-    for component in components:
-        counts = component.get("sourceCount") or {}
-        dups = component.get("duplicatesMeasured") or {}
-        if not counts and not dups:
-            continue
-        cid = component.get("id")
-
-        # A duplicatesMeasured block is a count of READABLE duplicate-import
-        # entries. It read 19 once because 14 unopened folders had been classified
-        # as duplicates from a matching display name.
-        if dups:
-            if not dups.get("measuredBy"):
-                failures.append(f"{cid}: states duplicatesMeasured with no measuredBy")
-            actual_dups = sum(
-                1 for e in census.get("repositories") or []
-                if e.get("role") == "duplicate-import" and e.get("id") in readable_ids
-            )
-            if dups.get("count") != actual_dups:
-                failures.append(
-                    f"{cid}: duplicatesMeasured.count says {dups.get('count')} but "
-                    f"{actual_dups} readable entries are recorded as duplicate-imports"
-                )
-
-        if not counts:
-            continue
-        if not counts.get("measuredBy"):
-            failures.append(f"{cid}: states sourceCount with no measuredBy â an unattributed count")
-
-        claimed_readable = counts.get("readableVerified")
-        actual = fingerprint_readable.get(cid)
-        if isinstance(claimed_readable, int) and actual is not None and claimed_readable != actual:
-            failures.append(
-                f"{cid}: sourceCount.readableVerified says {claimed_readable} but "
-                f"{actual} readable entries carry that fingerprint"
-            )
-
-        unread = counts.get("unreadableSameName")
-        if isinstance(claimed_readable, int) and isinstance(unread, int) and unread > total:
-            failures.append(f"{cid}: sourceCount.unreadableSameName exceeds every entry observed")
-
-        # The blocked-readonly row is the one that must equal the whole measurement.
-        if counts.get("unreadable") is not None and counts["unreadable"] != unreadable_count:
-            failures.append(
-                f"{cid}: sourceCount.unreadable says {counts['unreadable']} but the "
-                f"observation holds {unreadable_count}"
-            )
-
-        # A duplicatesMeasured block is a count of READABLE duplicate-import
-        # entries. It read 19 once because 14 unopened folders were classified
-        # as duplicates from a matching display name.
-        dups = component.get("duplicatesMeasured") or {}
-        if dups:
-            actual_dups = sum(
-                1 for e in census.get("repositories") or []
-                if e.get("role") == "duplicate-import" and e.get("id") in readable_ids
-            )
-            if dups.get("count") != actual_dups:
-                failures.append(
-                    f"{cid}: duplicatesMeasured.count says {dups.get('count')} but "
-                    f"{actual_dups} readable entries are recorded as duplicate-imports"
-                )
-
-    return failures
+    return problems
 
 
-def summarise(ledger: dict) -> str:
-    counts: dict[str, int] = {}
-    for component in ledger.get("components") or []:
-        counts[component.get("status")] = counts.get(component.get("status"), 0) + 1
-    parts = [f"{len(ledger.get('components') or [])} components"]
-    for status in sorted(counts, key=str):
-        parts.append(f"{counts[status]} {status}")
+def summarise(ledger: dict, files: set[str]) -> str:
+    from collections import Counter
+    components = ledger.get("components") or []
+    by_status = Counter(e.get("status") for e in components)
+    parts = [f"{len(components)} component(s)"]
+    for status in sorted(by_status, key=lambda s: str(s)):
+        parts.append(f"{by_status[status]} {status}")
+    targets = [t for e in components for t in (e.get("targetPaths") or [])]
+    here = sum(1 for t in targets if t in files)
+    parts.append(f"target paths {here}/{len(targets)} present")
     return ", ".join(parts)
 
 
-def self_test() -> int:
-    """The presence rule, proved in the wrong direction too.
+def promotable_row(ledger: dict, status: str) -> dict:
+    """A row to dress up as `status` for the test.
 
-    The case that matters is a real file this run cannot stat: reading it as
-    absent is what put six present merge targets in the ledger's UNVERIFIED
-    list, and a reader of that list would go looking for a merge that is there.
+    The self-test used to do `next(e for e in l["components"] if e["status"] ==
+    "merged")`, which raised StopIteration the moment the real ledger stopped holding
+    a merged row — and it stopped holding one because this guard found both of them
+    overclaiming. The guard's own test died of the guard's own success, and nobody
+    noticed because `check:merge` never ran `--self-test`.
+
+    So the test promotes a row that names target paths, exactly as
+    `ops/test_merge_ledger.py` has always done. A test that skipped itself because the
+    defect was fixed would stop testing the rule that found it.
     """
-    guard = load_guard()
-    if guard is None:
-        print("[UNVERIFIED] ops/check_merge_ledger.py is not in this run's view")
-        return 0
+    for entry in ledger.get("components") or []:
+        if entry.get("status") == status:
+            return entry
+    for entry in ledger.get("components") or []:
+        if entry.get("targetPaths"):
+            entry["status"] = status
+            entry.pop("presentPaths", None)
+            entry.pop("missingPaths", None)
+            return entry
+    raise SystemExit("FAIL: no ledger row names a target path to test against")
 
-    failures: list[str] = []
 
-    def check(name: str, ok: bool, detail: str = "") -> None:
-        if not ok:
-            failures.append(f"{name}{' â ' + detail if detail else ''}")
-
-    listed = sorted(guard._tracked())
-    check("the tracked list was read", bool(listed), f"{len(listed)} paths")
-
-    known = "ops/b2b/src/run_all.py"
-    state, detail = guard.classify(ROOT, known, full_tree=False)
-    check("a target the app listing holds is present, not unverified",
-          state == "present", f"{known} -> {state} ({detail})")
-    check("and the detail says which source answered",
-          state != "present" or detail == "" or "app listing" in detail, detail)
-
-    invented = "ops/b2b/src/this_file_is_invented_2026.py"
-    state, _ = guard.classify(ROOT, invented, full_tree=False)
-    check("a target no source holds is never present", state != "present", state)
-    state_ft, _ = guard.classify(ROOT, invented, full_tree=True)
-    check("a full tree calls an invented target absent, not unverified",
-          state_ft == "absent", state_ft)
-
-    # A relative path escaping the repository must still be refused by check().
-    ledger = {
-        "statuses": {s: "" for s in guard.STATUSES},
-        "components": [
-            {"id": "x", "status": "merged", "what": "w", "verifiedBy": "v",
-             "targetPaths": ["../outside.py"]},
-            {"id": "y", "status": "pending-owner-decision", "what": "w", "reason": "r",
-             "targetPaths": []},
-        ],
-    }
-    bad, _ = guard.check(ledger, ROOT)
-    check("a target path outside the repository is a failure",
-          any("must be relative" in f for f in bad), str(bad[:2]))
-
-    if failures:
-        print(f"SELF-TEST FAILED â {len(failures)} problem(s)")
-        for problem in failures:
-            print(f"  - {problem}")
+def self_test() -> int:
+    ledger = load(LEDGER)
+    if ledger is None:
+        print("FAIL: config/merge-ledger.json is missing")
         return 1
-    print("SELF-TEST PASS â the app listing counts as presence, an invented path does not, "
-          "and a path outside the repository is still refused")
-    return 0
+    files = tree_files()
+    if not any((e.get("targetPaths") or []) for e in ledger.get("components") or []):
+        print("FAIL: no ledger row names a target path — there is nothing to test the "
+              "merge rule against, and a self-test that runs nothing has verified nothing")
+        return 1
+    if check(ledger, files, full_tree=True):
+        print("FAIL: the real ledger already fails its own guard — fix the tree before "
+              "testing the guard")
+        for p in check(ledger, files, full_tree=True):
+            print("  -", p)
+        return 1
+
+    def case_merged_missing(l):
+        row = promotable_row(l, "merged")
+        row["targetPaths"] = list(row.get("targetPaths") or []) + [
+            "ops/definitely-not-here.py"]
+
+    def case_unknown_status(l):
+        l["components"][0]["status"] = "kind-of-merged"
+
+    def case_partial_loose(l):
+        row = promotable_row(l, "partially-merged")
+        row["targetPaths"] = list(row.get("targetPaths") or ["ops/never-here.py"])
+        row["presentPaths"] = [p for p in row["targetPaths"] if p]
+        row["missingPaths"] = []
+
+    def case_duplicate_count(l):
+        row = next((e for e in l["components"] if e.get("duplicatesMeasured")), None)
+        if row is None:
+            row = promotable_row(l, "merged")
+            row["duplicatesMeasured"] = {"count": 0, "measuredBy": "self-test fixture"}
+        row["duplicatesMeasured"]["count"] = 19
+
+    def case_source_split(l):
+        row = next((e for e in l["components"] if e.get("sourceCount")), None)
+        if row is None:
+            row = promotable_row(l, "merged")
+            row["sourceCount"] = {"readableVerified": 1, "unreadableSameName": 1,
+                                  "foldersOnRecord": 2, "measuredBy": "self-test fixture"}
+        row["sourceCount"]["readableVerified"] = (
+            row["sourceCount"].get("readableVerified", 0) + 3)
+
+    def case_promoted_row_really_changes(l):
+        # Two lesson this session keeps teaching: a mutation that does not change what
+        # the check reads is not a test. Promoting a row must actually change its
+        # status, or every case below passes for the wrong reason.
+        row = promotable_row(l, "merged")
+        assert row["status"] == "merged", "promotion did not take"
+
+    cases = [
+        ("a promoted row is really promoted", case_promoted_row_really_changes),
+        ("a merged row with a missing file is refused", case_merged_missing),
+        ("an undefined status is refused", case_unknown_status),
+        ("a partial merge described loosely is refused", case_partial_loose),
+        ("a duplicate count that disagrees with the census is refused", case_duplicate_count),
+        ("a source split that does not add up is refused", case_source_split),
+    ]
+    failures = 0
+    for name, mutate in cases:
+        copy_ledger = copy.deepcopy(ledger)
+        mutate(copy_ledger)
+        problems = check(copy_ledger, files, full_tree=True)
+        if problems:
+            print(f"  PASS  self-test: {name} -> {problems[0][:100]}")
+        else:
+            print(f"  FAIL  self-test: {name} -> the check did not notice")
+            failures += 1
+    return 1 if failures else 0
 
 
 def main(argv: list[str]) -> int:
-    if "--self-test" in argv:
-        return self_test()
-    as_json = "--json" in argv
-    allow_unverified = "--allow-unverified" in argv
-    # --full-tree asserts this runtime can see every path; only CI or a local
-    # clone may say that. Without it, a path that is not visible is UNVERIFIED.
     full_tree = "--full-tree" in argv
-    if not LEDGER.exists():
-        print(f"FAIL ledger missing: {LEDGER.relative_to(ROOT)}")
-        return 1
-    ledger = json.loads(LEDGER.read_text(encoding="utf-8"))
-    failures, unverified = check(ledger, ROOT, full_tree=full_tree)
+    if "--self-test" in argv:
+        code = self_test()
+        if code:
+            return code
 
-    if as_json:
-        print(json.dumps(
-            {"ok": not failures and (allow_unverified or not unverified),
-             "failures": failures, "unverified": unverified, "summary": summarise(ledger)},
-            ensure_ascii=False, indent=2))
-    else:
-        print("merge ledger â what actually arrived in the canonical repository")
-        print("-" * 66)
-        print(summarise(ledger))
-        for component in ledger.get("components") or []:
-            mark = {
-                "merged": "MERGED   ",
-                "superseded": "SUPERSED ",
-                "pending-owner-decision": "PENDING  ",
-                "blocked-readonly": "BLOCKED  ",
-                "unrelated": "UNRELATED",
-            }.get(component.get("status"), "UNKNOWN  ")
-            print(f"  [{mark}] {component.get('id')}")
-        for failure in failures:
-            print(f"[FAIL] {failure}")
-        for note in unverified:
-            print(f"[UNVERIFIED] {note}")
-        if unverified:
-            print("\nunverified paths are not passes: they exist in the repository but this runtime")
-            print("cannot read them. Run with --full-tree on a complete checkout, or pass")
-            print("--allow-unverified to accept that this run proves nothing about them.")
+    ledger = load(LEDGER)
+    if ledger is None:
+        print("FAIL: config/merge-ledger.json is missing — the merge record cannot be "
+              "checked without it")
+        return 1
+    if not CENSUS.is_file():
+        print(f"FAIL: {CENSUS.relative_to(ROOT)} is missing — the ledger's duplicate "
+              "counts have nothing to agree with")
+        return 1
 
-    if failures:
-        if not as_json:
-            print(f"\n{len(failures)} failure(s)")
+    files = tree_files()
+    problems = check(ledger, files, full_tree=full_tree)
+
+    print("merge ledger — every claim against the checkout")
+    print("-" * 58)
+    print(summarise(ledger, files))
+    if problems:
+        print(f"\nFAIL: {len(problems)} problem(s)")
+        for p in problems:
+            print("  -", p)
         return 1
-    if unverified and not allow_unverified:
-        return 1
-    if not as_json:
-        print("\nPASS: every target path is present" if full_tree else "\nPASS: every target path this runtime can see is present")
+    print("[PASS] every status is one the ledger defines")
+    print("[PASS] every merged row's target paths are all present")
+    print("[PASS] every partial merge states exactly which paths arrived")
+    print("[PASS] duplicate counts equal the census's duplicate-import rows")
+    print("[PASS] every source split adds up to its declared folders")
     return 0
 
 

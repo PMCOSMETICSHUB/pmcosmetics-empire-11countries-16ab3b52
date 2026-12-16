@@ -18,6 +18,7 @@ Read-only apart from the generated snapshot. Opens no network connection.
 from __future__ import annotations
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -25,9 +26,24 @@ ROOT = Path(__file__).resolve().parent.parent
 CONFIG = ROOT / "config"
 
 BRAND = "PM COSMETICS HUB"
-LOCAL = "01203151461"
-INTL = "201203151461"
 EMAIL = "shukrypeter79@gmail.com"
+
+
+def _master_number() -> tuple[str, str]:
+    """The master number, read from the file that owns it.
+
+    This module hardcoded both forms of the master and then held
+    platform-identity.json to that literal, so changing the owner's number meant
+    editing the guard to agree with the change — the guard asserting its own copy
+    of the rule instead of the rule. config/brand-identity.json is the owner's
+    answer, so read it here and keep the number in exactly one place.
+    """
+    brand = json.loads((CONFIG / "brand-identity.json").read_text(encoding="utf-8"))
+    master = brand["masterController"]
+    return master["number"], master["international"]
+
+
+LOCAL, INTL = _master_number()
 
 def _git_remote_repo() -> str:
     """The repository name as the working copy's real git remote states it.
@@ -217,6 +233,123 @@ def check_allowlist(files: dict[str, dict]) -> list[str]:
     return canonical
 
 
+# The files that attach an address to something. `config/estate-census-*.json` and its
+# snapshot are deliberately NOT here: they are listings of files, and one of the files is
+# literally named `vercel-recovery-codes-<address>.txt`, which a raw scan reads as a seventh
+# address that does not exist. A check that invents an address is a check somebody turns off.
+IDENTITY_BEARING = (
+    "auth-identity.json",
+    "empire-unified-registry.json",
+    "gmail-registration-hub-2026-10-03.json",
+    "live-sync-snapshot.json",
+    "marketplace-insertion-2026-10-03.json",
+    "platform-identity.json",
+    "store-platform-account-registry.json",
+    "unified-publication-manifest.json",
+)
+EMAIL_ADDRESS = re.compile(r"[A-Za-z0-9][A-Za-z0-9._%+-]*@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
+LOGIN_FLAG_REQUIRED = ("email", "role", "loginAllowed", "recommendedEmpireRole")
+
+# Written 2026-12-11, after the email review found the defect this function exists to
+# catch: `config/account-integration-matrix.json` listed FOUR of the six Gmail addresses
+# the owner's own phone shows, `config/auth-identity.json` allowed TWO to log in, and the
+# registration hub attributed GitHub to a third. Nothing compared the set of ACCOUNTS to
+# the login policy - `check_allowlist` below compares the matrix's `currentEmpireAuthAllowlist`
+# field with auth-identity.json, which are two copies of one list, so a whole account could
+# be missing from the registry while every file agreed with itself. An address could own the
+# customer ledger, hold nothing, and be refused a login, and no check said so.
+def check_account_registry(files: dict[str, dict]) -> None:
+    """The matrix must account for every address, and say which of them may log in."""
+    matrix = files["account-integration-matrix.json"]
+    canonical = files["auth-identity.json"].get("allowedEmails")
+    accounts = matrix.get("accounts")
+    if not isinstance(accounts, list) or not accounts:
+        note("account-integration-matrix.json.accounts", "is empty - no identity is accounted for")
+        return
+    if not isinstance(canonical, list) or not canonical:
+        note("auth-identity.json.allowedEmails", "is not a non-empty list")
+        return
+
+    seen: set[str] = set()
+    for entry in accounts:
+        if not isinstance(entry, dict):
+            note("account-integration-matrix.json.accounts", "has an entry that is not an object")
+            continue
+        email = entry.get("email")
+        if not email:
+            note("account-integration-matrix.json.accounts", "has an entry with no email")
+            continue
+        if email in seen:
+            note(f"account-integration-matrix.accounts.{email}", "appears twice")
+        seen.add(email)
+        for key in LOGIN_FLAG_REQUIRED:
+            if key not in entry:
+                note(f"account-integration-matrix.accounts.{email}", f"has no {key} - an account "
+                     "that does not say whether it may log in is one a reader has to guess about")
+        if "loginAllowed" in entry:
+            allowed = entry.get("loginAllowed")
+            if allowed not in (True, False):
+                note(f"account-integration-matrix.accounts.{email}.loginAllowed",
+                     f"is {allowed!r}, not true or false")
+            elif bool(allowed) != (email in canonical):
+                note(f"account-integration-matrix.accounts.{email}.loginAllowed",
+                     f"is {allowed}, but auth-identity.json {'allows' if email in canonical else 'refuses'} "
+                     "this address - the registry and the login policy disagree")
+
+    for email in canonical:
+        if email not in seen:
+            note("auth-identity.json.allowedEmails", f"allows {email}, which "
+                 "config/account-integration-matrix.json does not list at all")
+
+    # Every address any identity file attaches to something must be an account the registry
+    # knows. This half would have caught the live defect on its own: pmcosmeticshub@gmail.com
+    # is named as the owner of the customer ledger, the pricing sheet and the merchant records,
+    # appears in no login list, and could therefore be deleted from the matrix with every other
+    # check still green. An address that is named anywhere is named on purpose.
+    named_elsewhere: dict[str, str] = {}
+    for name in IDENTITY_BEARING:
+        blob = json.dumps(files.get(name) or {}, ensure_ascii=False)
+        for address in EMAIL_ADDRESS.findall(blob):
+            named_elsewhere.setdefault(address.lower(), name)
+    for address, source in sorted(named_elsewhere.items()):
+        if address not in seen:
+            note("account-integration-matrix.json.accounts",
+                 f"does not list {address}, which {source} names - an address attached to something "
+                 "is an identity, and the registry is where identities are accounted for")
+
+    # A service may be attributed to one identity by the matrix and another by the
+    # registration hub. GitHub was: commit authorship names one address, the hub named a
+    # different one, and both files read as authoritative.
+    hub = files.get("gmail-registration-hub-2026-10-03.json") or {}
+    for channel, node in (hub.get("channels") or {}).items():
+        owner = (node or {}).get("ownerIdentity")
+        if not owner:
+            continue
+        holders = [
+            entry.get("email") for entry in accounts
+            if isinstance(entry, dict) and any(
+                (i or {}).get("service", "").lower() == channel.lower()
+                and (i or {}).get("status") == "connected_verified"
+                for i in entry.get("verifiedIntegrations") or []
+            )
+        ]
+        if holders and owner not in holders:
+            note(f"gmail-registration-hub.channels.{channel}.ownerIdentity",
+                 f"is {owner}, while config/account-integration-matrix.json records {channel} as "
+                 f"connected_verified on {holders} - two files cannot both be the record")
+
+    # The measurement behind an ownership claim sits next to the claim, or the next session
+    # re-litigates ownership from screenshots and one of them wins by being newer.
+    evidence = matrix.get("identityEvidence")
+    if not isinstance(evidence, dict):
+        note("account-integration-matrix.json.identityEvidence",
+             "is missing - an ownership claim with no recorded measurement is a memory")
+    else:
+        for key in ("measuredAt", "measuredBy", "organisation", "githubCommitAuthorship"):
+            if not evidence.get(key):
+                note(f"account-integration-matrix.json.identityEvidence.{key}", "is empty")
+
+
 def check_gate(files: dict[str, dict]) -> None:
     def walk(node, path: str, name: str) -> None:
         if isinstance(node, dict):
@@ -399,6 +532,33 @@ def check_platforms(files: dict[str, dict]) -> None:
     ):
         settle(f"platform-identity.identityStandard.{key}", standard.get(key), expected)
     settle("platform-identity.canonicalBrand", document.get("canonicalBrand"), BRAND)
+
+    # The field that names a retired master must agree with the record of
+    # which master was retired, and must never name the CURRENT one. This
+    # exact defect was live: the owner moved the master to 01277981581 on
+    # 2026-12-11, every file followed, and this one still read
+    # "previousMasterRetainedAsAlias": "01277981581" - the active number
+    # demoted to a footnote in the document that declares the single-number
+    # standard. Its neighbours agreed with each other, which is why nobody
+    # looked, and nothing compared this key to anything at all.
+    previous = (files.get("brand-identity.json") or {}).get("masterController", {}).get("previousMaster")
+    retained = standard.get("previousMasterRetainedAsAlias")
+    if "previousMasterRetainedAsAlias" in standard and previous:
+        settle("platform-identity.identityStandard.previousMasterRetainedAsAlias",
+               retained, previous)
+        if retained == LOCAL:
+            note("platform-identity.identityStandard.previousMasterRetainedAsAlias",
+                 f"names the CURRENT master {LOCAL} as the previous one - "
+                 "a reader is told the active number is superseded")
+    if previous:
+        # A superseded master may survive only as an alias and a contact. If a
+        # platform entry still publishes it as its number, two masters are
+        # published, which is the contradiction this whole file exists to catch.
+        for platform in document.get("platforms") or []:
+            text = json.dumps(platform, ensure_ascii=False)
+            if previous in text or previous[1:] in text:
+                note(f"platform-identity.platforms.{platform.get('id')}",
+                     f"still publishes the previous master {previous}")
     if standard.get("openGateForPublishing") is not False:
         note("platform-identity.identityStandard.openGateForPublishing",
              "must be false — no platform registry may open the publish gate")
@@ -437,6 +597,60 @@ def check_platforms(files: dict[str, dict]) -> None:
              f"is {declared}, but {len(platforms)} platforms are listed")
 
 
+# The data families the owner's own Drive listings showed, recorded as existing and
+# nothing more. A new block nobody checks rots into a claim, and a claim about the
+# inside of a file is exactly what this block must not make: it says a file exists,
+# never how many rows it holds, who is in it, or what they paid.
+DATA_ASSET_READ_STATUS = {"names_observed_content_not_read", "content_read"}
+DATA_ASSET_REQUIRED = ("id", "label", "whatItImplies", "notEstablished", "obligation")
+
+
+def check_data_assets(document: dict) -> None:
+    """Every observed data family says what it does NOT establish."""
+    block = document.get("dataAssets")
+    if block is None:
+        return
+    if not isinstance(block, dict):
+        note("platform-identity.dataAssets", "is not an object")
+        return
+    status = block.get("readStatus")
+    if status not in DATA_ASSET_READ_STATUS:
+        note("platform-identity.dataAssets.readStatus",
+             f"is {status!r}, not one of {sorted(DATA_ASSET_READ_STATUS)} - a record that "
+             "does not say whether the contents were read invites the reader to assume they were")
+    families = block.get("families")
+    if not isinstance(families, list) or not families:
+        note("platform-identity.dataAssets.families", "is empty")
+        return
+    seen: set[str] = set()
+    for entry in families:
+        fid = entry.get("id") if isinstance(entry, dict) else None
+        if not fid:
+            note("platform-identity.dataAssets.families", "has an entry with no id")
+            continue
+        if fid in seen:
+            note(f"platform-identity.dataAssets.{fid}", "appears twice")
+        seen.add(fid)
+        for key in DATA_ASSET_REQUIRED:
+            if not str(entry.get(key) or "").strip():
+                note(f"platform-identity.dataAssets.{fid}", f"has no {key}")
+        # Naming a file is one thing; quoting what is inside it is another, and the
+        # second is what this block may never do. A phone number, a national ID or a
+        # per-row amount inside the record would be the same defect the PII guard
+        # refuses on a published page, committed by the file that documents the risk.
+        text = json.dumps(entry, ensure_ascii=False)
+        for pattern, what in (
+            (r"(?<!\d)(?:\+?20)?0?1[0125]\d{8}(?!\d)", "a mobile number"),
+            (r"(?<!\d)\d{14}(?!\d)", "a 14-digit national ID"),
+        ):
+            if re.search(pattern, text):
+                note(f"platform-identity.dataAssets.{fid}",
+                     f"contains {what} - the record names a family, it never quotes a value "
+                     "from inside one")
+    if len({e.get("id") for e in families if isinstance(e, dict)}) != len(families):
+        note("platform-identity.dataAssets.families", "has ids that are not distinct")
+
+
 def main() -> int:
     names = [
         "brand-identity.json",
@@ -454,6 +668,7 @@ def main() -> int:
     files = {name: load(name) for name in names}
 
     allowlist = check_allowlist(files)
+    check_account_registry(files)
     check_gate(files)
     check_products(files)
     check_repository(files)
@@ -461,6 +676,7 @@ def main() -> int:
     check_shopify(files)
     check_runtime(files)
     check_platforms(files)
+    check_data_assets(files["platform-identity.json"])
 
     state = {
         "generatedBy": "ops/check_config_consistency.py",

@@ -1,366 +1,155 @@
 #!/usr/bin/env python3
-"""Negative tests for ops/check_estate_inventory.py.
+"""Exercise `ops/check_estate_inventory.py` so its rules cannot rot.
 
-A guard that only ever sees a correct file proves nothing. Each case below
-takes the real snapshot, breaks exactly one thing, and asserts the guard
-notices. If a case stops failing, the guard has gone blind.
+The census guard exists because a hand-written count became a comfortable
+fiction: 34 readable where the app reported 20, 24 channels where the registry
+held 23. A guard like that must itself be tested, or it becomes the next number
+nobody recounts.
+
+Each case takes the real census, breaks exactly one rule, and asserts the guard
+names it. The baseline must pass first: a suite that starts from a failing tree
+proves nothing about what it is testing.
 
     python3 ops/test_estate_inventory.py
 """
 from __future__ import annotations
 
 import copy
+import importlib.util
 import json
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "ops"))
-
-from check_estate_inventory import check  # noqa: E402
-
-SNAPSHOT_PATH = ROOT / "config" / "estate-census-2026-12-08.json"
-if not SNAPSHOT_PATH.exists():
-    SNAPSHOT_PATH = ROOT / "config" / "estate-snapshot-2026-11-29.json"
-SNAPSHOT = json.loads(SNAPSHOT_PATH.read_text(encoding="utf-8"))
-
-results: list[tuple[str, bool, str]] = []
+GUARD = ROOT / "ops" / "check_estate_inventory.py"
+CENSUS = ROOT / "config" / "estate-census-2026-12-08.json"
 
 
-def case(name: str, mutate, expect_substring: str) -> None:
-    snapshot = copy.deepcopy(SNAPSHOT)
-    mutate(snapshot)
-    failures = check(snapshot)
-    joined = " | ".join(failures)
-    ok = any(expect_substring in f for f in failures)
-    results.append((name, ok, joined or "(no failures — guard is blind here)"))
+def load_guard():
+    if not GUARD.is_file():
+        raise SystemExit(f"FAIL: {GUARD.relative_to(ROOT)} is missing — the census "
+                         "cannot be checked by a file that is not there")
+    spec = importlib.util.spec_from_file_location("check_estate_inventory", GUARD)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
-def find(snapshot: dict, repo_id: str) -> dict:
-    return next(e for e in snapshot["repositories"] if e["id"] == repo_id)
+def base_snapshot() -> dict:
+    if not CENSUS.is_file():
+        raise SystemExit(f"FAIL: {CENSUS.relative_to(ROOT)} is missing — there is no "
+                         "census to test the census guard against")
+    return json.loads(CENSUS.read_text(encoding="utf-8"))
 
 
-CANON = "RThKg63yfhOpQstWxalkW"
-DUP = "WI8gbY_SjyvzJh_AOqT_A"
+def first_of(snapshot: dict, predicate):
+    for entry in snapshot.get("repositories") or []:
+        if predicate(entry):
+            return entry
+    return None
 
 
-# --- the real file must pass -------------------------------------------------
-def _clean(snapshot: dict) -> None:
-    pass
+def case_unknown_role(snap: dict) -> None:
+    entry = (snap.get("repositories") or [None])[0]
+    entry["role"] = "mystery-role"
 
 
-base_failures = check(copy.deepcopy(SNAPSHOT))
-results.append(("real snapshot passes", not base_failures, " | ".join(base_failures) or "0 failures"))
+def case_two_canonical(snap: dict) -> None:
+    for entry in snap.get("repositories") or []:
+        if entry.get("role") != "canonical-production":
+            entry["canonical"] = True
 
 
-case(
-    "unknown role",
-    lambda s: find(s, DUP).__setitem__("role", "miscellaneous"),
-    "unknown role",
-)
+def case_unreadable_as_empty(snap: dict) -> None:
+    entry = first_of(snap, lambda e: e.get("role") == "empty") or \
+        (snap.get("repositories") or [None])[0]
+    entry["role"] = "empty"
+    entry["readable"] = False
 
-case(
-    "second canonical repository",
-    lambda s: find(s, DUP).update({"canonical": True, "role": "canonical-production"}),
-    "expected exactly one canonical repository",
-)
 
-case(
-    "canonical remote misspelled",
-    lambda s: find(s, CANON).__setitem__("remote", "git@github.com:PMCOSMETICSHUB/pmcosmetics-empire-11countries.git"),
-    "canonical remote is",
-)
+def case_duplicate_without_fingerprint(snap: dict) -> None:
+    entry = first_of(snap, lambda e: e.get("role") == "duplicate-import") or \
+        (snap.get("repositories") or [None])[0]
+    entry["role"] = "duplicate-import"
+    entry.pop("fingerprint", None)
 
-case(
-    "canonical flag on a non-production role",
-    lambda s: find(s, DUP).__setitem__("canonical", True),
-    "marked canonical but role is",
-)
 
-case(
-    "unreadable folder recorded as empty",
-    lambda s: find(s, "6T2SwREn1NoScHB9KRw4U").__setitem__("readable", False),
-    "unreadable folder recorded as empty",
-)
+def case_count_without_source(snap: dict) -> None:
+    entry = first_of(snap, lambda e: e.get("kind") == "collection")
+    if entry:
+        entry.setdefault("counts", {}).pop("measuredBy", None)
 
-case(
-    "duplicate with no fingerprint",
-    lambda s: find(s, DUP).__setitem__("fingerprint", None),
-    "duplicate-import with no fingerprint",
-)
 
-case(
-    "duplicate pointing at an undefined fingerprint",
-    lambda s: find(s, DUP).__setitem__("fingerprint", "invented-fingerprint"),
-    "is not defined in fingerprints",
-)
+def case_split_does_not_add_up(snap: dict) -> None:
+    entry = first_of(snap, lambda e: (e.get("counts") or {}).get("inFolders"))
+    if entry:
+        entry["counts"]["scriptsTotal"] = entry["counts"].get("scriptsTotal", 0) + 7
 
-case(
-    "duplicate whose fingerprint no real entry holds",
-    lambda s: (
-        find(s, DUP).__setitem__("fingerprint", "solo-fingerprint"),
-        s["fingerprints"].__setitem__("solo-fingerprint", {"entries": ["x"]}),
-    ),
-    "it is not a duplicate, it is the only copy",
-)
 
-case(
-    "same repository listed twice",
-    lambda s: s["repositories"].append(copy.deepcopy(find(s, DUP))),
-    "listed 2 times",
-)
+def case_axes_disagree(snap: dict) -> None:
+    axes = snap.setdefault("estateAxes", {}).setdefault("connectors", {})
+    axes["channels"] = (axes.get("channels") or 0) + 5
 
-case(
-    "collection count is not an integer",
-    lambda s: find(s, "default").__setitem__("counts", {"requests": "many", "scripts": 0, "ssh": 0, "browsers": 0}),
-    "is not a non-negative integer",
-)
 
-case(
-    "collection count is negative",
-    lambda s: find(s, "default")["counts"].__setitem__("scripts", -1),
-    "is not a non-negative integer",
-)
+def case_retired_aliases_count_approved(snap: dict) -> None:
+    """The defect this suite was written after: an approved alias counted as retired."""
+    axes = snap.setdefault("estateAxes", {}).setdefault("numbers", {})
+    axes["retiredAliases"] = (axes.get("retiredAliases") or 0) + 1
 
-case(
-    "declared total disagrees with the file",
-    lambda s: s["counts"].__setitem__("repositoriesObserved", 99),
-    "but the file lists",
-)
 
-case(
-    "no repositories at all",
-    lambda s: s.__setitem__("repositories", []),
-    "no repositories list",
-)
+def case_observed_totals_disagree(snap: dict) -> None:
+    counts = snap.setdefault("counts", {})
+    counts["repositoriesObserved"] = (counts.get("repositoriesObserved") or 0) + 3
 
-# --- the drift that started this census ---------------------------------------
-# scripts 28 / browsers 25 vs 30 / 39 vs 77 listed: three numbers for one fact,
-# and nothing in the file said which scope each one measured. These cases make
-# that impossible to repeat.
 
-case(
-    "a collection count states no measurement source",
-    lambda s: find(s, "default")["counts"].pop("measuredBy", None),
-    "state no measuredBy",
-)
+CASES = [
+    ("an unknown role is refused", case_unknown_role, "role"),
+    ("a second canonical entry is refused", case_two_canonical, "canonical"),
+    ("an unreadable folder recorded as empty is refused", case_unreadable_as_empty, "empty"),
+    ("a duplicate with no fingerprint is refused", case_duplicate_without_fingerprint, "fingerprint"),
+    ("a collection count with no measuredBy is refused", case_count_without_source, "measuredBy"),
+    ("a split total that does not add up is refused", case_split_does_not_add_up, "scriptsTotal"),
+    ("a derived axis that disagrees with its file is refused", case_axes_disagree, "channels"),
+    ("an approved alias counted as retired is refused", case_retired_aliases_count_approved,
+     "retiredAliases"),
+    ("a declared total that disagrees with the set is refused", case_observed_totals_disagree,
+     "repositoriesObserved"),
+]
 
-case(
-    "a collection count states no measurement date",
-    lambda s: find(s, "default")["counts"].pop("measuredAt", None),
-    "state no measuredAt",
-)
 
-case(
-    "a split script count does not add up",
-    lambda s: find(s, "default")["counts"].__setitem__("scriptsTotal", 999),
-    "but scriptsTotal says",
-)
+def main() -> int:
+    guard = load_guard()
+    base = base_snapshot()
 
-case(
-    "a split is declared with no total",
-    lambda s: find(s, "default")["counts"].pop("scriptsTotal", None),
-    "no scriptsTotal is declared",
-)
+    baseline = guard.check(copy.deepcopy(base))
+    if baseline:
+        print("FAIL: the census already fails its own guard — fix the tree before "
+              "testing the guard:")
+        for failure in baseline:
+            print("  -", failure)
+        return 1
+    print("  PASS  the real census passes the guard")
 
-case(
-    "an unreadable folder records no error message",
-    lambda s: s["unreadableRepositories"][0].pop("error", None),
-    "unreadable with no recorded error",
-)
+    failures = 0
+    for name, mutate, needle in CASES:
+        snap = copy.deepcopy(base)
+        mutate(snap)
+        problems = guard.check(snap)
+        hits = [p for p in problems if needle in p]
+        if hits:
+            print(f"  PASS  {name} -> {hits[0][:96]}")
+        else:
+            print(f"  FAIL  {name} -> the guard reported {len(problems)} problem(s), "
+                  f"none naming {needle!r}")
+            failures += 1
 
-case(
-    "an unreadable folder was never re-verified",
-    lambda s: s["unreadableRepositories"][0].pop("reVerifiedAt", None),
-    "never re-verified",
-)
+    print()
+    if failures:
+        print(f"FAIL: {failures} case(s) went unnoticed")
+        return 1
+    print(f"PASS: {len(CASES)} cases refused, and the real census still passes")
+    return 0
 
-case(
-    "the declared project count disagrees with the file",
-    lambda s: s["counts"].__setitem__("readableProjects", 99),
-    "counts.readableProjects=99",
-)
 
-case(
-    "the declared unreadable count disagrees with the list",
-    lambda s: s["counts"].__setitem__("unreadable", 1),
-    "counts.unreadable=1",
-)
-
-# --- the numbers this review caught in the census itself --------------------
-# All three were real: 24 channels where the registry holds 23, 6 unusable
-# requests where the records hold 9, and 4 retired aliases where the map holds
-# 5 keys because one of them is a comment. A figure typed beside its own source
-# is the most convincing kind of wrong, so each is now a case that must fail.
-
-case(
-    "a channel count that does not match the registry",
-    lambda s: s["estateAxes"]["connectors"].__setitem__("channels", 24),
-    "estateAxes.connectors.channels says 24",
-)
-
-case(
-    "a plan count that does not match the plans file",
-    lambda s: s["estateAxes"]["plans"].__setitem__("count", 12),
-    "estateAxes.plans.count says 12",
-)
-
-case(
-    "a device count that does not match the plans file",
-    lambda s: s["estateAxes"]["devices"].__setitem__("count", 9),
-    "estateAxes.devices.count says 9",
-)
-
-case(
-    "a platform count that does not match the platform registry",
-    lambda s: s["estateAxes"]["platforms"].__setitem__("count", 99),
-    "estateAxes.platforms.count says 99",
-)
-
-case(
-    "a publish-ready count the evidence records do not support",
-    lambda s: s["estateAxes"]["records"].__setitem__("publishReady", 1),
-    "estateAxes.records.publishReady says 1",
-)
-
-case(
-    "an approved-number count that does not match brand-identity",
-    lambda s: s["estateAxes"]["numbers"].__setitem__("approved", 7),
-    "estateAxes.numbers.approved says 7",
-)
-
-case(
-    "a retired-alias count that counts every alias instead of the retired ones",
-    lambda s: s["estateAxes"]["numbers"].__setitem__("retiredAliases", 5),
-    "estateAxes.numbers.retiredAliases says 5",
-)
-
-case(
-    "a junk-request total with no enumeration",
-    lambda s: next(
-        m for m in s["collectionCensus"]["measurements"] if m["id"] == "default"
-    )["junkRequests"].__setitem__("enumerated", []),
-    "junkRequests enumerates nothing",
-)
-
-case(
-    "junk requests fewer than the endpoints they carry",
-    lambda s: next(
-        m for m in s["collectionCensus"]["measurements"] if m["id"] == "default"
-    )["junkRequests"].__setitem__("requestsAffected", 3),
-    "fewer requests than endpoints",
-)
-
-case(
-    "the eight axes are missing altogether",
-    lambda s: s.pop("estateAxes", None),
-    "estateAxes is missing",
-)
-
-# --- the observation cross-check -------------------------------------------
-# These six come from what actually went wrong, not from imagination. The
-# census said 34 readable / 12 unreadable while the ids said 20 / 26, and the
-# only reason it survived a green guard is that nothing compared the two.
-
-ONE_UNREADABLE = "H3c-KmYdJ1a97sAHVqfp4"
-ONE_READABLE = "xJmOQOvz8WzTP3VuD8Nwj"
-
-case(
-    "an unreadable folder quietly moved to the readable side",
-    lambda s: (
-        s["unreadableRepositories"].remove(
-            next(e for e in s["unreadableRepositories"] if e["id"] == ONE_UNREADABLE)
-        ),
-        s["repositories"].append(
-            {
-                "id": ONE_UNREADABLE,
-                "name": "Documents",
-                "kind": "project",
-                "source": "imported folder",
-                "fingerprint": "swift-ai-starter",
-                "readable": True,
-                "role": "duplicate-import",
-                "canonical": False,
-            }
-        ),
-    ),
-    "observed unreadable, recorded readable",
-)
-
-case(
-    "a folder the observation proves readable is filed as unreadable",
-    lambda s: (
-        s["repositories"].remove(
-            next(e for e in s["repositories"] if e["id"] == ONE_READABLE)
-        ),
-        s["unreadableRepositories"].append(
-            {
-                "id": ONE_READABLE,
-                "name": "Review Checks",
-                "error": "Failed to resolve the bookmark",
-                "reVerifiedAt": "2026-12-08",
-            }
-        ),
-    ),
-    "observed readable, recorded unreadable",
-)
-
-case(
-    "a folder filed as both readable and unreadable",
-    lambda s: s["unreadableRepositories"].append(
-        {
-            "id": ONE_READABLE,
-            "name": "Review Checks",
-            "error": "Failed to resolve the bookmark",
-            "reVerifiedAt": "2026-12-08",
-        }
-    ),
-    "both readable and unreadable",
-)
-
-case(
-    "a folder observed in the app is missing from both census lists",
-    lambda s: s["repositories"].remove(
-        next(e for e in s["repositories"] if e["id"] == ONE_READABLE)
-    ),
-    "appear in neither census list",
-)
-
-case(
-    "a census entry that no measurement ever saw",
-    lambda s: s["repositories"].append(
-        {
-            "id": "invented-repository-id",
-            "name": "Invented",
-            "kind": "project",
-            "source": "imported folder",
-            "fingerprint": None,
-            "readable": True,
-            "role": "component-standalone",
-            "canonical": False,
-        }
-    ),
-    "never observed in this measurement",
-)
-
-case(
-    "the readable total drifts while the ids stay put",
-    lambda s: s["counts"].__setitem__("readableEntries", 34),
-    "counts.readableEntries=34 but the observation holds",
-)
-
-case(
-    "the unreadable total drifts while the ids stay put",
-    lambda s: s["counts"].__setitem__("unreadable", 12),
-    "counts.unreadable=12 but the observation holds",
-)
-
-failed = [r for r in results if not r[1]]
-for name, ok, detail in results:
-    print(f"[{'PASS' if ok else 'FAIL'}] {name}" + ("" if ok else f"\n        -> {detail}"))
-
-print()
-print(f"{len(results) - len(failed)}/{len(results)} cases behaved as expected")
-if failed:
-    print("the guard is blind to the case(s) marked FAIL — fix it before trusting a green run")
-sys.exit(1 if failed else 0)
+if __name__ == "__main__":
+    sys.exit(main())

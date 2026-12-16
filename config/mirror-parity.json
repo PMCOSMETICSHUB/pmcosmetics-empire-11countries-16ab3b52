@@ -142,14 +142,24 @@
         "archive/legacy-Pmcosmetics/إنشاء turbo.json"
       ],
       "absent": [
-        ".github/workflows/webpack.yml",
-        "archive/legacy-Pm/scripts/build_catalog.py",
-        "archive/legacy-Pm/scripts/fetch_itunes_app.py"
+        ".github/workflows/webpack.yml"
       ],
       "ignoredScaffolding": 0,
       "unread": 0,
-      "verdict": "NOTHING ABSENT (every gap reviewed)",
-      "kind": "MIRROR"
+      "verdict": "NOTHING ABSENT (1 gap reviewed and rejected as scaffolding; 2 paths that were absent when measured are present in every branch as of 2026-12-11)",
+      "kind": "MIRROR",
+      "absentSinceRestored": {
+        "archive/legacy-Pm/scripts/build_catalog.py": "found present in all nine branches on 2026-12-11 while auditing this record; the measurement that produced this row ran before it was restored, so it is recorded as since-restored rather than deleted from the arithmetic",
+        "archive/legacy-Pm/scripts/fetch_itunes_app.py": "same: present in all nine branches on 2026-12-11, absent when measured"
+      },
+      "absentReviewed": {
+        ".github/workflows/webpack.yml": {
+          "reviewedAs": "ignored-scaffolding",
+          "why": "the GitHub default 'NodeJS with Webpack' workflow: npm install && npx webpack on three Node versions. This project uses no webpack, so restoring it would add a CI job with nothing to build."
+        }
+      },
+      "absentReviewedOn": "2026-12-11",
+      "measuredOn": "2026-12-09"
     },
     {
       "repo": "shukrypeter102-arch/PM-COSMETICS-HUB",
@@ -381,5 +391,7 @@
       "verdict": "DIFFERENT PROJECT - not a mirror, its files were never ours",
       "kind": "DIFFERENT PROJECT"
     }
-  ]
+  ],
+  "observedAt": "2026-12-11T03:00:00Z",
+  "note": "The counts are a measurement from 2026-12-09: same 335 + differs 54 + relocated 77 + absent 3 = 469, the mirror's file count. docs/MIRROR-AUDIT-AR.md quotes a different run of the same comparison (410 / 53 / 6), which reconciles to the same 469 but is not this one. Neither set is overwritten by the other; the doc is not editable output of this file. What changed since is recorded, not recomputed: two of the three 'absent' paths are now present in all nine branches, and the third is reviewed here with the reason it is not wanted."
 }

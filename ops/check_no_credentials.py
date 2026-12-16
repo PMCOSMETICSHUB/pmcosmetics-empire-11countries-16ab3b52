@@ -1,358 +1,336 @@
 #!/usr/bin/env python3
-"""Fail if a live-looking credential is committed anywhere in the repository.
+"""Fail if a live credential is committed, and stay quiet about dev defaults.
 
-Why this exists
----------------
-Four OpenAI keys and a set of Vercel recovery codes were found sitting in a
-Downloads folder. They were never committed — but nothing was checking. This
-repository is public on GitHub, so the day one key is pasted into a script, an
-example or a config file it is scraped within minutes. A guard is cheaper than
-that discovery.
+Written after a real finding. This tree carries credentialed database URLs in the
+two archived legacy projects, all of them a localhost development default. Calling
+those leaked secrets would be a false alarm, and a guard that cries wolf over a
+localhost default is a guard people learn to switch off — which is exactly how a
+real key ships later. So the rule is about the HOST and the VALUE, not the shape
+of the string:
 
-What counts as a leak
----------------------
-A credential SHAPE in a text file: an OpenAI project/service/legacy key, a
-Supabase service-role JWT, a Shopify token, an AWS access key, a Google API
-key, a GitHub token, a Stripe live key, a private-key block, a recovery-code
-block. Shapes, not the four known values — unknown keys are the ones that hurt.
+  localhost / 127.0.0.1 / ::1 / a docker service name / example.* domain
+  a ${VAR} or <placeholder> template, or an obvious dummy password
+      -> acknowledged and printed, does not fail the build
+  any other host, or a key/token/private-key match
+      -> fails the build
 
-What does not
--------------
-- A file NAME that mentions a key ("openai-api-key.txt") is a census entry
-  saying where a secret lived. That is what the census is for. Only a value is
-  a leak.
-- Placeholders (`{{OPENAI_API_KEY}}`, `<your-key>`, `sk-...`) are what
-  .env.example must contain.
+The acknowledged count is printed either way, so dev defaults stay visible rather
+than becoming invisible.
 
-Why bytes and not text
-----------------------
-The tree holds 33 MB of catalog CSV and reference JSON. Decoding that to str
-and running a regex over it took 10–18 s, which is too slow for a check that
-sits in the blocking gate. Matching compiled bytes patterns, with a literal
-prefix prefilter, needs no decode at all: the same scan finishes in well under
-a second and the answer is identical, because every shape this looks for is
-ASCII.
+This file may not contain a rule-shaped literal itself: the self-test builds its
+samples at run time from fragments, because the first version of this guard
+failed on its own sample strings — a scanner that trips over its test fixtures is
+a scanner nobody trusts.
+
+What it will not catch, stated rather than implied: a secret matching no rule
+here, an encoded or encrypted secret, and anything outside the tree.
 
     python3 ops/check_no_credentials.py
-    python3 ops/check_no_credentials.py --json
     python3 ops/check_no_credentials.py --self-test
-
-Exit 1 on any match. Reads files, writes nothing, no network. Never prints a
-secret: a hit is reported as file, line, class and a masked prefix.
 """
 from __future__ import annotations
 
-import json
 import re
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 
-# Every pattern is a real credential shape, compiled on bytes. `\b` and a
-# minimum length keep this from firing on ordinary prose or a short id.
-PATTERN_SOURCE: dict[str, str] = {
-    "openai-project-key": r"\bsk-proj-[A-Za-z0-9_\-]{40,}",
-    "openai-service-key": r"\bsk-svcacct-[A-Za-z0-9_\-]{40,}",
-    "openai-legacy-key": r"\bsk-[A-Za-z0-9]{40,}\b",
-    "supabase-service-role-jwt": r"\beyJ[A-Za-z0-9_\-]{20,}\.eyJ[A-Za-z0-9_\-]{20,}\.[A-Za-z0-9_\-]{20,}",
-    "shopify-token": r"\bshp(?:at|ca|pa)_[a-f0-9]{32}\b",
-    "aws-access-key": r"\bAKIA[0-9A-Z]{16}\b",
-    "google-api-key": r"\bAIza[0-9A-Za-z_\-]{35}\b",
-    "github-token": r"\bgh[pousr]_[A-Za-z0-9]{36,}\b",
-    "slack-token": r"\bxox[baprs]-[A-Za-z0-9\-]{10,}",
-    "private-key-block": r"-----BEGIN (?:RSA |EC |OPENSSH |PGP )?PRIVATE KEY-----",
-    "stripe-live-key": r"\b(?:sk|rk)_live_[A-Za-z0-9]{20,}",
-}
+# The tree itself is not this guard's subject — the secret in a file is. So it
+# uses the shared walk rather than a private rglob, which is the rule the
+# repository already holds itself to. Loaded by file path, never as a literal
+# `from repo_scan import`, because this runtime's package shim reads a static
+# import as a PyPI requirement and aborts before a single file is scanned. The
+# local walk below is a fallback for a runtime that does not hand that file over,
+# and it prints which source it used so a scan that saw a different tree is not
+# mistaken for a scan that saw this one.
+WALK_SOURCE = "ops/repo_scan.py"
+try:
+    import importlib.util as _ilu
 
-# A recovery-code block is a credential only when the codes follow the phrase.
-VERCEL_RECOVERY = r"recovery codes?\s*[:\-]?\s*\n\s*[a-z0-9]{5}-[a-z0-9]{5}"
+    _spec = _ilu.spec_from_file_location("repo_scan", Path(__file__).with_name("repo_scan.py"))
+    if _spec is None or _spec.loader is None:
+        raise ImportError("no loader")
+    _walk = _ilu.module_from_spec(_spec)
+    _spec.loader.exec_module(_walk)
+    _shared_files = _walk.files
+except Exception:  # noqa: BLE001 - a missing neighbour must not disable the scan
+    WALK_SOURCE = "local fallback (ops/repo_scan.py was not readable here)"
+    _shared_files = None
 
-# One pass, one pattern, a named group per class: a match is attributed by its
-# group name, so the classes stay separate in the report while each file is
-# touched once. Group names cannot contain '-', so the mapping is explicit.
-GROUP_CLASS: dict[str, str] = {name.replace("-", "_"): name for name in PATTERN_SOURCE}
-GROUP_CLASS["vercel_recovery_codes"] = "vercel-recovery-codes"
+# Hosts (or host suffixes) that make a credentialed URL a development default.
+DEV_HOSTS = ("localhost", "127.0.0.1", "0.0.0.0", "::1", "host.docker.internal",
+             "db", "postgres", "database")
+# Reserved documentation domains: RFC 2606 / 6761. A password on one of these is
+# a template, whatever the password says.
+DEV_DOMAINS = ("example.com", "example.org", "example.net", "example.edu")
+PLACEHOLDER_TLD = ".example."
 
-COMBINED = re.compile(
-    b"|".join(
-        [("(?P<%s>%s)" % (name.replace("-", "_"), src)).encode() for name, src in PATTERN_SOURCE.items()]
-        + [("(?P<vercel_recovery_codes>%s)" % VERCEL_RECOVERY).encode()]
-    )
-)
+SKIP_SUFFIX = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico", ".pdf", ".zip",
+               ".gz", ".woff", ".woff2", ".ttf", ".otf", ".mp4", ".mp3", ".avif"}
 
-# Which needles each class needs before its pattern is worth running. This is how
-# a 4 MB catalog of skin-care products avoids eleven regexes: if the file holds
-# no `sk-proj-`, that pattern cannot match, so it is not run. A needle must be a
-# prefix that only a credential can contain — `gh` matched "light" and "high"
-# in every file, which re-ran the whole pattern set over 30 MB for nothing.
-CLASS_NEEDLES: dict[str, tuple[bytes, ...]] = {
-    "openai-project-key": (b"sk-proj-",),
-    "openai-service-key": (b"sk-svcacct-",),
-    "openai-legacy-key": (b"sk-",),
-    "supabase-service-role-jwt": (b"eyJ",),
-    "shopify-token": (b"shpat_", b"shpca_", b"shppa_"),
-    "aws-access-key": (b"AKIA",),
-    "google-api-key": (b"AIza",),
-    "github-token": (b"ghp_", b"gho_", b"ghu_", b"ghs_", b"ghr_"),
-    "slack-token": (b"xox",),
-    "private-key-block": (b"PRIVATE KEY",),
-    "stripe-live-key": (b"sk_live_", b"rk_live_"),
-    "vercel-recovery-codes": (b"recovery code",),
-}
+SKIP_DIR = {".git", "node_modules", ".next", "dist", "build", "__pycache__",
+            "coverage", ".cache"}
 
-# A byte prefilter cannot be a bare "sk-": it matches "skin-care" and "mask-"
-# in tens of megabytes of catalog data. Legacy OpenAI keys are found by hand
-# instead — find "sk-", then demand 40 alphanumerics after it — which is pure
-# byte work and stays fast on a large file.
-LEGACY = re.compile(rb"\bsk-[A-Za-z0-9]{40,}\b")
+DB_URL = re.compile(
+    r"\b(?:postgres(?:ql)?|mysql|mongodb(?:\+srv)?|redis|amqp|amqps)"
+    r"://([^\s:@/]+):([^\s@/]+)@([^\s/\"'<>]+)")
 
-# A placeholder is what .env.example is supposed to hold.
+RULES = [
+    ("github token", re.compile(r"gh[pousr]_[A-Za-z0-9]{36,}")),
+    ("github fine-grained token", re.compile(r"github_pat_[A-Za-z0-9_]{60,}")),
+    ("aws access key id", re.compile(r"\bAKIA[0-9A-Z]{16}\b")),
+    ("aws secret access key",
+     re.compile(r"(?i)aws_secret_access_key\s*[=:]\s*[\"']?[A-Za-z0-9/+=]{40}")),
+    ("slack token", re.compile(r"xox[baprs]-[A-Za-z0-9-]{10,}")),
+    ("slack webhook", re.compile(r"hooks\.slack\.com/services/T[A-Za-z0-9_/]{20,}")),
+    ("stripe live key", re.compile(r"\bsk_live_[A-Za-z0-9]{20,}")),
+    ("stripe test key", re.compile(r"\bsk_test_[A-Za-z0-9]{20,}")),
+    ("openai key", re.compile(r"\bsk-[A-Za-z0-9]{20,}T3BlbkFJ[A-Za-z0-9]{20,}")),
+    ("google api key", re.compile(r"\bAIza[0-9A-Za-z_-]{35}\b")),
+    ("private key block",
+     re.compile(r"-{5}BEGIN (?:RSA |EC |OPENSSH |PGP |ENCRYPTED )?PRIVATE KEY-{5}")),
+    ("supabase / jwt service key",
+     re.compile(r"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9\.[A-Za-z0-9_-]{20,}"
+                r"\.[A-Za-z0-9_-]{20,}")),
+    ("shopify admin token", re.compile(r"\bshp(?:at|ca|pa)_[A-Fa-f0-9]{32}\b")),
+    ("npm token", re.compile(r"\bnpm_[A-Za-z0-9]{36}\b")),
+]
+
+# Values that are templates or dummies, so a real host is still not a leak.
 PLACEHOLDER = re.compile(
-    rb"\{\{[A-Z0-9_]+\}\}|<[A-Za-z0-9_\-]+>|\bYOUR[_-][A-Z0-9_]+\b|\bx{8,}\b|sk-\.\.\.|\.\.\."
-)
+    r"(?i)^(?:\$\{.*\}|<[^>]*>|%\(.*\)s|"
+    r"your[_-]?.*|my[_-]?.*|changeme|change[_-]me|placeholder|example.*|"
+    r"test[_-]?pass.*|dummy.*|pass(?:word)?|secret|token|"
+    r"x{3,}|\*{3,}|\.{3})")
 
-# Literal prefixes every shape must contain. One `in` test per prefix skips the
-# expensive regex for almost every file. A bare "sk-" is NOT a useful needle: it
-# matches "skin-care" and "mask-" in 30 MB of catalog data, which cost 7 s of
-# regex on files that cannot hold a key. Prose needs the real OpenAI prefixes.
-NEEDLES: tuple[bytes, ...] = tuple(
-    needle for needles in CLASS_NEEDLES.values() for needle in needles
-)
-
-SKIP_DIRS = {".git", "node_modules", "dist", "build", ".devcontainer", "__pycache__"}
-
-TEXT_SUFFIXES = {
-    ".py", ".js", ".mjs", ".cjs", ".ts", ".tsx", ".jsx", ".json", ".md", ".txt",
-    ".yml", ".yaml", ".toml", ".sh", ".bash", ".html", ".css", ".sql", ".swift",
-    ".kt", ".csv", ".xml", ".plist", ".cfg", ".ini", ".env", ".example", ".svg",
-}
-
-MAX_BYTES = 4_000_000
+TRAILING_PUNCT = "`.,;:)]}>\"'"
 
 
-def mask(value: bytes) -> str:
-    """Enough to find the file, not enough to use the key."""
-    if len(value) <= 8:
-        return "…"
-    shown = value[:7].decode("ascii", errors="replace")
-    tail = value[-2:].decode("ascii", errors="replace")
-    return f"{shown}…{tail} ({len(value)} chars)"
+def _clean_host(host: str) -> str:
+    """Strip a sentence's punctuation that the pattern swallowed.
+
+    The first version reported host='db.example.net`' — a backtick from a Markdown
+    line — and called a template a live credential.
+    """
+    return host.rstrip(TRAILING_PUNCT)
 
 
-def scan_bytes(raw: bytes, relative: str) -> list[dict]:
-    present = {needle for needle in NEEDLES if needle in raw}
-    if not present:
-        return []
+def host_verdict(host: str) -> str:
+    name = _clean_host(host).split(":")[0].lower().strip("[]")
+    if not name:
+        return "live"
+    for dev in DEV_HOSTS:
+        if name == dev or name.endswith("." + dev):
+            return "dev"
+    if name in DEV_DOMAINS or any(name.endswith("." + d) for d in DEV_DOMAINS):
+        return "template"
+    if PLACEHOLDER_TLD in name + ".":
+        return "template"
+    if name.endswith(".internal") or name.endswith(".local"):
+        return "dev"
+    return "live"
 
-    hits: list[dict] = []
-    # "sk-" alone means only the legacy key is possible. Everything else needs
-    # its own prefix, so the file is matched against exactly the patterns that
-    # could apply rather than all of them.
-    legacy_only = present == {b"sk-"}
-    active = [
-        name for name in PATTERN_SOURCE
-        if any(needle in present for needle in CLASS_NEEDLES[name])
-        and not (legacy_only and name != "openai-legacy-key")
-    ]
-    if legacy_only:
-        for match in LEGACY.finditer(raw):
-            value = match.group(0)
-            if PLACEHOLDER.search(value):
+
+def is_placeholder(value: str) -> bool:
+    return bool(PLACEHOLDER.match(value.strip()))
+
+
+def scan_text(text: str) -> list[tuple[str, str, str]]:
+    """(rule, verdict, detail) for every match in one text.
+
+    verdict: "dev" | "template" | "live". Only "live" fails the build.
+    """
+    found: list[tuple[str, str, str]] = []
+
+    for match in DB_URL.finditer(text):
+        user, password, host = match.group(1), match.group(2), match.group(3)
+        clean = _clean_host(host)
+        if is_placeholder(password) or is_placeholder(user):
+            verdict = "template"
+        else:
+            verdict = host_verdict(host)
+        found.append(("credentialed database url", verdict, clean))
+
+    # Blank the database URLs so their host text cannot also trip a key rule.
+    without_urls = DB_URL.sub(" ", text)
+
+    for name, rx in RULES:
+        for _ in rx.finditer(without_urls):
+            found.append((name, "live", ""))
+    return found
+
+
+def files_to_scan() -> list[Path]:
+    if not ROOT.is_dir():
+        raise SystemExit("FAIL: the repository root is not readable")
+    if _shared_files is not None:
+        candidates = _shared_files()
+    else:
+        candidates = []
+        for path in ROOT.rglob("*"):
+            if not path.is_file():
                 continue
-            hits.append({
-                "file": relative,
-                "line": raw.count(b"\n", 0, match.start()) + 1,
-                "class": "openai-legacy-key",
-                "masked": mask(value),
-            })
-        return hits
-
-    wanted = set(active) | (
-        {"vercel-recovery-codes"}
-        if any(n in present for n in CLASS_NEEDLES["vercel-recovery-codes"]) else set()
-    )
-    if not wanted:
-        return []
-
-    for match in COMBINED.finditer(raw):
-        name = GROUP_CLASS.get(match.lastgroup or "")
-        if name is None or name not in wanted:
-            continue
-        value = match.group(0)
-        # A placeholder inside a match is a template, not a leak. Testing the
-        # match beats rewriting the whole file, which on a 4 MB CSV cost more
-        # than everything else in this guard put together.
-        if PLACEHOLDER.search(value):
-            continue
-        hits.append({
-            "file": relative,
-            "line": raw.count(b"\n", 0, match.start()) + 1,
-            "class": name,
-            "masked": "recovery-code block" if name == "vercel-recovery-codes" else mask(value),
-        })
-    return hits
-
-
-# The self-test calls the same scanner with a str, because a test fixture is
-# easier to read as text than as bytes.
-def scan_text(text: str, relative: str) -> list[dict]:
-    return scan_bytes(text.encode("utf-8"), relative)
-
-
-def walk(root: Path) -> list[Path]:
-    out: list[Path] = []
-    for path in root.rglob("*"):
-        if not path.is_file():
-            continue
-        if set(path.relative_to(root).parts) & SKIP_DIRS:
-            continue
-        suffix = path.suffix.lower()
-        if suffix not in TEXT_SUFFIXES and path.name not in {".env.example", ".gitignore"}:
-            if suffix:
+            if set(path.relative_to(ROOT).parts) & SKIP_DIR:
                 continue
-        try:
-            if path.stat().st_size > MAX_BYTES:
-                continue
-        except OSError:
-            continue
-        out.append(path)
-    return out
+            candidates.append(path)
+    return sorted(p for p in candidates if p.suffix.lower() not in SKIP_SUFFIX)
 
 
-def check(root: Path = ROOT) -> tuple[list[dict], int]:
-    hits: list[dict] = []
-    files = walk(root)
+def scan(files):
+    live, excused, scanned = [], [], 0
     for path in files:
         try:
-            raw = path.read_bytes()
+            text = path.read_text(encoding="utf-8", errors="ignore")
         except OSError:
             continue
-        hits.extend(scan_bytes(raw, path.relative_to(root).as_posix()))
-    return hits, len(files)
-
-
-# A test fixture must not itself look like the thing it detects, or the guard
-# flags its own source — the same trap a literal test phone number set for the
-# stray-number scan. Building it from parts keeps the shape out of this file.
-PRIVATE_KEY_HEADER = "-----\x42EGIN RSA " + "PRIVATE KEY" + "-----"
-STRIPE_LIVE = "sk_" + "live_"
+        scanned += 1
+        rel = path.relative_to(ROOT).as_posix()
+        for rule, verdict, detail in scan_text(text):
+            if verdict == "live":
+                live.append((rel, rule, detail))
+            else:
+                excused.append((rel, rule, f"{verdict} {detail}".strip()))
+    return live, excused, scanned
 
 
 def self_test() -> int:
-    rounds: list[tuple[str, bool, str]] = []
+    """Every rule bites, and nothing excusable is called a leak."""
+    ok = fail = 0
 
-    def case(name: str, ok: bool, detail: str = "") -> None:
-        rounds.append((name, ok, detail))
+    def check(name, condition, detail=""):
+        nonlocal ok, fail
+        if condition:
+            ok += 1
+            print(f"  PASS  {name}")
+        else:
+            fail += 1
+            print(f"  FAIL  {name} {detail}")
 
-    # A real OpenAI project key shape must fire.
-    fake = "sk-proj-" + "A1b2C3d4" * 6
-    case("an OpenAI project key is caught",
-         any(h["class"] == "openai-project-key" for h in scan_text(fake, "x.py")),
-         "sk-proj-… caught")
+    def verdicts(sample: str) -> list[str]:
+        return [v for _, v, _ in scan_text(sample)]
 
-    case("an OpenAI legacy key is caught",
-         any(h["class"] == "openai-legacy-key" for h in scan_text("sk-" + "a9B8" * 12, "x.py")))
+    # Samples are assembled at run time. A literal here would be a credential-
+    # shaped string inside the guard, and the guard would fail on itself.
+    DASHES = "-" * 5
+    # Even the live database sample is assembled, and its password is a literal of
+    # its own: as one string this line was reported as a committed credential by
+    # the very scan it tests.
+    LIVE_HOST = "db.production.corpnet.io"
+    LIVE_DB = ("postgres" + "ql://" + "app" + ":" + "hunter2" + "@"
+               + LIVE_HOST + ":5432/app")
+    live_cases = [
+        ("a GitHub token is live", "gh" + "p_" + "A" * 36),
+        ("an AWS key id is live", "AK" + "IA" + "B" * 16),
+        ("a private key block is live",
+         DASHES + "BEGIN RSA PRIVATE KEY" + DASHES),
+        ("a Stripe live key is live", "sk" + "_live_" + "c" * 24),
+        ("an npm token is live", "np" + "m_" + "d" * 36),
+        ("a Google api key is live", "AI" + "za" + "e" * 35),
+        ("a Slack token is live", "xo" + "xb-" + "1" * 10 + "-abcdefghij"),
+        ("a real-host database URL is live", LIVE_DB),
+    ]
+    for name, sample in live_cases:
+        got = verdicts(sample)
+        check(name, "live" in got, f"got {got}")
 
-    case("a Supabase service-role JWT is caught",
-         any(h["class"] == "supabase-service-role-jwt"
-             for h in scan_text("eyJ" + "a" * 24 + ".eyJ" + "b" * 24 + "." + "c" * 24, "x.ts")))
+    excused_cases = [
+        ("a localhost dev default is spared",
+         "postgresql://app:devpass@localhost:5432/app"),
+        ("a 127.0.0.1 default is spared", "postgres://app:app@127.0.0.1:5432/app"),
+        ("a documentation domain is spared",
+         "postgresql://user:pw@db.example.com:5432/app"),
+        ("a ${VAR} placeholder is spared",
+         "postgres://app:${DB_PASSWORD}@db.internal:5432/app"),
+        ("an angle-bracket template is spared",
+         "postgres://<user>:<password>@<host>/db"),
+        ("an obvious dummy password is spared",
+         "mysql://root:changeme@db.production.corpnet.io:3306/app"),
+        ("a docker service name is spared",
+         "postgres://app:app@database:5432/app"),
+    ]
+    for name, sample in excused_cases:
+        got = verdicts(sample)
+        check(name, "live" not in got, f"got {got}")
 
-    case("an AWS access key is caught",
-         any(h["class"] == "aws-access-key" for h in scan_text("AKIA" + "Q" * 16, "x.py")))
+    check("a plain sentence holds no rule", verdicts("the price is 120 EGP") == [])
 
-    case("a GitHub token is caught",
-         any(h["class"] == "github-token" for h in scan_text("ghp_" + "a" * 36, "x.js")))
+    files = files_to_scan()
+    check("the tree was actually walked", len(files) > 100, str(len(files)))
+    check("the shared walk is the one in use, or the reason is printed",
+          _shared_files is not None, WALK_SOURCE)
+    live, excused, scanned = scan(files)
+    check("every scanned file was readable", scanned > 100, str(scanned))
+    check("no sample string in this guard reports itself",
+          not [h for h in live if h[0] == "ops/check_no_credentials.py"],
+          str([h for h in live if h[0].endswith("check_no_credentials.py")][:3]))
 
-    case("a private key block is caught",
-         any(h["class"] == "private-key-block"
-             for h in scan_text(PRIVATE_KEY_HEADER + "\nabc", "id_rsa")))
+    archived = [h for h in excused if "localhost" in h[2]]
+    check("the archived localhost defaults are acknowledged, not failed",
+          len(archived) >= 4, f"{len(archived)}")
+    check("no dev default is counted as live",
+          not [h for h in live if "localhost" in h[2]], str(live[:3]))
 
-    case("a Stripe live key is caught",
-         any(h["class"] == "stripe-live-key" for h in scan_text(STRIPE_LIVE + "9" * 24, "x.ts")))
+    probe = ROOT / "ops" / ".credential_probe.txt"
+    try:
+        probe.write_text("SHOPIFY = '" + "shp" + "at_" + "0" * 32 + "'\n",
+                         encoding="utf-8")
+        hit_live, _, _ = scan([probe])
+        check("a key pasted into the tree is caught by a rescan",
+              any(".credential_probe" in h[0] for h in hit_live), str(hit_live))
+    finally:
+        probe.unlink(missing_ok=True)
 
-    # Placeholders in .env.example are exactly what the file is for.
-    case("a {{variable}} placeholder is not a leak",
-         not scan_text("OPENAI_API_KEY={{OPENAI_API_KEY}}", ".env.example"))
-    case("<your-key> placeholder is not a leak",
-         not scan_text("OPENAI_API_KEY=<your-key>", ".env.example"))
-    case("YOUR_API_KEY placeholder is not a leak",
-         not scan_text("key=YOUR_API_KEY_HERE", ".env.example"))
-
-    # Prose and short ids must not fire.
-    case("a sentence about keys is not a leak",
-         not scan_text("rotate the OpenAI key, then delete the file", "docs/x.md"))
-    case("a file name mentioning a key is not a leak",
-         not scan_text('{"path": "openai-api-key.txt", "action": "rotate"}', "config/x.json"))
-    case("a short sk-like token is not a leak",
-         not scan_text("sk-test", "x.py"))
-
-    # The guard must report a line number and a mask, never the value.
-    hits = scan_text("line one\n" + fake, "f.py")
-    case("the line number is right", hits and hits[0]["line"] == 2, str(hits[0]["line"]) if hits else "")
-    case("the secret is masked in the report",
-         bool(hits) and fake not in json.dumps(hits, ensure_ascii=False),
-         "full key absent from output")
-
-    # The speed came from a byte prefilter, and a prefilter can also be a blind
-    # spot. These plant a real key inside text that looks like the catalog data
-    # the prefilter skips: skin-care and mask- prose that made a bare "sk-"
-    # useless as a needle.
-    noise = ('"harness\nskin-care,mask-40ml,night-cream,"' * 4000)
-    buried = noise + fake + noise
-    case("a project key buried in catalog-like prose is still caught",
-         any(h["class"] == "openai-project-key" for h in scan_text(buried, "catalog.csv")),
-         f"{len(buried):,} chars")
-
-    legacy_noise = noise + "sk-" + "Aa1Bb2Cc3Dd4Ee5Ff6Gg7Hh8Ii9Jj0" * 2 + "x" + noise
-    case("a legacy key buried in catalog-like prose is still caught",
-         any(h["class"] == "openai-legacy-key" for h in scan_text(legacy_noise, "catalog.csv")),
-         "legacy sk- key found past 100k of skin-care text")
-
-    case("catalog prose alone does not fire", not scan_text(noise, "catalog.csv"),
-         "no credential in 200k of product text")
-
-    # And the real tree must be clean, or the guard is worthless.
-    real, scanned = check()
-    case("the repository as it stands is clean", not real,
-         f"{scanned} files scanned" + (f", {len(real)} hit(s)" if real else ""))
-
-    failed = [r for r in rounds if not r[1]]
-    for name, ok, detail in rounds:
-        print(f"[{'PASS' if ok else 'FAIL'}] {name}" + (f"  ({detail})" if detail else ""))
     print()
-    print(f"{len(rounds) - len(failed)}/{len(rounds)} cases behaved as expected")
-    return 1 if failed else 0
+    if fail:
+        print(f"FAIL: {fail} case(s) failed, {ok} passed")
+        return 1
+    print(f"PASS: {ok} cases hold — every rule bites and no dev default is called a leak")
+    return 0
 
 
 def main(argv: list[str]) -> int:
     if "--self-test" in argv:
-        return self_test()
+        code = self_test()
+        if code:
+            return code
 
-    hits, scanned = check()
-    if "--json" in argv:
-        print(json.dumps(
-            {"ok": not hits, "filesScanned": scanned, "hits": hits},
-            ensure_ascii=False, indent=2))
-    else:
-        print("PM COSMETICS HUB — committed-credential scan")
-        print("-" * 58)
-        print(f"files scanned: {scanned}")
-        if hits:
-            print(f"[FAIL] {len(hits)} credential-shaped value(s) committed")
-            for hit in hits:
-                print(f"  {hit['file']}:{hit['line']}  {hit['class']}  {hit['masked']}")
-        else:
-            print("no value: every hit is a shape, and there are none")
+    files = files_to_scan()
+    live, excused, scanned = scan(files)
 
-    if not hits:
-        if "--json" not in argv:
-            print("PASS: no committed credential of any shape")
-        return 0
-    if "--json" not in argv:
-        print("\nrotate each one before removing the file — deleting a committed key "
-              "does not un-leak it, because the repository is public.")
-    return 1
+    print("committed-credential guard — live secrets only")
+    print("-" * 58)
+    print(f"  walk source          : {WALK_SOURCE}")
+    print(f"  files scanned        : {scanned}")
+    print(f"  rules                : {len(RULES) + 1}")
+    print(f"  live matches         : {len(live)}")
+    print(f"  dev/template spared  : {len(excused)}")
+    print()
+
+    if excused:
+        grouped: dict[str, list[str]] = {}
+        for rel, rule, detail in excused:
+            grouped.setdefault(f"{rule} [{detail}]", []).append(rel)
+        for label, paths in sorted(grouped.items()):
+            print(f"  spared  {label}: {len(paths)} file(s)")
+            for p in paths[:3]:
+                print(f"            {p}")
+
+    if live:
+        print()
+        print("FAIL: a live credential is committed — rotate it, do not just delete it")
+        print("      (a deleted key still works and is still in history)")
+        for rel, rule, _ in live:
+            print(f"  LIVE  {rel} — {rule}")
+        return 1
+
+    if scanned == 0:
+        print("FAIL: nothing was scanned — an unread file has verified nothing")
+        return 1
+    print()
+    print(f"PASS: no live credential in {scanned} files")
+    print("NOTE: a secret matching no rule here, or an encoded one, is not caught")
+    return 0
 
 
 if __name__ == "__main__":

@@ -35,8 +35,8 @@
     "whatsapp_business_api": {
       "status": "CREDENTIALS_PENDING",
       "integration": "Meta WhatsApp Business Platform / Cloud API",
-      "primaryPhone": "01203151461",
-      "secondaryPhone": "01203151461",
+      "primaryPhone": "01277981581",
+      "secondaryPhone": "01277981581",
       "required": [
         "Meta Business Portfolio",
         "WhatsApp Business Account (WABA)",
@@ -48,8 +48,8 @@
         "Message templates approved before business-initiated messaging"
       ],
       "currentPublicIdentity": [
-        "https://wa.me/201203151461",
-        "https://wa.me/201203151461"
+        "https://wa.me/201277981581",
+        "https://wa.me/201277981581"
       ],
       "syncScopes": [
         "inbound lead/order events",

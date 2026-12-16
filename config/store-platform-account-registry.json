@@ -4,7 +4,7 @@
   "verifiedBy": "ops/check_config_consistency.py",
   "canonicalBrand": "PM COSMETICS HUB",
   "routingPolicy": {
-    "allPhonesAndWhatsAppTo": "01203151461",
+    "allPhonesAndWhatsAppTo": "01277981581",
     "allMessagesAndOrdersTo": "shukrypeter79@gmail.com",
     "note": "Registered accounts above are identity records and are not routing targets."
   },
@@ -16,7 +16,8 @@
       "shukrypeter102@gmail.com"
     ],
     "backupEmails": [
-      "shukrypeter72@gmail.com"
+      "shukrypeter72@gmail.com",
+      "petershukry67@gmail.com"
     ],
     "notionWorkspaceMembersVerified": true,
     "notionVerifiedEmails": [
@@ -33,7 +34,12 @@
       "status": "active_verified",
       "verifiedAt": "2026-12-08",
       "verifiedBy": "ops/check_network_paths.py",
-      "accountEmail": "shukrypeter79@gmail.com"
+      "accountEmail": "shukrypeter79@gmail.com",
+      "adminEmails": [
+        "shukrypeter79@gmail.com",
+        "shukrypeter102@gmail.com"
+      ],
+      "adminNote": "Both addresses hold admin on the organisation. The working token belongs to shukrypeter79-max and commit authorship names shukrypeter102-arch. accountEmail keeps the primary identity so nothing downstream re-reads the field as a single owner."
     },
     "railway": {
       "project": "PM COSMETICS HUB Production",
@@ -59,14 +65,14 @@
   },
   "messaging": {
     "whatsapp_primary": {
-      "number": "01203151461",
+      "number": "01277981581",
       "ownerEmail": "shukrypeter79@gmail.com",
-      "catalogUrl": "https://wa.me/201203151461",
+      "catalogUrl": "https://wa.me/201277981581",
       "identityLinkStatus": "owner_declared_linked",
       "apiVerificationStatus": "not_independently_verified"
     },
     "whatsapp_secondary": {
-      "number": "01203151461",
+      "number": "01277981581",
       "identityLinkStatus": "owner_declared_linked"
     }
   },
@@ -131,7 +137,7 @@
     "google_business_profile": {
       "status": "connected_live_unverified",
       "name": "P.M Cosmetics HUB",
-      "primaryPhone": "01203151461"
+      "primaryPhone": "01277981581"
     }
   },
   "catalogSync": {

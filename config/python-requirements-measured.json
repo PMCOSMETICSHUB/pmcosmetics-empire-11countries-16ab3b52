@@ -1,0 +1,15 @@
+{
+  "scanned": 26,
+  "unreadable": [],
+  "thirdParty": {
+    "yaml": [
+      "ops/audit_session_claims.py",
+      "ops/break_even_cost.py",
+      "ops/check_config_consistency.py",
+      "ops/check_cost_below_market.py"
+    ]
+  },
+  "packages": [
+    "PyYAML"
+  ]
+}

@@ -69,7 +69,6 @@ def main() -> int:
         ("supplier", "invoice", "invoice_date"),
         ("supplier", "invoice", "invoice_file"),
         ("inventory", "stock_report", "file"),
-        ("images", "primary_image", "sha256"),
         ("pricing", "approved_price_egp"),
     ]
     for path in must_be_null:
@@ -86,6 +85,27 @@ def main() -> int:
         elif node is not None:
             problems.append(f"{'.'.join(path)} must be null (no evidence exists) but is {node!r}")
     print(f"null-policy: {len(must_be_null)} unevidenced fields checked")
+
+    # The official brand image IS evidenced: the file is in the repository and
+    # its bytes hash to the recorded sha256. The null-policy no longer applies
+    # to it, so it is verified instead of being required to be absent.
+    image = (record.get("images") or {}).get("primary_image") or {}
+    sha = image.get("sha256")
+    if sha:
+        import hashlib
+        rel = image.get("local_file") or ""
+        p = ROOT / rel
+        if not rel or not p.is_file():
+            problems.append(f"images.primary_image.local_file {rel!r} is missing")
+        else:
+            data = p.read_bytes()
+            got = hashlib.sha256(data).hexdigest()
+            if got != sha:
+                problems.append(f"images.primary_image.sha256 does not match {rel}: recorded {sha}, file is {got}")
+            else:
+                print(f"image: {rel} matches sha256 {sha[:12]}… ({len(data)} bytes)")
+    else:
+        print("image: no sha256 recorded — null-policy")
 
     # Price honesty: both observed prices must be below cost, and we must say so.
     pricing = record.get("pricing") or {}

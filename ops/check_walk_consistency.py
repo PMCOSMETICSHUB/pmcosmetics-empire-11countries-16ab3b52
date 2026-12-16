@@ -112,6 +112,18 @@ DECLARED: dict[str, str] = {
     "ops/repair_logo_hash.py":
         "Repairs the recorded logo hash wherever it is quoted, including docs/; it "
         "must not share a walk that could skip the file holding the stale hash.",
+    "ops/scan_stray_numbers.py":
+        "The stray-number scan must read every file a customer can reach, archive/ "
+        "included: a retired phone number hidden in an archived page is still a "
+        "leaked number, so it cannot share a walk that skips those directories.",
+    "scripts/scan_numbers.py":
+        "Same number sweep, shipped as a standalone script so it runs without ops/ "
+        "on the path; it walks the whole tree on purpose for the same reason as "
+        "ops/scan_stray_numbers.py.",
+    "ops/scan_dep_usage.py":
+        "Measures dependency usage across the whole tree including archive/ and "
+        "installed caches, so a package only referenced by an archived script is "
+        "still counted as used.",
 }
 
 FULL_TREE = (

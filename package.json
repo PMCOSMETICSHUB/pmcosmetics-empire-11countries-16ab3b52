@@ -78,7 +78,7 @@
     "shopify-api": "^0.2.3",
     "stripe": "^14.0.0",
     "winston": "^3.11.0",
-    "zod": "^3.22.4",
+    "zod": "^4.6.6",
     "express-rate-limit": "^8.7.0"
   },
   "devDependencies": {

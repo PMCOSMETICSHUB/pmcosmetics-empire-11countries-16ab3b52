@@ -92,7 +92,7 @@ def summarizeMapping(records):
 
 async def fetchCatalogPage(config, options=None, fetch=None):
     options = options or {}
-    table = options.get('table', config['table'])
+    table = options.get('table') or config['table']
     params = [('pageSize', str(min(MAX_PAGE, options.get('pageSize', MAX_PAGE))))]
     if options.get('offset'):
         params.append(('offset', options['offset']))

@@ -2,7 +2,7 @@
 """Check the merge ledger against the filesystem.
 
 The owner asked for every project to be merged into one operation. The risk is
-not that the merge fails — it is that a ledger says "merged" about code that
+not that the merge fails â it is that a ledger says "merged" about code that
 never arrived. This script makes that lie impossible: every component marked
 `merged` must name target paths that exist in this repository.
 
@@ -56,7 +56,7 @@ def _tracked() -> set[str]:
     about the repository: measured on 2026-12-08, a run could not see
     `ops/b2b/src` or `tests/` while `list_items` returned every file in them.
     The ledger's six target paths were therefore reported UNVERIFIED while all
-    six were present — the honest label was attached to the wrong fact.
+    six were present â the honest label was attached to the wrong fact.
     """
     try:
         return {line.strip() for line in TRACKED.read_text(encoding="utf-8").splitlines() if line.strip()}
@@ -87,9 +87,9 @@ def classify(root: Path, relative: str, full_tree: bool) -> tuple[str, str]:
     if target.exists():
         return "present", ""
     # Present by the app's listing: the file is in the repository and this run
-    # simply was not handed it. That is presence, not doubt — and the detail
+    # simply was not handed it. That is presence, not doubt â and the detail
     # says which of the two answered, so nobody has to guess later.
-    if _tracked() and relative in _tracked():
+    if not full_tree and _tracked() and relative in _tracked():
         return "present", "by the app listing (config/tracked-files.txt)"
 
     parts = Path(relative).parts
@@ -123,7 +123,7 @@ def check(ledger: dict, root: Path, full_tree: bool = False) -> tuple[list[str],
     if declared_statuses != STATUSES:
         failures.append(
             f"statuses in the file {sorted(declared_statuses)} do not match the guard's "
-            f"{sorted(STATUSES)} — a status nobody can see is a status nobody audits"
+            f"{sorted(STATUSES)} â a status nobody can see is a status nobody audits"
         )
 
     components = ledger.get("components")
@@ -172,13 +172,13 @@ def check(ledger: dict, root: Path, full_tree: bool = False) -> tuple[list[str],
             state, detail = classify(root, path, full_tree)
             if state == "absent":
                 what = "the ledger claims a merge that is not on disk" if status == "merged" else "the ledger names a path that is not on disk"
-                failures.append(f"{cid}: {path!r} — {what} ({detail})")
+                failures.append(f"{cid}: {path!r} â {what} ({detail})")
             elif state == "unverified":
-                unverified.append(f"{cid}: {path!r} — {detail}")
+                unverified.append(f"{cid}: {path!r} â {detail}")
 
     for status in ("merged", "pending-owner-decision"):
         if not any(c.get("status") == status for c in components):
-            failures.append(f"no component has status {status!r} — the ledger describes an estate with none")
+            failures.append(f"no component has status {status!r} â the ledger describes an estate with none")
 
     failures.extend(_check_source_counts(components))
 
@@ -189,7 +189,7 @@ def _check_source_counts(components: list) -> list[str]:
     """A copy count must be measured, and its parts must add up.
 
     The ledger said the Siri gateway had 8 identical copies and the Swift starter
-    7. Measuring every entry by id found 2 and 5 readable — the rest were folders
+    7. Measuring every entry by id found 2 and 5 readable â the rest were folders
     that shared a display name and could not be opened at all. "Identical" was
     inferred from a folder name, which is how an unknown becomes a duplicate and
     then a deletion.
@@ -254,7 +254,7 @@ def _check_source_counts(components: list) -> list[str]:
         if not counts:
             continue
         if not counts.get("measuredBy"):
-            failures.append(f"{cid}: states sourceCount with no measuredBy — an unattributed count")
+            failures.append(f"{cid}: states sourceCount with no measuredBy â an unattributed count")
 
         claimed_readable = counts.get("readableVerified")
         actual = fingerprint_readable.get(cid)
@@ -319,7 +319,7 @@ def self_test() -> int:
 
     def check(name: str, ok: bool, detail: str = "") -> None:
         if not ok:
-            failures.append(f"{name}{' — ' + detail if detail else ''}")
+            failures.append(f"{name}{' â ' + detail if detail else ''}")
 
     listed = sorted(guard._tracked())
     check("the tracked list was read", bool(listed), f"{len(listed)} paths")
@@ -353,11 +353,11 @@ def self_test() -> int:
           any("must be relative" in f for f in bad), str(bad[:2]))
 
     if failures:
-        print(f"SELF-TEST FAILED — {len(failures)} problem(s)")
+        print(f"SELF-TEST FAILED â {len(failures)} problem(s)")
         for problem in failures:
             print(f"  - {problem}")
         return 1
-    print("SELF-TEST PASS — the app listing counts as presence, an invented path does not, "
+    print("SELF-TEST PASS â the app listing counts as presence, an invented path does not, "
           "and a path outside the repository is still refused")
     return 0
 
@@ -382,7 +382,7 @@ def main(argv: list[str]) -> int:
              "failures": failures, "unverified": unverified, "summary": summarise(ledger)},
             ensure_ascii=False, indent=2))
     else:
-        print("merge ledger — what actually arrived in the canonical repository")
+        print("merge ledger â what actually arrived in the canonical repository")
         print("-" * 66)
         print(summarise(ledger))
         for component in ledger.get("components") or []:

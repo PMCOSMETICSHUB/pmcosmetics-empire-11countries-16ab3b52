@@ -1,9 +1,9 @@
 {
   "brandName": "PM COSMETICS HUB",
   "logo": "/pmcosmetics-logo.svg",
-  "primaryPhone": "01203151461",
-  "primaryWa": "https://wa.me/201203151461",
-  "whatsappCatalog": "https://wa.me/201203151461",
+  "primaryPhone": "01277981581",
+  "primaryWa": "https://wa.me/201277981581",
+  "whatsappCatalog": "https://wa.me/201277981581",
   "sourceBranch": "ref/alfouad-cosmetics-catalog-2026-10-02",
   "sourceRepo": "PMCOSMETICSHUB/pmcosmetics-empire-11countries-16ab3b52",
   "uniqueProducts": 3218,
@@ -47,6 +47,6 @@
       "rows": 53
     }
   ],
-  "secondaryPhone": "01203151461",
-  "secondaryWa": "https://wa.me/201203151461"
+  "secondaryPhone": "01277981581",
+  "secondaryWa": "https://wa.me/201277981581"
 }

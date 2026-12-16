@@ -166,7 +166,7 @@
 ## 📞 الدعم والمساعدة
 
 - **البريد الإلكتروني:** shukrypeter79@gmail.com
-- **WhatsApp:** Business Channel (+201203151461)
+- **WhatsApp:** Business Channel (+201277981581)
 - **Instagram:** @pm_cosmetics1
 - **الموقع:** https://pmcosmetics.github.io/pmcosmetics-empire-11countries
 

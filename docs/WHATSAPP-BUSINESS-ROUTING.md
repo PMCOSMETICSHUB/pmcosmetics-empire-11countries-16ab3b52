@@ -3,17 +3,21 @@
 ## Canonical customer contact
 
 - **Only WhatsApp number for orders, enquiries, catalog and every customer CTA:**
-  `01203151461` → https://wa.me/201203151461
-- **Master controlling number:** `01203151461` → https://wa.me/201203151461 — controls calls, WhatsApp, catalog, orders, marketplaces and invoices. Defined once in `masterController` (`config/brand-identity.json`).
-- The catalog link is https://wa.me/201203151461 (no separate catalog account).
-- `01055655649`, `01270677739`, `01211549000`, `01205363249`, `01213190660` are
-  retired (`numberAliases` in `config/brand-identity.json`) and must not appear in
-  any customer-facing route.
+  `01277981581` → https://wa.me/201277981581
+- **Master controlling number:** `01277981581` → https://wa.me/201277981581 — controls calls, WhatsApp, catalog, orders, marketplaces and invoices. Defined once in `masterController` (`config/brand-identity.json`).
+- The catalog link is https://wa.me/201055655649 — the catalog WhatsApp line, declared in `policy.whatsappCatalog`. It is WhatsApp-only and never takes calls.
+- `01203151461` was the master until 2026-12-11. It stays live as an approved
+  contact and folds into the new master as an alias, because it is printed on
+  existing packaging. It carries no order, invoice, packaging or catalog route.
+- `01270677739`, `01211549000`, `01205363249`, `01213190660` are retired
+  (`numberAliases` in `config/brand-identity.json`) and must not appear in any
+  customer-facing route. `01055655649` is **not** retired — see the catalog line above.
 
 ## Verification status
 
-- The owner confirmed `01203151461` as the official PM COSMETICS HUB WhatsApp number,
-  and on 2026-11-18 confirmed it as the **only** number.
+- The owner confirmed `01277981581` as the official PM COSMETICS HUB WhatsApp number,
+  and on 2026-12-11 confirmed it as the master controlling number, replacing
+  `01203151461`.
 - Meta Business Manager / WABA ownership, Cloud API phone-number ID, access token,
   webhook verification, and production message delivery remain **not independently
   verified**.
@@ -25,7 +29,7 @@
 ## Routing policy
 
 - All website, product, market, marketplace and business-profile enquiry/order CTAs
-  use `01203151461` / https://wa.me/201203151461 — there is no secondary CTA.
+  use `01277981581` / https://wa.me/201277981581 — there is no secondary CTA.
 - Do not initiate outbound campaigns without approved templates, consent, and current
   WhatsApp Business policy compliance.
 

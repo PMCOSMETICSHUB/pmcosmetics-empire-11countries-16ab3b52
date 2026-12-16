@@ -35,7 +35,7 @@ This branch contains six category files with **3,479 category rows** and dedupli
 - No Shopify publication or inventory changes were made by creating these files.
 
 ## Brand/contact reference
-PM COSMETICS HUB • WhatsApp +20 120 315 1461 • Contact +20 120 315 1461 • WhatsApp: https://wa.me/201203151461 • Catalog: https://wa.me/201203151461 • Instagram: https://instagram.com/pm_cosmetics1
+PM COSMETICS HUB • WhatsApp +20 120 315 1461 • Contact +20 120 315 1461 • WhatsApp: https://wa.me/201277981581 • Catalog: https://wa.me/201277981581 • Instagram: https://instagram.com/pm_cosmetics1
 
 ## Source links
 - Source branch: https://github.com/Pmcosmetics/pmcosmetics-empire-11countries/tree/ref/alfouad-cosmetics-catalog-2026-10-02/data/references/alfouad-cosmetics-catalog/categories

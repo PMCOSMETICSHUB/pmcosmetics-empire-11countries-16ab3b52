@@ -1,10 +1,14 @@
 #!/usr/bin/env python3
 """Single-number audit for config/.
 
-Fails if any routing field (phone, WhatsApp, catalog link) holds a number other
-than the approved 01203151461 / 201203151461. Only the explicit retired /
-alias / legacy keys in config/brand-identity.json may still carry an old number,
-because they exist to document the retirement.
+Fails if any routing field (phone, WhatsApp, catalog link) holds a number that is
+not in policy.approvedNumbers. Only the explicit retired / alias / legacy keys in
+config/brand-identity.json may still carry an old number, because they exist to
+document the retirement.
+
+The approved set is never restated here: an audit that hardcodes the number it is
+auditing certifies its own copy, and fails the day the owner changes the number
+correctly. It is read from config/brand-identity.json.
 
 Usage: python scripts/audit_config_numbers.py
 """
@@ -17,8 +21,6 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 CONFIG = ROOT / "config"
-
-APPROVED = {"01203151461", "201203151461", "+201203151461", "1203151461"}
 PHONE = re.compile(r"(?<!\d)(?:\+?20|0)?1[0125]\d{8}(?!\d)")
 
 
@@ -37,6 +39,11 @@ def _approved_set() -> set[str]:
     return out
 
 
+def _master_local() -> str:
+    brand = json.loads((ROOT / "config/brand-identity.json").read_text(encoding="utf-8"))
+    return brand["masterController"]["number"]
+
+
 APPROVED = _approved_set()
 
 # Keys allowed to mention a retired number (documentation of the retirement).
@@ -51,6 +58,13 @@ ALLOWED_FILES = {"account-review-2026-10-14.md"}
 # wrong subject — so the file is exempt BY NAME and the exemption is written down
 # here rather than the identifier being renamed out of the way.
 PATH_LISTS = {"tracked-files.txt"}
+
+# Declares other people's numbers, each with the basis it rests on, so
+# ops/check_merchant_pii.py can name them THIRD-PARTY rather than silently
+# clearing them. It is not a routing table: this audit asks whether a ROUTE is
+# unapproved, and the guard that reads the file refuses any entry with no basis
+# and reports every use on every run.
+THIRD_PARTY_DECLARATIONS = {"pii-declared-third-party.json"}
 
 # A wa.me short link carries no digits, so the only way to record where it goes
 # is to write the number it actually resolves to. brand-identity.json keeps those
@@ -81,6 +95,11 @@ def main() -> int:
         if not file.is_file():
             continue
         relative = file.relative_to(CONFIG).as_posix()
+        # Checked before the suffix branches, because this file is .json and an
+        # elif under the JSON branch would never be reached for it. The first
+        # version of this exemption sat there and changed nothing at all.
+        if relative in THIRD_PARTY_DECLARATIONS:
+            continue
         text = file.read_text(encoding="utf-8", errors="ignore")
         if file.suffix == ".json":
             try:
@@ -101,7 +120,8 @@ def main() -> int:
             print(f"  {path} ({key}) -> {value}")
         return 1
 
-    print("PASS: every routing number in config/ is 01203151461 / 201203151461")
+    print(f"PASS: every routing number in config/ is an approved number "
+          f"(master {_master_local()})")
     return 0
 
 

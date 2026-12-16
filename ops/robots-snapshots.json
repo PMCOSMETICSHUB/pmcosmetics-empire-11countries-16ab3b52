@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "generatedBy": "written by hand on 2026-12-11 from live robots.txt bodies; enforced by ops/check_storefront_robots.py",
+  "whatThisFileIs": "The robots.txt rules of every host that serves a storefront the estate publishes an address on, recorded verbatim as fetched, so the crawlability of those addresses can be checked offline and on every CI run. A guard that fetched robots.txt on each run would be a network test wearing a crawlability guard's name: it would fail when a GitHub runner cannot reach the host, and it would pass a regression that only appears after a deploy.",
+  "howToRefresh": "Re-fetch each sourceUrl, replace body with what the host actually serves, set fetchedAt and maxAgeDays. The guard prints a NOTE when a snapshot is older than maxAgeDays; it does not fail, because a stale snapshot still describes a real block better than no check at all.",
+  "snapshots": [
+    {
+      "host": "take.app",
+      "sourceUrl": "https://take.app/robots.txt",
+      "fetchedAt": "2026-12-11",
+      "httpStatus": 200,
+      "maxAgeDays": 90,
+      "why": "The live ordering store. /ar/ is disallowed here, which is exactly why the storefront URL was moved off the /ar/ prefix on 2026-12-08.",
+      "body": "User-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /orders/\nDisallow: /id/\nDisallow: /es/\nDisallow: /fr/\nDisallow: /it/\nDisallow: /zh-TW/\nDisallow: /zh-CN/\nDisallow: /ar/\nDisallow: /pt/\nDisallow: /de/\nDisallow: /ru/\nDisallow: /ro/\nDisallow: /ko/\nDisallow: /ja/\nDisallow: /ms/\nDisallow: /he/\nDisallow: /tr/\n"
+    },
+    {
+      "host": "pmcosmetics-lgdc2mrf.myshopify.com",
+      "sourceUrl": "https://pmcosmetics-lgdc2mrf.myshopify.com/robots.txt",
+      "fetchedAt": "2026-12-11",
+      "httpStatus": 200,
+      "maxAgeDays": 90,
+      "why": "The canonical Shopify storefront. Public product, collection and page paths are allowed; /cart, /checkout, /orders and /account are not, so a published address must point at a catalogue path and never at a transactional one.",
+      "body": "User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /cart/\nDisallow: /*/cart/\nDisallow: /buy/\nDisallow: /checkout\nDisallow: /*/checkout\nDisallow: /checkouts/\nDisallow: /*/checkouts/\nDisallow: /orders\nDisallow: /*/orders\nAllow: /account/login\nAllow: /*/account/login\nDisallow: /account\nDisallow: /*/account\nDisallow: /100828610873\nDisallow: /cdn/wpm/*.js\nDisallow: /services\nDisallow: /sf_*\nDisallow: /.well-known/shopify/monorail\nDisallow: /cart.js\nDisallow: /*/cart.js\nDisallow: /recommendations/products\nDisallow: /*/recommendations/products\nDisallow: /collections/*sort_by*\nDisallow: /collections/*+*\nDisallow: /collections/*%2B*\nDisallow: /collections/*%2b*\nDisallow: /collections/*filter*&*filter*\nDisallow: /blogs/*+*\nDisallow: /blogs/*%2B*\nDisallow: /blogs/*%2b*\nDisallow: /*?*ls=*&ls=*\nDisallow: /*?*oseid=*\nDisallow: /*?*preview_theme_id=*\nDisallow: /*?*preview_script_id=*\n"
+    }
+  ]
+}

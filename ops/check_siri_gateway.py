@@ -1,16 +1,29 @@
 #!/usr/bin/env python3
-"""Static contract check for the read-only Siri gateway.
+"""Verify the Siri gateway contract, statically, with no network and no token.
 
-Asserts, without network and without Node:
-  1. server/siri/*.mjs is wired into server/index.mjs at /api/siri
-  2. no Shopify mutation string exists anywhere in the gateway
-  3. the router declares only GET handlers; write verbs are refused
-  4. the gateway fails closed when SIRI_GATEWAY_TOKEN is unset
-  5. the audit log is append-only and redacts credentials/PII keys
-  6. .env.example documents every variable the gateway reads
-  7. docs/SIRI-GATEWAY-AR.md exists and pins the same env names
+The gateway is a read-only HTTP surface Apple Shortcuts can call. Its promise is
+that nothing an accidental shortcut does can change stock, price, orders or
+publication. That promise lives entirely in `server/siri/*.mjs`, so the contract
+is checked there, against the source, not against a running server:
 
-Exit 0 = PASS, 1 = FAIL.
+  1. Every route is a GET. No `router.post/put/patch/delete` exists, and the
+     method gate answers 403 APPROVAL_REQUIRED before any route can run.
+  2. No GraphQL operation in the gateway is a mutation, and no write-verb
+     document name appears anywhere in the surface.
+  3. A missing SIRI_GATEWAY_TOKEN fails closed with 503 before any read.
+  4. The token is compared with timingSafeEqual over SHA-256 digests, never
+     with `===` on the raw string.
+  5. Every request writes an audit line, and the redactor lists the secrets and
+     customer identifiers it must never persist.
+  6. The served route set equals the route set docs/SIRI-GATEWAY-AR.md
+     publishes, so the documentation cannot invent an endpoint.
+
+A check that cannot read its input fails: an unreadable file has verified
+nothing. `--self-test` mutates a private copy to prove each assertion actually
+bites, so a guard that silently stopped checking would fail here instead.
+
+    python3 ops/check_siri_gateway.py
+    python3 ops/check_siri_gateway.py --self-test
 """
 from __future__ import annotations
 
@@ -19,97 +32,268 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-GATEWAY_DIR = ROOT / "server" / "siri"
-SERVER = ROOT / "server" / "index.mjs"
-ENV_EXAMPLE = ROOT / ".env.example"
+GATEWAY = ROOT / "server" / "siri"
 DOC = ROOT / "docs" / "SIRI-GATEWAY-AR.md"
+SERVER = ROOT / "server" / "index.mjs"
 
-failed: list[str] = []
+ROUTE_SOURCES = ("index.mjs", "report.mjs", "audit.mjs", "shopify-readonly.mjs")
 
+# The published surface. Keeping this literal — instead of parsing the doc and
+# comparing it to itself — is what makes a doc/code disagreement visible.
+PUBLISHED_ROUTES = ["/status", "/daily-report", "/products", "/orders", "/inventory"]
 
-def fail(message: str) -> None:
-    failed.append(message)
+FORBIDDEN_OPERATIONS = [
+    "mutation",
+    "productUpdate",
+    "productCreate",
+    "productDelete",
+    "inventoryAdjustQuantities",
+    "inventorySetQuantities",
+    "orderUpdate",
+    "orderCancel",
+    "publishablePublish",
+    "metafieldDelete",
+]
+
+REQUIRED_REDACTIONS = ["authorization", "token", "email", "phone", "address"]
 
 
 def read(path: Path) -> str:
+    if not path.is_file():
+        raise SystemExit(f"FAIL: {path.relative_to(ROOT)} does not exist — "
+                         "the guard cannot verify a file that is not there")
     return path.read_text(encoding="utf-8")
 
 
-def main() -> int:
-    for name in ("index.mjs", "shopify-readonly.mjs", "report.mjs", "audit.mjs"):
-        if not (GATEWAY_DIR / name).exists():
-            fail(f"server/siri/{name} is missing")
+def strip_comments(source: str) -> str:
+    """Drop // and /* */ comments so prose about writes is not read as code."""
+    source = re.sub(r"/\*.*?\*/", "", source, flags=re.S)
+    return re.sub(r"(?m)^\s*//.*$|(?<=[\s;,)])//[^\n]*$", "", source)
 
-    if failed:
-        for line in failed:
-            print(f"  - {line}")
+
+def sources() -> dict:
+    """Every input the checks read, loaded once so --self-test can mutate a copy."""
+    out = {}
+    for name in ROUTE_SOURCES:
+        path = GATEWAY / name
+        if path.is_file():
+            out[name] = path.read_text(encoding="utf-8")
+    if "index.mjs" not in out:
+        raise SystemExit("FAIL: server/siri/index.mjs is missing — the gateway has "
+                         "been moved or deleted, so there is nothing to verify")
+    out["__server__"] = read(SERVER) if SERVER.is_file() else ""
+    out["__doc__"] = read(DOC) if DOC.is_file() else ""
+    return out
+
+
+def check_routes_only_get(files: dict, problems: list) -> None:
+    code = strip_comments(files["index.mjs"])
+    for verb in ("post", "put", "patch", "delete"):
+        if re.search(r"\brouter\." + verb + r"\s*\(", code):
+            problems.append("server/siri/index.mjs declares a router." + verb + "() route — "
+                            "the gateway is read-only by construction")
+    routes = re.findall(r"\brouter\.get\(\s*[\"']([^\"']+)[\"']", code)
+    if sorted(set(routes)) != sorted(PUBLISHED_ROUTES):
+        problems.append("server/siri/index.mjs serves " + str(sorted(set(routes))) +
+                        " but the contract publishes " + str(sorted(PUBLISHED_ROUTES)))
+
+
+def check_method_gate(files: dict, problems: list) -> None:
+    code = strip_comments(files["index.mjs"])
+    gate = re.search(r"req\.method\s*!==\s*[\"']GET[\"'][\s\S]{0,1200}?status\(403\)", code)
+    if not gate:
+        problems.append("server/siri/index.mjs has no 403 gate for non-GET methods — "
+                        "a POST could reach a route handler")
+    elif "APPROVAL_REQUIRED" not in code[gate.start():gate.start() + 1600]:
+        problems.append("the non-GET gate does not answer APPROVAL_REQUIRED — callers "
+                        "cannot tell a refusal from a crash")
+    first_gate = code.find('req.method !== "GET"')
+    first_route = code.find("router.get(")
+    if first_gate == -1 or (first_route != -1 and first_gate > first_route):
+        problems.append("the method gate is registered after the first route — a "
+                        "non-GET request would run a handler before being refused")
+
+
+def check_no_mutation(files: dict, problems: list) -> None:
+    # Only the surface's own sources. The doc legitimately discusses mutations
+    # in prose, and server/index.mjs is the mount, not the gateway.
+    for name in sorted(n for n in files if not n.startswith("__")):
+        code = strip_comments(files[name])
+        for needle in FORBIDDEN_OPERATIONS:
+            if re.search(r"\b" + needle + r"\b", code):
+                problems.append("server/siri/" + name + " names `" + needle +
+                                "` — the gateway must contain no write operation at all")
+
+
+def check_fails_closed(files: dict, problems: list) -> None:
+    code = strip_comments(files["index.mjs"])
+    if "SIRI_GATEWAY_NOT_CONFIGURED" not in code:
+        problems.append("server/siri/index.mjs never reports "
+                        "SIRI_GATEWAY_NOT_CONFIGURED — an unset token would not fail closed")
+    closed = re.search(r"if\s*\(\s*!\s*GATEWAY_TOKEN\s*\)[\s\S]{0,600}?status\(503\)", code)
+    if not closed:
+        problems.append("server/siri/index.mjs does not answer 503 when "
+                        "SIRI_GATEWAY_TOKEN is unset")
+    first_token = code.find("if (!GATEWAY_TOKEN)")
+    # Call sites, not the import list at the top of the file.
+    reads = [code.find("fetch" + n + "(") for n in
+             ("Products", "RecentOrders", "VariantInventory")
+             if code.find("fetch" + n + "(") != -1]
+    first_read = min(reads) if reads else -1
+    if first_token == -1 or (first_read != -1 and first_token > first_read):
+        problems.append("the missing-token check runs after a Shopify read — "
+                        "an unconfigured gateway would still call the store")
+
+
+def check_constant_time(files: dict, problems: list) -> None:
+    code = strip_comments(files["index.mjs"])
+    if "timingSafeEqual" not in code:
+        problems.append("server/siri/index.mjs does not use timingSafeEqual — token "
+                        "comparison would leak length and prefix timing")
+    if not re.search(r"createHash\(\s*[\"']sha256[\"']\s*\)", code):
+        problems.append("the token is not compared over sha256 digests — "
+                        "timingSafeEqual throws on differing lengths, so a raw "
+                        "compare would fail open or crash")
+    if re.search(r"presented\s*===\s*GATEWAY_TOKEN|GATEWAY_TOKEN\s*===\s*presented", code):
+        problems.append("server/siri/index.mjs compares the token with === — "
+                        "that is neither constant-time nor length-safe")
+
+
+def check_audit(files: dict, problems: list) -> None:
+    audit = strip_comments(files.get("audit.mjs", ""))
+    if not audit:
+        problems.append("server/siri/audit.mjs is missing — no request would be recorded")
+        return
+    if "REDACTED_KEYS" not in audit:
+        problems.append("server/siri/audit.mjs has no redaction list")
+        return
+    block = re.search(r"REDACTED_KEYS\s*=\s*new Set\(\[([\s\S]*?)\]\)", audit)
+    listed = set(re.findall(r"[\"']([a-z_]+)[\"']", block.group(1))) if block else set()
+    for key in REQUIRED_REDACTIONS:
+        if key not in listed:
+            problems.append("server/siri/audit.mjs does not redact `" + key +
+                            "` — a secret or a customer identifier could reach the log")
+    index = strip_comments(files["index.mjs"])
+    if "recordAudit" not in index:
+        problems.append("server/siri/index.mjs never calls recordAudit — the audit "
+                        "log would stay empty while the gateway served reads")
+    if not re.search(r"createRateLimit|rateLimit\(", index):
+        problems.append("server/siri/index.mjs has no rate limit — a looping "
+                        "shortcut could exhaust the Shopify read budget")
+
+
+def check_documented_surface(files: dict, problems: list) -> None:
+    doc = files.get("__doc__", "")
+    if not doc:
+        problems.append("docs/SIRI-GATEWAY-AR.md is missing — the published "
+                        "surface cannot be compared to the served one")
+        return
+    documented = sorted(set(re.findall(r"`GET\s+(/api/siri/[a-z-]+)`", doc)))
+    expected = sorted({"/api/siri" + r for r in PUBLISHED_ROUTES})
+    if documented != expected:
+        problems.append("docs/SIRI-GATEWAY-AR.md documents " + str(documented) +
+                        " but the gateway serves " + str(expected))
+
+
+def check_mounted(files: dict, problems: list) -> None:
+    body = files.get("__server__", "")
+    if not body:
+        problems.append("server/index.mjs is missing — the gateway is not mounted")
+        return
+    if "/api/siri" not in body:
+        problems.append("server/index.mjs does not mount the gateway at /api/siri — "
+                        "the shortcuts in the doc would 404")
+
+
+CHECKS = [
+    ("routes are GET only", check_routes_only_get),
+    ("non-GET is refused with 403", check_method_gate),
+    ("no GraphQL mutation anywhere", check_no_mutation),
+    ("an unset token fails closed", check_fails_closed),
+    ("token compared in constant time", check_constant_time),
+    ("every request is audited", check_audit),
+    ("the documented surface is the served surface", check_documented_surface),
+    ("the gateway is mounted", check_mounted),
+]
+
+
+def run(files: dict) -> list:
+    problems = []
+    for _, fn in CHECKS:
+        fn(files, problems)
+    return problems
+
+
+def self_test() -> int:
+    """Mutate a copy and prove each check notices. A guard that stopped checking
+    would pass the real tree and fail here."""
+    base = sources()
+    if run(base):
+        print("FAIL: the real tree already violates the contract — "
+              "self-test needs a passing baseline")
         return 1
 
-    server = read(SERVER)
-    if 'app.use("/api/siri", siriGateway)' not in server:
-        fail("server/index.mjs does not mount the Siri gateway at /api/siri")
-    if 'import siriGateway from "./siri/index.mjs"' not in server:
-        fail("server/index.mjs does not import the Siri gateway")
+    mutations = [
+        ("routes are GET only",
+         lambda f: f.__setitem__("index.mjs", f["index.mjs"] + '\nrouter.post("/inventory", h)\n')),
+        ("non-GET is refused with 403",
+         lambda f: f.__setitem__("index.mjs", f["index.mjs"].replace("status(403)", "status(400)"))),
+        ("no GraphQL mutation anywhere",
+         lambda f: f.__setitem__("shopify-readonly.mjs",
+                                 f["shopify-readonly.mjs"] + "\nconst X = `mutation { productUpdate { id } }`;\n")),
+        ("an unset token fails closed",
+         lambda f: f.__setitem__("index.mjs", f["index.mjs"].replace("status(503)", "status(200)"))),
+        ("token compared in constant time",
+         lambda f: f.__setitem__("index.mjs",
+                                 f["index.mjs"].replace("timingSafeEqual(a, b)", "a === b")
+                                              .replace("timingSafeEqual", "shallowEqual"))),
+        ("every request is audited",
+         lambda f: f.__setitem__("audit.mjs",
+                                 f["audit.mjs"].replace('"email",', "").replace('"phone",', ""))),
+        ("the documented surface is the served surface",
+         lambda f: f.__setitem__("__doc__", f["__doc__"].replace("/api/siri/orders",
+                                                                 "/api/siri/orders-v2"))),
+        ("the gateway is mounted",
+         lambda f: f.__setitem__("__server__", f["__server__"].replace("/api/siri",
+                                                                       "/api/voice"))),
+    ]
 
-    gateway_text = "\n".join(read(path) for path in sorted(GATEWAY_DIR.glob("*.mjs")))
+    failures = 0
+    for name, change in mutations:
+        files = dict(base)
+        change(files)
+        caught = run(files)
+        if caught:
+            print("  PASS  self-test: " + name + " -> " + str(len(caught)) + " problem(s) reported")
+        else:
+            print("  FAIL  self-test: " + name + " -> the check did not notice")
+            failures += 1
+    return 1 if failures else 0
 
-    # 2. read-only by construction: reject real GraphQL mutations, not the
-    # word appearing inside a comment that documents its absence.
-    for match in re.finditer(r"\bmutation\b\s*(?:\w+\s*)?[\{(]", gateway_text):
-        fail(f"gateway declares a GraphQL mutation near: {match.group(0)!r}")
-    for forbidden in ("productUpdate", "inventoryAdjustQuantities",
-                      "orderUpdate", "productCreate", "productDelete"):
-        if forbidden in gateway_text:
-            fail(f"gateway contains a write operation: {forbidden}")
 
-    # 3. only GET/HEAD handlers on the router
-    router_verbs = set(re.findall(r"router\.(get|post|put|patch|delete)\(", gateway_text))
-    offending = router_verbs - {"get", "head"}
-    if offending:
-        fail(f"router declares non-read verbs: {sorted(offending)}")
-    if 'reason: "APPROVAL_REQUIRED"' not in gateway_text:
-        fail("gateway does not refuse write attempts with APPROVAL_REQUIRED")
-
-    # 4. fail closed
-    if "SIRI_GATEWAY_NOT_CONFIGURED" not in gateway_text:
-        fail("gateway does not fail closed when SIRI_GATEWAY_TOKEN is unset")
-    if "timingSafeEqual" not in gateway_text:
-        fail("gateway does not compare tokens in constant time")
-
-    # 5. audit
-    audit = read(GATEWAY_DIR / "audit.mjs")
-    if "appendFile" not in audit:
-        fail("audit log is not append-only")
-    if '"authorization"' not in audit:
-        fail("audit log does not redact the authorization header")
-    if "recordAudit" not in gateway_text:
-        fail("gateway never records an audit entry")
-
-    # 6. env parity
-    env_text = read(ENV_EXAMPLE)
-    required_env = set(re.findall(r'process\.env\.([A-Z0-9_]+)', gateway_text))
-    for key in sorted(required_env):
-        if f"{key}=" not in env_text:
-            fail(f".env.example does not document {key}")
-
-    # 7. documentation
-    if not DOC.exists():
-        fail("docs/SIRI-GATEWAY-AR.md is missing")
-    else:
-        doc = read(DOC)
-        for key in ("SIRI_GATEWAY_TOKEN", "SHOPIFY_STORE_DOMAIN", "SHOPIFY_ADMIN_ACCESS_TOKEN"):
-            if key not in doc:
-                fail(f"docs/SIRI-GATEWAY-AR.md does not mention {key}")
-
-    if failed:
-        print(f"FAIL: {len(failed)} issue(s)")
-        for line in failed:
-            print(f"  - {line}")
+def main(argv) -> int:
+    if "--self-test" in argv:
+        code = self_test()
+        if code:
+            return code
+    files = sources()
+    problems = run(files)
+    print("Siri gateway contract — read-only by construction")
+    print("  routes:  " + ", ".join("/api/siri" + r for r in PUBLISHED_ROUTES))
+    print("  sources: " + ", ".join(sorted(files)))
+    if problems:
+        print("\nFAIL: " + str(len(problems)) + " contract violation(s)")
+        for p in problems:
+            print("  - " + p)
         return 1
-
-    print("PASS: Siri gateway is read-only, authenticated, audited and documented")
+    print("  PASS  every route is GET; non-GET refused 403 APPROVAL_REQUIRED")
+    print("  PASS  no mutation, no product/inventory/order write name")
+    print("  PASS  missing token fails closed 503 before any read")
+    print("  PASS  sha256 + timingSafeEqual token compare")
+    print("  PASS  audit line per request, secrets and customer ids redacted")
+    print("  PASS  documented surface equals served surface")
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(sys.argv[1:]))

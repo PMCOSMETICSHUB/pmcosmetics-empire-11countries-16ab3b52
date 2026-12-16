@@ -111,11 +111,13 @@ const DATA = {
   {
    "id": "manus_storefront",
    "url": "https://pmcosmetics-jn8vylmg.manus.space/",
-   "httpStatus": 200,
-   "status": "live",
-   "customerReachable": true,
-   "productsVisible": 282,
+   "httpStatus": 403,
+   "status": "unreachable",
+   "customerReachable": false,
+   "productsVisible": 0,
    "identityCompliant": false,
+   "observedAt": "2026-12-16",
+   "note": "MEASURED 2026-12-16 by ops/check_live_surfaces_provable.py: an external GET returns HTTP 403 with Manus's own page 'استضافة الموقع غير متصلة' (site hosting disconnected). The deployment is down, so no customer reaches it. The 282 visible products and the blocking defects below are the last reading, taken 2026-11-20 while it answered 200.",
    "blockingDefects": [
     "routes orders to the number recorded as RETIRED in config/brand-identity.json -> policy.retiredNumbers",
     "all 282 product images unbound",
@@ -204,11 +206,12 @@ const DATA = {
  ],
  "surfaceTotals": {
   "audited": 5,
-  "liveAndReachable": 3,
+  "liveAndReachable": 2,
   "liveAndCompliant": 1,
   "locked": 1,
   "notLive": 1,
-  "totalsNote": "Recomputed 2026-12-07 when vercel_gate was added: audited 4 -> 5, liveAndReachable 2 -> 3, liveAndCompliant 0 -> 1. The previous zeros are the reason nobody noticed a deployment that was already enforcing the gate correctly."
+  "unreachable": 1,
+  "totalsNote": "Recomputed 2026-12-16: manus_storefront stopped answering (HTTP 403, Manus hosting disconnected), so liveAndReachable 3 -> 2, liveAndCompliant 1 -> 1, reachable but not compliant 2 -> 1. Recomputed 2026-12-07 when vercel_gate was added: audited 4 -> 5, liveAndReachable 2 -> 3, liveAndCompliant 0 -> 1. The previous zeros are the reason nobody noticed a deployment that was already enforcing the gate correctly."
  },
  "channels": [
   {

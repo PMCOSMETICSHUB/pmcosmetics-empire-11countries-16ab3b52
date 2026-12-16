@@ -46,8 +46,7 @@
         "readableVerified": 2,
         "unreadableSameName": 8,
         "measuredBy": "config/estate-observation-2026-12-08.json — 2 readable entries carry this fingerprint; 8 more folders share the display name 'File Provider Storage' but returned the bookmark error, so nothing inside them was ever read",
-        "earlierClaim": "This row said 'and 8 identical copies'. It was wrong twice over: only 2 copies were readable, and the other 8 were never opened, so 'identical' was an assumption from a folder name. ops/check_merge_ledger.py now refuses a sourceCount whose parts do not add up to the folders on record.",
-        "foldersOnRecord": 10
+        "earlierClaim": "This row said 'and 8 identical copies'. It was wrong twice over: only 2 copies were readable, and the other 8 were never opened, so 'identical' was an assumption from a folder name. ops/check_merge_ledger.py now refuses a sourceCount whose parts do not add up to the folders on record."
       },
       "what": "Standalone Express read-only gateway for Apple Shortcuts.",
       "status": "superseded",
@@ -67,8 +66,7 @@
         "readableVerified": 5,
         "unreadableSameName": 9,
         "measuredBy": "config/estate-observation-2026-12-08.json — 5 readable entries carry this fingerprint; 9 more folders share the display name 'Documents' but never resolved",
-        "earlierClaim": "This row said 'and 7 identical copies', implying 8 readable. Five were measured. Identical contents across the rest is unproven because the rest cannot be opened.",
-        "foldersOnRecord": 14
+        "earlierClaim": "This row said 'and 7 identical copies', implying 8 readable. Five were measured. Identical contents across the rest is unproven because the rest cannot be opened."
       },
       "what": "PM_COSMETICS_HUB_PM_AI_Starter Swift package (PMAICore, Segmenter, Siri intents, asset downloader, audit policy).",
       "status": "pending-owner-decision",

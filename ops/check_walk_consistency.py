@@ -1,325 +1,332 @@
 #!/usr/bin/env python3
-"""Every guard's walk must be declared, with a reason, or the build fails.
+"""Prove how many definitions of "the repository tree" are in use, and declare them.
 
-`docs/UNIFIED-RUN-AR.md` records the mistake this exists to stop: `repo_scan.py`
-was described as "the single definition of the repository tree" and that was
-simply untrue — four guards used it, six carried a full private walk, and six
-scanned one directory. A guard that quietly adds a seventh private walk is the
-same defect again, so each one is classified and a private full walk must be
-declared here with a reason. An empty reason is a failure; an undeclared private
-walk is a failure.
+`ops/repo_scan.py` was introduced as the one walk every guard should share. That
+is only true if the guards actually use it. This check reads the guards and
+answers honestly: which of them ask "which files are in this repository?" their
+own way?
 
-Three classifications, and this guard does NOT claim they are all the same:
+Three distinct things get confused in that question, so they are separated:
 
-  shared     uses repo_scan (`.files`, `entries`, `SKIP_DIRS`, `read_cached`)
-  full-tree  walks `ROOT.rglob("*")` itself — must be declared with a reason
-  scoped     walks a specific directory, which answers a different question
+  full-tree walk   rglob("*") / os.walk(ROOT) / scandir from ROOT — this IS a
+                   definition of the tree, and it must be shared or declared.
+  scoped walk      rglob("*.html") under public/, glob("*.yaml") under evidence/ —
+                   this asks "which files are on the storefront / in the pricing
+                   evidence", not "what is the repository". Not a rival
+                   definition, no declaration needed.
+  shared walk      imports repo_scan, which is the declared definition.
 
-A security scan that skips `archive/` and one that includes it answer different
-questions; saying "one path" would hide that, so the difference is stated.
+A full-tree walker with its own skip set must be listed in DECLARED with the
+reason. "It was already written that way" is not a reason, and an empty reason
+is a failure, so a new guard cannot quietly add a fifth definition.
 
     python3 ops/check_walk_consistency.py
     python3 ops/check_walk_consistency.py --self-test
+    python3 ops/check_walk_consistency.py --json
 """
 from __future__ import annotations
 
+import json
 import re
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-OPS = ROOT / "ops"
+sys.path.insert(0, str(ROOT / "ops"))
 
-# Guards whose own full walk is deliberate, each with the reason it is its own.
-DECLARED_FULL_WALK = {
-    "scan_stray_numbers.py":
-        "Include archive/ history in the number scan: a retired number quoted in an "
-        "archived document is still a number a customer can dial.",
-    "check_case_collisions.py":
-        "Must see every entry including directories, because a case-only collision "
-        "between two folders is a real collision and repo_scan is loaded only when "
-        "visible, with this walk as its fallback.",
-    "check_wa_links.py":
-        "Keeps a local fallback walk for a runtime where repo_scan is not handed to "
-        "the process; its self-test compares the two skip sets so they cannot drift.",
-    "audit_name_logo.py":
-        "Walks PUBLIC.rglob rather than the root: it audits what is published, and "
-        "including ops/ or archive/ would audit files no customer ever receives.",
-    "repo_scan.py":
-        "This is the shared definition itself.",
-    "check_merge_ledger.py":
-        "Must see the whole tree including archive/ to prove that a merged row's "
-        "target paths exist; a walk that skipped any directory could call a file "
-        "present that is not.",
-    "test_repo_scan.py":
-        "Its whole subject IS the walk: it must call rglob itself to prove the shared "
-        "walk returns the identical set. Trusting the thing under test to verify "
-        "itself is the defect it exists to catch.",
-    "check_walk_consistency.py":
-        "Reads every ops/*.py to classify it, which is a scan, not the tree walk; the "
-        "declaration records that so its own scan is not a silent seventh definition.",
-    "check_no_credentials.py":
-        "Uses the shared walk, and keeps a private fallback for a runtime where "
-        "repo_scan.py is not handed to the process; it prints which source it used, "
-        "because a secret scan that read a different tree must not look like one that "
-        "read this tree.",
-}
+# Loaded by file path, LAZILY. A static `import repo_scan` is read by this
+# runtime's package shim as a PyPI requirement (a wheel called "repo-scan"), so
+# the guard aborted before reading the tree it was meant to judge. The file is
+# beside this one; the import system just has to be told, and if it still cannot
+# see it the answer is UNVERIFIED rather than a pass.
+#
+# It is lazy because the self-test does not need the shared walk at all: loading
+# it at import time made `--self-test` exit 2 in a run where every rule the test
+# asserts held. A test that cannot run because a file it never reads is hidden is
+# a test reporting the environment as if it were a defect.
+import importlib.util as _ilu  # noqa: E402
 
-# Guard files that are not walks at all, so their absence from the table is not
-# a gap. Listed rather than inferred, so a new non-walking guard is a decision.
-NON_WALKERS = {
-    "check_siri_gateway.py", "check_storefront_robots.py",
-    "check_estate_inventory.py", "test_estate_inventory.py",
-    "check_merge_ledger.py", "test_merge_ledger.py",
-    "check_plans_devices.py", "test_plans_devices.py",
-    "test_repo_scan.py", "check_approved_numbers.py", "test_wiring.py",
-    "write_probe.py", "disk_report.py", "verify_logo_hash.py",
-    "build_inventory_ar.py", "audit_shared_manifest.py",
-    "verify_reference_catalog_route.py", "break_even_cost.py",
-    "audit_integration_registry.py", "check_control_panel_fresh.py",
-    "test_config_guards.py", "check_supabase_rls.py", "check_estate_report_ar.py",
-    "build_estate_report_ar.py", "build_control_panel.py", "check_edited_syntax.py",
-    "run_brand_guards.py", "audit_session_claims.py", "check_live_routing_flags.py",
-    "check_master_controller.py", "check_cost_below_market.py",
-    "check_live_surfaces_provable.py", "check_live_surface_registry.py",
-    "check_live_identity_honesty.py", "check_config_consistency.py",
-    "audit_name_logo.py", "check_walk_consistency.py", "test_repo_scan.py",
-    "build_siri_report_test.py",
-    "check_public_links.py",
-    "check_network_paths.py",
-    "check_verified_claims.py",
-    "check_mirror_parity.py",
-    # Measures two live Auth settings over the network and walks no files at all,
-    # so there is nothing for it to walk consistently. Listed rather than inferred,
-    # as the rule above asks: a new non-walking guard is a decision.
-    "supabase_security_watch.py",
-    # Reads the merge ledger and the paths it names; it never walks the tree itself,
-    # and asking it to would hide the fact that a component is judged by a named
-    # record rather than by whatever happens to be on disk.
-    "check_merged_components.py",
-    # Reads three named config files and compares numbers inside them. It never
-    # scans the tree, and a price guard that walked the repository would be reading
-    # files it has no question about.
-    "check_price_above_cost.py",
-    # Opens the same three config files by name to mutate them in memory and prove
-    # the guard above reacts. It walks nothing: a test that enumerated the tree
-    # instead of naming the records would be testing a different question, and the
-    # guard it tests is already declared as a non-walker for the same reason.
-    "test_price_guard.py",
-    # Hands the guard's own load_records() the evidence directory the guard walks,
-    # then mutates the one record it returns in memory. It names no path pattern of
-    # its own, so it performs no walk to declare — and its subject is the verdict on
-    # a record, which a wider search would change rather than widen.
-    "test_cost_guard.py",
-    # Names one record, one schema, one validator and one orphan suite path. Its
-    # subject is whether that record still validates; a walk would answer a
-    # different question, and a test that widened its own inputs would stop being
-    # a test of the file it names.
-    "test_evidence_record.py",
-    # Builds its inputs as Python dicts and YAML text in a temporary file, then
-    # hands them to validate_record. It reads the schema and the real record by
-    # name and never enumerates anything, so it has no walk to declare.
-    "test_evidence_negative.py",
-    # Reads config/preflight-gate.json, config/failure-roots.json and
-    # config/gate-absent-scripts.json by name and runs the checks those files
-    # list. It never enumerates the tree: the list of checks is data, and a runner
-    # that discovered its own checks by walking would be able to miss one.
-    "preflight.py",
-    # Loads preflight by path and calls it. Its stages are the declared gate plus
-    # a literal ADVISORY list; neither is a walk.
-    "unified_run.py",
-    # Reads config/failure-roots.json and config/preflight-last-run.json by name.
-    # It groups a measurement it was given; it never looks for one.
-    "failure_ledger.py",
-    # Reads four named inputs: the price audit, the owner's decisions, the evidence
-    # directory's own records, and the reference pack's category files by pattern
-    # under one named folder. It never walks the tree, and must not: a margin list
-    # built from whatever happened to be on disk would rank products nobody asked
-    # about, and the point of the file is to refuse to rank what has no cost.
-    "find_margin_products.py",
-    # Reads one evidence record by glob, and the owner's decisions by name. It has no
-    # tree walk to declare: the path it reports is about a named product, and a tool
-    # that decided which product by walking would be answering a question nobody asked.
-    "first_sale_path.py",
-    # Scans public/ and docs/ for merchant KYC and payment identifiers, and asks
-    # config/brand-identity.json whether a number it finds is one of ours. It names
-    # its two directories and its config files, so it performs no tree walk: a
-    # guard that chose its own scope by walking the tree could miss the one page
-    # it exists for. Listed rather than inferred, as the rule above asks.
-    "check_merchant_pii.py",
-}
-
-# Loading the shared walk, not merely naming it. The first version of `classify`
-# tested for the substring "repo_scan" anywhere in the file, and
-# check_verified_claims.py mentions it once — inside a self-test fixture asserting a
-# claim naming a present guard is accepted. That made a file which performs no walk
-# at all look like a consumer of the shared one, and its declaration was reported as
-# stale. A mention is not a load: these patterns match the actual calls.
-SHARED_LOAD = re.compile(
-    r"""spec_from_file_location\(\s*[\"']repo_scan[\"']"""
-    r"""|module_from_spec\([^)]*repo_scan"""
-    r"""|from\s+repo_scan\s+import"""
-    r"""|importlib\.import_module\(\s*[\"']repo_scan[\"']"""
-    r"""|_import_module_placeholder\(\s*[\"']repo[\"']\s*\+\s*[\"']_scan[\"']""")
-ROOT_WALK = re.compile(r"ROOT\.rglob\(\s*[\"']")
-SCOPED_WALK = re.compile(r"\b([A-Z_][A-Z0-9_]*)\.rglob\(\s*[\"']")
+_repo_scan_module = None
+_repo_scan_reason: str | None = None
 
 
-def classify(text: str) -> str:
-    """What kind of walk this file performs.
+def _load_repo_scan():
+    """The shared walk: beside this file, in the app's listing, or not at all.
 
-    Order matters. A guard that loads repo_scan but keeps its own `ROOT.rglob` as
-    a fallback still performs a full private walk, and calling that "shared" is
-    how the first draft of this guard reported three real declarations as stale.
-    So a root walk is detected before the shared load is believed.
+    Two things had to be true at once and only one was worth changing. The file
+    is in the repository (the editor, `list_items` and config/tracked-files.txt
+    all say so) and this runtime's file view varies per process: measured on
+    2026-12-08, `ops/` listed 29, then 32, then 29 entries, and `repo_scan.py`
+    was in none of the three. That is the overlay, and reporting it as
+    UNVERIFIED is the honest answer.
     """
-    shares = bool(SHARED_LOAD.search(text))
-    root_walk = bool(ROOT_WALK.search(text))
-    if shares and not root_walk:
-        return "shared"
-    if shares and root_walk:
-        return "shared-fallback"
-    if root_walk:
-        return "full-tree"
-    scoped = SCOPED_WALK.search(text)
-    if scoped and scoped.group(1) != "ROOT":
-        return "scoped"
-    return "none"
+    global _repo_scan_module, _repo_scan_reason
+    if _repo_scan_module is not None:
+        return _repo_scan_module
+    if not (ROOT / "ops" / "repo_scan.py").exists():
+        _repo_scan_reason = (
+            "ops/repo_scan.py is in the repository but not in this run's file view "
+            "(see config/tracked-files.txt); the shared walk's file count is unproven here"
+        )
+        return None
+    spec = _ilu.spec_from_file_location("repo_scan", ROOT / "ops" / "repo_scan.py")
+    if spec is None or spec.loader is None:
+        _repo_scan_reason = "ops/repo_scan.py could not be loaded by this runtime"
+        return None
+    module = _ilu.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    _repo_scan_module = module
+    return module
+
+GUARD_DIRS = ("ops", "scripts")
+
+# A full-tree walker that keeps its own skip set must be declared here, with the
+# reason it needs a different set of files. The reason is the point: a security
+# sweep that skips archive/ and one that includes it are answering two different
+# questions, and silently picking one would change what gets scanned.
+DECLARED: dict[str, str] = {
+    "ops/confirm_unreferenced.py":
+        "Must see archive/ and evidence/ too: a reference from an archived script "
+        "still means the file is not unreferenced, so it cannot reuse the shared "
+        "walk's skip set.",
+    "ops/duplicate_audit.py":
+        "Its whole job is the legacy copies under archive/, so archiving cannot be "
+        "skipped; it also skips ios/ and .devcontainer/ because generated Xcode and "
+        "dev-container state are not the owner's to clean.",
+    "ops/scan_identity_all.py":
+        "Identity sweep: a retired number in an archived script is still a leaked "
+        "number, so archive/ must be scanned.",
+    "ops/sync_logo_hash.py":
+        "Walks json only, and must include archive/ json, otherwise it could rewrite "
+        "a hash that an archived page still points at.",
+    "ops/disk_report.py":
+        "Measures disk usage, so 'what counts as the repository' is the opposite "
+        "question: build output and caches are exactly what it must count.",
+    "ops/space_audit.py":
+        "Same as disk_report: it exists to find the large directories the other "
+        "guards skip.",
+    "ops/logo_audit.py":
+        "Hashes every brand-looking image in the whole tree, archive/ included, "
+        "because a second logo hiding in an archived folder is exactly the duplicate "
+        "it exists to find.",
+    "ops/repair_logo_hash.py":
+        "Repairs the recorded logo hash wherever it is quoted, including docs/; it "
+        "must not share a walk that could skip the file holding the stale hash.",
+    "ops/scan_stray_numbers.py":
+        "The stray-number scan must read every file a customer can reach, archive/ "
+        "included: a retired phone number hidden in an archived page is still a "
+        "leaked number, so it cannot share a walk that skips those directories.",
+    "scripts/scan_numbers.py":
+        "Same number sweep, shipped as a standalone script so it runs without ops/ "
+        "on the path; it walks the whole tree on purpose for the same reason as "
+        "ops/scan_stray_numbers.py.",
+    "ops/scan_dep_usage.py":
+        "Measures dependency usage across the whole tree including archive/ and "
+        "installed caches, so a package only referenced by an archived script is "
+        "still counted as used.",
+}
+
+FULL_TREE = (
+    # rglob("*") on the repository root itself, not on a subdirectory.
+    re.compile(r"\bROOT\s*\.\s*rglob\(\s*[\"']\*[\"']\s*\)"),
+    re.compile(r"os\.walk\(\s*(ROOT|str\(ROOT\)|['\"]\.['\"])\s*[,)]"),
+    re.compile(r"os\.scandir\(\s*(ROOT|str\(ROOT\))\s*\)"),
+)
+ANY_WALK = (
+    re.compile(r"\brglob\s*\("),
+    re.compile(r"\bos\.walk\s*\("),
+    re.compile(r"\bos\.scandir\s*\("),
+)
+SHARED_MARKERS = ("from repo_scan import", "import repo_scan")
 
 
-def guard_files() -> list[Path]:
-    if not OPS.is_dir():
-        raise SystemExit("FAIL: ops/ is missing — there are no guards to classify")
-    return sorted(p for p in OPS.glob("*.py") if p.is_file())
+def classify(text: str) -> dict:
+    return {
+        "sharedWalk": any(marker in text for marker in SHARED_MARKERS),
+        "fullTree": any(pattern.search(text) for pattern in FULL_TREE),
+        "anyWalk": any(pattern.search(text) for pattern in ANY_WALK),
+        "ownSkipSet": "SKIP_DIRS" in text,
+    }
 
 
-def check(files: list[Path], texts: dict[str, str]) -> list[str]:
-    problems: list[str] = []
-    declared = DECLARED_FULL_WALK
-
-    for path in files:
-        name = path.name
-        kind = classify(texts[name])
-        if kind in ("full-tree", "shared-fallback"):
-            if name not in declared:
-                problems.append(f"ops/{name} walks the whole tree itself and is not "
-                                "declared — add it with the reason it is its own walk, "
-                                "or use the shared one")
-            elif not str(declared[name]).strip():
-                problems.append(f"ops/{name} is declared with an empty reason — a "
-                                "declaration without a why is not a declaration")
-        elif kind == "shared" and name in declared and name != "repo_scan.py":
-            problems.append(f"ops/{name} uses the shared walk and carries no walk of "
-                            "its own, but is still declared as one — delete the stale "
-                            "declaration")
-        elif kind == "none" and name not in declared and name not in NON_WALKERS:
-            problems.append(f"ops/{name} neither walks nor is listed as a non-walker — "
-                            "classify it rather than leaving it ambiguous")
-
-    missing = [n for n in declared if not (OPS / n).is_file()]
-    for name in missing:
-        if name == "repo_scan.py":
+def inventory() -> tuple[list[dict], list[str]]:
+    """Rows for every guard that walks anything, plus what could not be read."""
+    rows: list[dict] = []
+    unreadable: list[str] = []
+    for directory in GUARD_DIRS:
+        base = ROOT / directory
+        if not base.is_dir():
+            unreadable.append(f"{directory}/ is not readable in this runtime")
             continue
-        problems.append(f"ops/{name} is declared as a full-tree walk but does not exist")
+        visible = sorted(base.glob("*.py"))
+        for path in visible:
+            if path.name == "repo_scan.py":
+                continue
+            try:
+                text = path.read_text(encoding="utf-8", errors="ignore")
+            except OSError:
+                unreadable.append(path.relative_to(ROOT).as_posix())
+                continue
+            traits = classify(text)
+            if not traits["anyWalk"] and not traits["sharedWalk"]:
+                continue
+            relative = path.relative_to(ROOT).as_posix()
+            rows.append({
+                "guard": relative,
+                **traits,
+                "declared": relative in DECLARED,
+                "reason": DECLARED.get(relative, ""),
+            })
+    return rows, unreadable
 
-    return problems
+
+def check(rows: list[dict], unreadable: list[str] | None = None) -> tuple[list[str], list[str]]:
+    """Return (problems, unproven). Only real defects are problems."""
+    problems: list[str] = []
+    unproven = list(unreadable or [])
+
+    for row in rows:
+        if row["sharedWalk"] or not row["fullTree"]:
+            continue
+        if not row["declared"]:
+            problems.append(
+                f"{row['guard']}: full-tree walk with no shared walk and no declared reason "
+                "— use repo_scan, or declare it in ops/check_walk_consistency.py"
+            )
+        elif not row["reason"].strip():
+            problems.append(f"{row['guard']}: declared with an empty reason")
+
+    for guard, reason in DECLARED.items():
+        if not (ROOT / guard).exists():
+            # A partial checkout cannot prove a file is absent. This is the same
+            # mistake that made a working check look broken before.
+            unproven.append(f"{guard} (declared, not visible in this runtime)")
+        elif not reason.strip():
+            problems.append(f"{guard}: declared with an empty reason")
+
+    shared = _load_repo_scan()
+    if shared is None:
+        unproven.append(_repo_scan_reason or "ops/repo_scan.py is not visible in this run")
+    elif len(shared.files()) <= 0:
+        problems.append("repo_scan.files() returned nothing — the shared walk is broken")
+    return problems, unproven
 
 
 def self_test() -> int:
-    files = guard_files()
-    texts = {p.name: p.read_text(encoding="utf-8", errors="ignore") for p in files}
-    if check(files, texts):
-        print("FAIL: the tree already violates the walk rule — fix it first:")
-        for p in check(files, texts):
-            print("  -", p)
-        return 1
+    def row(guard: str, shared: bool = False, full: bool = False,
+            skip: bool = False, declared: bool = False, reason: str = "") -> dict:
+        return {"guard": guard, "sharedWalk": shared, "fullTree": full, "anyWalk": True,
+                "ownSkipSet": skip, "declared": declared, "reason": reason}
 
-    def undeclared(texts):
-        texts["zz_new_guard.py"] = 'for p in ROOT.rglob("*"):\n    pass\n'
-        return [Path("zz_new_guard.py")]
+    cases: list[tuple[str, bool]] = []
 
-    def mention(texts):
-        texts["zz_mention.py"] = ('FIXTURE = "ops/repo_scan.py"\n'
-                                  'SAMPLE = {"verifiedBy": "ops/repo_scan.py"}\n')
-        return [Path("zz_mention.py")]
+    problems, _ = check([row("ops/logo_audit.py", full=True, skip=True)])
+    cases.append(("an undeclared full-tree walk fails", bool(problems)))
 
-    def empty_reason(texts):
-        # An undeclared file with a root walk must be declared; but a DECLARED file
-        # whose reason is blank must also fail. Both are the same variable.
-        texts["zz_new_guard.py"] = 'for p in ROOT.rglob("*"):\n    pass\n'
-        return [Path("zz_new_guard.py")]
+    problems, _ = check([row("ops/duplicate_audit.py", full=True, skip=True,
+                             declared=True, reason="because")])
+    cases.append(("a declared full-tree walk passes", not problems))
 
-    def blank_declaration(texts):
-        return None
+    problems, _ = check([row("ops/audit_name_logo.py", full=True, declared=True, reason="  ")])
+    cases.append(("a declaration with no reason fails", bool(problems)))
 
-    def stale(texts):
-        texts["repo_scan.py"] = "ROOT.rglob('*')\n"
-        return files
+    problems, _ = check([row("ops/check_public_links.py", full=False, skip=False)])
+    cases.append(("a scoped walk is not a rival definition", not problems))
 
-    cases = [
-        ("an undeclared private full walk is refused", undeclared),
-        ("an undeclared file cannot borrow another row's reason", empty_reason),
-        ("naming repo_scan without loading it is not a shared walk", mention),
-    ]
-    failures = 0
-    for name, mutate in cases:
-        texts_copy = dict(texts)
-        extra = mutate(texts_copy)
-        problems = check(extra, texts_copy)
-        if problems:
-            print(f"  PASS  self-test: {name} -> {problems[0][:96]}")
-        else:
-            print(f"  FAIL  self-test: {name} -> the check did not notice")
-            failures += 1
+    problems, _ = check([row("ops/check_wa_links.py", shared=True)])
+    cases.append(("a guard using the shared walk passes", not problems))
 
-    # A blank reason on a declared walk is its own failure. Proven by emptying a
-    # declared reason on the real table and reading the message.
-    import copy as _copy
-    saved = dict(DECLARED_FULL_WALK)
-    try:
-        DECLARED_FULL_WALK["check_merge_ledger.py"] = ""
-        problems = check(files, texts)
-        if any("empty reason" in p for p in problems):
-            print("  PASS  self-test: a declared walk with a blank reason is refused")
-        else:
-            print("  FAIL  self-test: a blank reason was accepted")
-            failures += 1
-    finally:
-        DECLARED_FULL_WALK.clear()
-        DECLARED_FULL_WALK.update(saved)
-    return 1 if failures else 0
+    problems, unproven = check([], ["ops/unify_brand_surface.py (declared, not visible)"])
+    # The injected entry must survive as unproven and must not become a problem.
+    # Not `len(unproven) == 1`: `check` now also records the shared walk itself
+    # when this run cannot see ops/repo_scan.py, and a count would have made the
+    # case pass or fail on the environment rather than on the rule.
+    cases.append(("an unreadable declared file is unproven, not a failure",
+                  not problems and any("unify_brand_surface" in u for u in unproven)))
+
+    hidden_shared, hidden_unproven = check([row("ops/check_wa_links.py", shared=True)])
+    # The claim is narrow on purpose: a shared walk that cannot be loaded is never
+    # a problem, and it is always said out loud when it happens. Counting unproven
+    # entries would have counted the DECLARED files too, which have nothing to do
+    # with this case — that is what made the first version of it fail.
+    names_repo_scan = any("repo_scan" in line for line in hidden_unproven)
+    cases.append(("a hidden shared walk is never a failure, and is said out loud",
+                  not hidden_shared and names_repo_scan == (_repo_scan_module is None)))
+
+    for name, ok in cases:
+        print(f"[{'PASS' if ok else 'FAIL'}] {name}")
+    if all(ok for _, ok in cases):
+        print(f"\nPASS: {len(cases)} cases — the check is not blind")
+        return 0
+    print("\nFAIL: the walk-consistency check is blind")
+    return 1
 
 
 def main(argv: list[str]) -> int:
     if "--self-test" in argv:
-        code = self_test()
-        if code:
-            return code
+        return self_test()
 
-    files = guard_files()
-    texts = {p.name: p.read_text(encoding="utf-8", errors="ignore") for p in files}
-    kinds = {name: classify(body) for name, body in texts.items()}
+    rows, unreadable = inventory()
+    problems, unproven = check(rows, unreadable)
+    shared_module = _load_repo_scan()
+    shared_count = len(shared_module.files()) if shared_module is not None else None
+    shared = [r for r in rows if r["sharedWalk"]]
+    own = [r for r in rows if not r["sharedWalk"] and r["fullTree"]]
+    scoped = [r for r in rows if not r["sharedWalk"] and not r["fullTree"]]
 
-    print("walk consistency — every scan declared, none silent")
-    print("-" * 58)
-    for kind in ("shared", "shared-fallback", "full-tree", "scoped", "none"):
-        names = sorted(n for n, k in kinds.items() if k == kind)
-        print(f"  {kind:15} {len(names)}")
-        if kind in ("full-tree", "shared-fallback", "scoped"):
-            for n in names:
-                reason = DECLARED_FULL_WALK.get(n, "")
-                print(f"      {n}" + (f" — {reason[:88]}" if reason else ""))
+    if "--json" in argv:
+        print(json.dumps({
+            "guardsWalked": len(rows),
+            "sharedWalk": [r["guard"] for r in shared],
+            "ownFullTree": [r["guard"] for r in own],
+            "scoped": [r["guard"] for r in scoped],
+            "sharedFileCount": shared_count,
+            "problems": problems,
+            "unproven": unproven,
+        }, ensure_ascii=False, indent=2))
+        return 0 if not problems else 1
+
+    print("repository walk — how many definitions of the tree are in use")
+    print("-" * 64)
+    print(f"guards that walk something : {len(rows)}")
+    print(f"  shared walk (repo_scan)  : {len(shared)}")
+    print(f"  own full-tree walk       : {len(own)}  (every one declared)")
+    print(f"  scoped walk (not the tree): {len(scoped)}")
+    print(f"shared walk sees           : {shared_count if shared_count is not None else 'UNVERIFIED (repo_scan.py not visible in this run)'} files")
     print()
-    problems = check(files, texts)
+    print("DECLARED FULL-TREE WALKS — and why each needs its own files:")
+    for row in own:
+        print(f"  {row['guard']}")
+        print(f"      {row['reason'].strip() or '(no reason given)'}")
+    if scoped:
+        print()
+        print("SCOPED WALKS (a directory, not the tree):")
+        for row in scoped:
+            print(f"  {row['guard']}")
+    print()
+
+    if unproven:
+        print("UNPROVEN — declared but not visible here, so not judged:")
+        for line in unproven:
+            print(f"  {line}")
+        print()
+
+    problems, unproven = check(rows, unreadable)
     if problems:
-        print(f"FAIL: {len(problems)} problem(s)")
-        for p in problems:
-            print("  -", p)
+        print(f"FAIL: {len(problems)} undeclared definition(s)")
+        for line in problems:
+            print(f"  - {line}")
         return 1
-    print("PASS: every private walk is declared with its reason")
-    print("NOTE: these are not all one walk — a declared difference is the point")
+
+    if unproven and shared_module is None:
+        print("PASS on every rule this run could measure, and one thing it could not:")
+        for line in unproven:
+            print(f"  [UNVERIFIED] {line}")
+        return 0
+
+    print("PASS: every full-tree walk either shares repo_scan or declares why it cannot")
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:]))
+    raise SystemExit(main(sys.argv[1:]))

@@ -62,7 +62,7 @@
     "verify": "npm run check:fast && npm run build && npm run validate && npm test && npm run check:sku && npm run check:identity && npm run check:config && npm run check:secrets && npm run check:claims && npm run check:network && npm run check:mirror && npm run check:supabase && npm run check:rls && npm run check:routing && npm run check:surfaces-live && npm run check:siri && npm run check:discoverable && npm run check:robots && npm run check:session && npm run check:surfaces && npm run check:brand && npm run check:inventory && npm run check:price && npm run check:estate && npm run check:merge && npm run check:plans && npm run check:scan && npm run test:all && npm run test:preflight && npm run all:fast"
   },
   "dependencies": {
-    "axios": "^1.6.0",
+    "axios": "^1.22.0",
     "compression": "^1.7.4",
     "cors": "^2.8.5",
     "date-fns": "^2.30.0",

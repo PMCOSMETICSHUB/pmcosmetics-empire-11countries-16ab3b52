@@ -20,8 +20,9 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-LOCAL = "01203151461"
-INTL = "201203151461"
+BRAND_IDENTITY = json.loads((Path(__file__).resolve().parent.parent / "config/brand-identity.json").read_text(encoding="utf-8"))
+LOCAL = BRAND_IDENTITY["masterController"]["number"]
+INTL = BRAND_IDENTITY["masterController"]["international"]
 PHONE = re.compile(r"(?<!\d)(?:\+?20)?0?1[0125]\d{8}(?!\d)")
 
 
@@ -64,7 +65,7 @@ def check_master() -> dict:
         "international": INTL,
         "waLink": f"https://wa.me/{INTL}",
         "callLink": f"tel:+{INTL}",
-        "catalogLink": f"https://wa.me/{INTL}",
+        "catalogLink": brand["masterController"]["catalogLink"],
     }
     for key, value in expected.items():
         if master.get(key) != value:

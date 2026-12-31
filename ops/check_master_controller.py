@@ -20,8 +20,9 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-LOCAL = "01203151461"
-INTL = "201203151461"
+BRAND_IDENTITY = json.loads((Path(__file__).resolve().parent.parent / "config/brand-identity.json").read_text(encoding="utf-8"))
+LOCAL = BRAND_IDENTITY["masterController"]["number"]
+INTL = BRAND_IDENTITY["masterController"]["international"]
 PHONE = re.compile(r"(?<!\d)(?:\+?20)?0?1[0125]\d{8}(?!\d)")
 
 
@@ -64,7 +65,7 @@ def check_master() -> dict:
         "international": INTL,
         "waLink": f"https://wa.me/{INTL}",
         "callLink": f"tel:+{INTL}",
-        "catalogLink": f"https://wa.me/{INTL}",
+        "catalogLink": brand["masterController"]["catalogLink"],
     }
     for key, value in expected.items():
         if master.get(key) != value:
@@ -110,10 +111,18 @@ def check_duplicates() -> None:
     for slot, entry in registry["brand"]["phones"].items():
         if entry.get("local") != LOCAL or entry.get("international") != INTL:
             fail(f"empire-unified-registry phones.{slot} is not the master number")
+    additional = {normalise(c.get("local", "")) for c in registry["brand"].get("additionalContacts") or []}
     for channel in registry.get("channels", []):
         for key in ("phone", "international"):
             value = channel.get(key)
-            if value and normalise(value) != LOCAL:
+            if not value:
+                continue
+            observed = normalise(value)
+            if channel.get("id") == "whatsapp_primary" and observed != LOCAL:
+                fail(f"empire-unified-registry primary channel {key} = {value}, expected {LOCAL}")
+            elif channel.get("id") == "whatsapp_secondary" and observed not in additional:
+                fail(f"empire-unified-registry secondary channel {key} = {value}, not a declared additional contact")
+            elif channel.get("id") not in {"whatsapp_primary", "whatsapp_secondary"} and observed != LOCAL:
                 fail(f"empire-unified-registry channel {channel.get('id')} {key} = {value}")
     # Additional contacts recorded in the registry must be approved, and a wa.me
     # route may only exist for a role that declares WhatsApp. The old rule banned

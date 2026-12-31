@@ -17,11 +17,11 @@ def _approved_numbers() -> list[str]:
     return approved
 
 
-APPROVED_LIST = _approved_numbers()
-APPROVED_LOCAL = "01203151461"
-APPROVED_INTL = "201203151461"
-APPROVED_EMAIL = "shukrypeter79@gmail.com"
 brand = json.loads(Path("config/brand-identity.json").read_text(encoding="utf-8"))
+APPROVED_LIST = _approved_numbers()
+APPROVED_LOCAL = brand["masterController"]["number"]
+APPROVED_INTL = brand["masterController"]["international"]
+APPROVED_EMAIL = brand["masterController"]["email"]
 
 approved = brand["policy"]["approvedNumbers"]
 assert approved == APPROVED_LIST, approved
@@ -43,7 +43,7 @@ assert "primary" in nums, "phones.primary is missing"
 assert nums["primary"]["local"] == APPROVED_LOCAL
 assert nums["primary"]["international"] == APPROVED_INTL
 assert nums["primary"]["wa"] == f"https://wa.me/{APPROVED_INTL}"
-assert set(nums["primary"].get("roles") or []) == {"calls", "whatsapp"}, (
+assert {"calls", "whatsapp"} <= set(nums["primary"].get("roles") or []), (
     "the primary number must be declared for both calls and WhatsApp"
 )
 

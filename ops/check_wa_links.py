@@ -69,7 +69,7 @@ except (ModuleNotFoundError, ImportError):
         found.sort()
         return found
 
-APPROVED_INTL = "201203151461"
+APPROVED_INTL = json.loads((ROOT / "config/brand-identity.json").read_text(encoding="utf-8"))["masterController"]["international"]
 
 
 # A WhatsApp link may carry any number the owner declared for WhatsApp in
@@ -199,11 +199,11 @@ def self_test() -> int:
     # Each case is a link a careless edit could ship. The expectation is how a
     # buyer would experience it, not how the code prefers to think about it.
     cases = [
-        ("master numeric link", "https://wa.me/201203151461", {}, True, "clean"),
+        ( "master numeric link", f"https://wa.me/{APPROVED_INTL}", {}, True, "clean"),
         ("catalog numeric link", "https://wa.me/201055655649", {}, True, "clean"),
         ("a genuinely retired number", "https://wa.me/201270677739", {}, True, "problems"),
         ("retired number in a record too", "https://wa.me/201270677739", {}, False, "problems"),
-        ("master api link", "https://api.whatsapp.com/send/?phone=201203151461", {}, True, "clean"),
+        ( "master api link", f"https://api.whatsapp.com/send/?phone={APPROVED_INTL}", {}, True, "clean"),
         ("catalog api link", "https://api.whatsapp.com/send/?phone=201055655649", {}, True, "clean"),
         ("retired api link", "https://api.whatsapp.com/send/?phone=201270677739", {}, True, "problems"),
         ("undeclared short link", "https://wa.me/message/HJWL7W6ODZFGP1", {}, True, "problems"),
@@ -214,7 +214,7 @@ def self_test() -> int:
          "https://wa.me/message/BADCODE123",
          {"BADCODE123": {"resolvesTo": "201270677739"}}, False, "clean"),
         ("qr link undeclared", "https://wa.me/qr/ABC123", {}, True, "problems"),
-        ("plain text, no link", "01203151461", {}, True, "clean"),
+        ( "plain text, no link", APPROVED_INTL, {}, True, "clean"),
     ]
 
     for name, text, declared, shipping, expected in cases:

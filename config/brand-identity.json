@@ -133,9 +133,9 @@
       "whatItMayNeverDo": "replace 01277981581 as the primary number or route orders, invoices or packaging"
     },
     "approvedNumbers": [
+      "01277981581",
       "01203151461",
-      "01055655649",
-      "01277981581"
+      "01055655649"
     ],
     "approvedBy": "owner",
     "singleNumberEnforced": true,

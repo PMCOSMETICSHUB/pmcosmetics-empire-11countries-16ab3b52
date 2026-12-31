@@ -12,58 +12,72 @@
     "logo": "/pmcosmetics-logo.svg",
     "phones": {
       "primary": {
-        "local": "01203151461",
-        "international": "201203151461",
-        "role": "owner-confirmed primary WhatsApp contact",
-        "whatsapp": "https://wa.me/201203151461"
+        "local": "01277981581",
+        "international": "201277981581",
+        "role": "owner-confirmed official primary business contact",
+        "whatsapp": "https://wa.me/201277981581"
       },
       "secondary": {
-        "local": "01203151461",
-        "international": "201203151461",
+        "local": "01277981581",
+        "international": "201277981581",
         "aliasOf": "primary",
-        "role": "alias only — no separate number; every public CTA routes to primary 01203151461",
-        "whatsapp": "https://wa.me/201203151461"
+        "role": "alias of official primary; not a separate number",
+        "whatsapp": "https://wa.me/201277981581"
       },
       "tertiary": {
-        "local": "01203151461",
-        "international": "201203151461",
+        "local": "01277981581",
+        "international": "201277981581",
         "aliasOf": "primary",
-        "role": "alias only — no separate number; calls, WhatsApp, orders and enquiries route to primary 01203151461",
-        "whatsapp": "https://wa.me/201203151461"
+        "role": "alias of official primary; not a separate number",
+        "whatsapp": "https://wa.me/201277981581"
       }
     },
     "whatsappCatalog": "https://wa.me/201055655649",
     "phoneRoles": [
       {
-        "local": "01203151461",
-        "international": "201203151461",
-        "channels": ["calls", "whatsapp"],
-        "role": "master controller"
+        "local": "01277981581",
+        "international": "201277981581",
+        "channels": [
+          "calls",
+          "whatsapp",
+          "orders",
+          "invoices",
+          "packaging"
+        ],
+        "role": "official primary master controller"
       },
       {
         "local": "01055655649",
         "international": "201055655649",
-        "channels": ["whatsapp"],
+        "channels": [
+          "whatsapp"
+        ],
         "role": "catalog WhatsApp line — WhatsApp only, never voice calls"
       },
       {
-        "local": "01277981581",
-        "international": "201277981581",
-        "channels": ["calls", "whatsapp"],
-        "role": "additional contact — calls and WhatsApp enquiries; never the master, never an order route"
+        "local": "01203151461",
+        "international": "201203151461",
+        "channels": [
+          "calls",
+          "whatsapp"
+        ],
+        "role": "previous primary retained as additional contact; not an order/invoice/packaging route"
       }
     ],
     "additionalContacts": [
       {
-        "local": "01277981581",
-        "international": "201277981581",
-        "whatsapp": "https://wa.me/201277981581",
-        "roles": ["calls", "whatsapp"],
-        "role": "additional phone contact — calls and WhatsApp enquiries",
-        "notWhatsApp": false,
-        "addedAt": "2026-12-07",
-        "changedAt": "2026-12-10",
-        "note": "Owner decision 2026-12-10: now a contact for calls AND WhatsApp. Still not the master controller: every order, invoice, packaging and public storefront route stays on 01203151461."
+        "local": "01203151461",
+        "international": "201203151461",
+        "whatsapp": "https://wa.me/201203151461",
+        "roles": [
+          "calls",
+          "whatsapp"
+        ],
+        "role": "previous primary retained as additional contact",
+        "notOrdersOrInvoices": true,
+        "notPackaging": true,
+        "changedAt": "2026-12-31",
+        "note": "Owner decision 2026-12-31: 01277981581 is the official primary. This number remains an additional contact only."
       }
     ],
     "canonicalLogo": "/pmcosmetics-logo.svg",
@@ -206,10 +220,10 @@
       "kind": "messaging",
       "integration": "meta_waba",
       "status": "public_identity_ready_credentials_pending",
-      "phone": "01203151461",
-      "international": "201203151461",
-      "whatsapp": "https://wa.me/201203151461",
-      "catalog": "https://wa.me/201203151461"
+      "phone": "01277981581",
+      "international": "201277981581",
+      "whatsapp": "https://wa.me/201277981581",
+      "catalog": "https://wa.me/201055655649"
     },
     {
       "id": "whatsapp_secondary",
@@ -294,7 +308,8 @@
     "catalogRouting": true,
     "referenceCatalogIsolation": true,
     "commercialPublishGate": true,
-    "takeAppRouting": false,    "olxMarketplaceRegistry": true,
+    "takeAppRouting": false,
+    "olxMarketplaceRegistry": true,
     "whatsappPrimaryRouting": true,
     "whatsappSecondaryRouting": true,
     "snapchatRouting": true,
@@ -516,7 +531,7 @@
         "productsVisible": 0,
         "identityCompliant": false,
         "observedAt": "2026-12-16",
-        "note": "MEASURED 2026-12-16 by ops/check_live_surfaces_provable.py: an external GET returns HTTP 403 with Manus's own page '\u0627\u0633\u062a\u0636\u0627\u0641\u0629 \u0627\u0644\u0645\u0648\u0642\u0639 \u063a\u064a\u0631 \u0645\u062a\u0635\u0644\u0629' (site hosting disconnected). The deployment is down, so no customer reaches it. The 282 visible products and the blocking defects below are the last reading, taken 2026-11-20 while it answered 200.",
+        "note": "MEASURED 2026-12-16 by ops/check_live_surfaces_provable.py: an external GET returns HTTP 403 with Manus's own page 'استضافة الموقع غير متصلة' (site hosting disconnected). The deployment is down, so no customer reaches it. The 282 visible products and the blocking defects below are the last reading, taken 2026-11-20 while it answered 200.",
         "blockingDefects": [
           "routes orders to the number recorded as RETIRED in config/brand-identity.json -> policy.retiredNumbers",
           "all 282 product images unbound",
